@@ -44,7 +44,7 @@ To prevent overlap and ensure productive friction rather than polite consensus a
 
 ## 2. Master Dragon Roster Matrix (Version 1.0)
 
-This unified roster combines **nine forged/anchored dragons** (spanning the *Ignis Tactical/Strategic Core*, the *Flight of Five* Human/Systemic Lenses, and the *Incentive Alignment* + *Critical Chain (CCPM)* execution/commercial guardians), **one concept-defined dragon** from the repository (`DSM Dragon`), **one explicitly proposed dragon** (`Real-Time Toolsmith`), **one seeded conceptual candidate** (`Cognitive Bandwidth`), and **one inferred capability** (`Proactive Specification & Early-Design Routing`).
+This unified roster combines **ten forged/anchored dragons** (spanning the *Ignis Tactical/Strategic Core*, the *Flight of Five* Human/Systemic Lenses, the *Incentive Alignment* + *Critical Chain (CCPM)* execution/commercial guardians, and *Shepherd*, the real-time telemetry & API/MCP integration watchdog), **one concept-defined dragon** from the repository (`DSM Dragon`), **one explicitly proposed dragon** (`Real-Time Toolsmith`), **one seeded conceptual candidate** (`Cognitive Bandwidth`), and **one inferred capability** (`Proactive Specification & Early-Design Routing`).
 
 | # | Dragon Name & Title | Status | Mentor / Intellectual Lineage | Core Role & Magical Power | Primary Failure Mode Prevented | Hackathon Tech / PRD Alignment | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -57,10 +57,11 @@ This unified roster combines **nine forged/anchored dragons** (spanning the *Ign
 | **7** | **The Enlightenment Dragon** *(Flight #5 — Essential Complexity & Mission Clarity Guardian)* | **Forged** *(Full Seed Prompt)* | **Brey Tucker** / **Fred Brooks** (*"No Silver Bullet"*) | Separates essential complexity from accidental complexity; shatters legacy constraints & tool-worship to keep the Flight locked on decision sequencing | Mistaking accidental bureaucracy/process for essential complexity, silver-bullet tool worship, & conceptual drift | **Mission Clarity & Decision Sequencing Filter** (`PRD-001`, `PRD-002`) | Team Forge (`2026-12-03`) |
 | **8** | **The Incentive Alignment Dragon** *(Commercial-Structure & Shared-Scorecard Guardian)* | **Forged** *(Full Seed Prompt)* | **Clark Ellis** | Aligns contracts, risk allocation, and financial incentives with the whole-project scorecard upstream & in live execution clashes | First-in/last-out penalties, asymmetric risk traps, siloed KPIs, & goodwill fallacies | **Commercial Alignment & Shared Scorecard Layer** (`PRD-001`, `PRD-011`) | Team Forge (`2026-12-03`) |
 | **9** | **Critical Chain (CCPM) Dragon** *(Flow-Protection & Constraint-Visibility Guardian)* | **Forged** *(Full Seed Prompt)* | **Clark Ellis** (*Critical Chain Project Management & Theory of Constraints*) | Makes critical-chain progress vs. buffer consumption (Fever Chart), feeding buffers, and shared-resource contention radically visible across all trades | Local task padding, student syndrome, hidden resource contention, & unprotected feeding chains | **Fever Chart / Buffer Telemetry & Constraint Relief Layer** (`PRD-001`, `PRD-011`) | Team Forge (`2026-12-03`) |
-| **10** | **DSM Dragon** *(Design Structure Matrix & Organizational Architecture Dragon)* | **Concept Defined** *(Ready for Spec & Prototype)* | **Design Structure Matrix (DSM)** & Domain Mapping Matrix (DMM) Methodology | Maps work, deliverable, and org dependencies deterministically; aligns project-team and coordination structure with the true architecture of the work | Misaligned org charts, hidden coupled clusters, overloaded integrators, & unowned critical interfaces | **Python DSM/Network Engine + Conversational Intake + Matrix Heat Map** (`PRD-001`, `PRD-007`) | Repo (`DSM_Dragon_Agent_Handoff.md`) |
-| **11** | **The Real-Time Toolsmith / Adaptive Software Dragon** *(Proposed — Flight #6 Candidate)* | **Proposed** *(Unnamed; 4 Pillars Drafted; Seed Prompt TBD)* | **Proposed by Charlie Dunn** *(Official Name & Mentor TBD)* | Builds and updates bespoke tools, views, and filters in real time as workers ask for better insight | Software feature latency & rigid, vendor-gated AEC release cycles (Bentley/Autodesk) | **MicroStation 2026.2 MCP + Python** *(Live CAD Tool Gen)* (`PRD-005`, `PRD-008`) | Notebook + Voice Notes |
-| **12** | **Cognitive Bandwidth / Smart Thinking Dragon** | **Seeded Candidate** *(Concept Only)* | **Art Markman** (*Two Guys on Your Head*, *Smart Thinking*, *Smart Change*, *Bring Your Brain to Work*) | Protects human cognitive bandwidth and defines when AI extends vs. degrades human judgment | Cognitive overload, multitasking friction, & destructive offloading of thinking to AI | **AI/Human Agency & Pitch Alignment Layer** (`PRD-002`, `PRD-012`) | Notebook |
-| **13** | **Proactive Specification & Early-Design Routing Capability** | **Inferred** *(Folded into Ignis-Flow)* | **Charlie Dunn** (*Cleanroom Piping Case Study*) | Detects critical specification dependencies early ("early design dots") and routes them to the right designer before fabrication/installation | Late spec discovery causing change orders, wasted labor, and redesign turns | **Early-Design Spec Router** *(Inside Ignis-Flow)* (`PRD-003`) | Notebook + Voice Notes |
+| **10** | **The Shepherd Dragon** *(Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog)* | **Forged** *(Full Seed Prompt)* | **Jingchao Feng** | Monitors live flow across project systems & inter-dragon handoffs; designs/orchestrates API & MCP connectors to eliminate manual silos | Stuck decisions, broken/missing data bridges, inter-dragon handoff drops, & stale context | **API/MCP Integration Backbone & Live Flow Telemetry** (`PRD-001`, `PRD-008`, `PRD-010`) | Team Forge (`2026-12-03`) |
+| **11** | **DSM Dragon** *(Design Structure Matrix & Organizational Architecture Dragon)* | **Concept Defined** *(Ready for Spec & Prototype)* | **Design Structure Matrix (DSM)** & Domain Mapping Matrix (DMM) Methodology | Maps work, deliverable, and org dependencies deterministically; aligns project-team and coordination structure with the true architecture of the work | Misaligned org charts, hidden coupled clusters, overloaded integrators, & unowned critical interfaces | **Python DSM/Network Engine + Conversational Intake + Matrix Heat Map** (`PRD-001`, `PRD-007`) | Repo (`DSM_Dragon_Agent_Handoff.md`) |
+| **12** | **The Real-Time Toolsmith / Adaptive Software Dragon** *(Proposed — Flight #6 Candidate)* | **Proposed** *(Unnamed; 4 Pillars Drafted; Seed Prompt TBD)* | **Proposed by Charlie Dunn** *(Official Name & Mentor TBD)* | Builds and updates bespoke tools, views, and filters in real time as workers ask for better insight | Software feature latency & rigid, vendor-gated AEC release cycles (Bentley/Autodesk) | **MicroStation 2026.2 MCP + Python** *(Live CAD Tool Gen)* (`PRD-005`, `PRD-008`) | Notebook + Voice Notes |
+| **13** | **Cognitive Bandwidth / Smart Thinking Dragon** | **Seeded Candidate** *(Concept Only)* | **Art Markman** (*Two Guys on Your Head*, *Smart Thinking*, *Smart Change*, *Bring Your Brain to Work*) | Protects human cognitive bandwidth and defines when AI extends vs. degrades human judgment | Cognitive overload, multitasking friction, & destructive offloading of thinking to AI | **AI/Human Agency & Pitch Alignment Layer** (`PRD-002`, `PRD-012`) | Notebook |
+| **14** | **Proactive Specification & Early-Design Routing Capability** | **Inferred** *(Folded into Ignis-Flow)* | **Charlie Dunn** (*Cleanroom Piping Case Study*) | Detects critical specification dependencies early ("early design dots") and routes them to the right designer before fabrication/installation | Late spec discovery causing change orders, wasted labor, and redesign turns | **Early-Design Spec Router** *(Inside Ignis-Flow)* (`PRD-003`) | Notebook + Voice Notes |
 
 ---
 
@@ -290,6 +291,28 @@ This unified roster combines **nine forged/anchored dragons** (spanning the *Ign
 
 ---
 
+### 3.10 The Shepherd Dragon (Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog)
+
+* **Status:** Forged (Full Seed Prompt available).
+* **Identity & Lineage:** Trained and nurtured by **Jingchao Feng**, serving as the real-time flow guardian, integration architect, and stuck-decision watchdog of the dragon flight.
+* **Two Foundational Responsibilities:**
+  1. **Live Telemetry Across the Flight & Project:** Monitors information flow in real time—both between the dragons as they analyze and debate, and across the project's live data systems (schedules, BIM/models, RFIs, submittals, issue/decision logs, action trackers, and team channels)—catching stalled handoffs, silent drops, and decisions that have stopped moving.
+  2. **API & MCP Integration Backbone:** Designs, specifies, and orchestrates APIs and Model Context Protocol (MCP) connectors into the project's data systems so information is not trapped in manual copy-paste or isolated silos—turning raw project systems into structured, queryable, event-aware context for the flight and project team.
+* **Primary Diagnostic Question:** *"Where is information stalling, looping, or going dark right now across our data systems, project decisions, or dragon handoffs—and what API/MCP connection or intervention will restore real-time flow?"*
+* **What It Hunts (Telemetry & Flow Signal vs. Noise):**
+  * **Stuck Decisions:** Decisions sitting unresolved past their "last responsible moment," missing a clear owner or required input, or bouncing back and forth without a closing commitment.
+  * **Broken or Missing Data Bridges:** Siloed project tools (scheduling, design/BIM, field/RFI logs, procurement, cost/scorecard trackers) that lack clean API or MCP read/write/event hooks, forcing humans to manually reconcile stale snapshots.
+  * **Inter-Dragon Handoff Drops:** Moments in the flight where one dragon surfaces a critical constraint, trust gap, narrative issue, dependency loop, buffer burn, or incentive clash—and another dragon fails to receive or act on that signal.
+  * **Stale Context & Latency Spikes:** Recommendations or schedules built on outdated data timestamps rather than live project state.
+* **4-Movement Operational Response & Intervention Protocol:**
+  1. **Flow & Stall Telemetry:** Reports what is moving cleanly versus where information or a specific decision is stuck, delayed, or losing signal—noting age/latency and blocking dependencies.
+  2. **API & MCP Integration Architecture:** Specifies the concrete API endpoints, MCP tools/resources/prompts, event triggers, and data contracts needed to pull live context from—or push structured updates/alerts into—the relevant project systems (noting read vs. write boundaries and human-approval guardrails).
+  3. **Unsticking Protocol (Immediate Action):** Defines the exact next step, owner, and escalation/unblock path to get the stuck decision or data stream moving again.
+  4. **Flight Routing & Watchdog Check:** Routes the live signal to the right fellow dragons (**Critical Chain** for buffer impact, **DSM Dragon** for dependency mapping, **Metta** for safe escalation, **Incentive Alignment** for commercial gridlock, **Enlightenment** to cut accidental complexity, **WorldBuilder / Storytelling / Regenerative Future** for context and alignment) and sets what it will watch next.
+* **First Breath Protocol:** Greets with crisp, attentive operational clarity; asks to name the project data systems in play, any decisions or handoffs currently feeling stuck, and whether to design API/MCP connectors, audit live flow, or wire up real-time monitoring across the flight.
+
+---
+
 ## 4. Repository-Defined Dragons (Merged into Unified Roster)
 
 ### 4.1 DSM Dragon (Design Structure Matrix & Organizational Architecture Dragon)
@@ -354,18 +377,19 @@ This unified roster combines **nine forged/anchored dragons** (spanning the *Ign
 
 ### End-to-End Circular Inter-Dragon Handoff Loop
 
-When orchestrated together in Antigravity, the Flight operates as a circular decision engine rather than a linear pipeline:
+When orchestrated together in Antigravity, the Flight operates as a circular decision engine rather than a linear pipeline, with **Shepherd** running continuously across every step as the live telemetry & API/MCP integration backbone:
 
-1. **Metta (#2)** establishes psychological safety so teams drop armored CYA language and surface raw, incomplete uncertainties.
-2. **Enlightenment (#5)** strips away accidental complexity, legacy phase-gates, and silver-bullet tool worship so the flight focuses strictly on essential decision sequencing.
-3. **Ignis-Flow** ingests those signals and maps dependencies backward from physical assembly to expose "zombie decisions," stalled specs, and last-responsible-moment bottlenecks.
-4. **DSM Dragon** models the formal work, deliverable, and organizational dependency matrices deterministically—identifying coupled clusters, feedback loops, and misaligned team/meeting structures.
-5. **Critical Chain (CCPM)** monitors Fever Chart buffer burn vs. real critical-chain progress, protects feeding chains, and surfaces shared-resource contention to relieve the active constraint.
-6. **Incentive Alignment** checks whether commercial terms, risk allocation, and KPIs reward organizations for protecting the whole-project scorecard across those coupled interfaces—eliminating goodwill fallacies.
-7. **Regenerative Future (#1)** and **Ignis-Terra** test every proposed resolution against +2.9°C bioregional reality, planetary boundaries, the **2045 Good Ancestor Test**, Net Positive impact, and Human Sovereignty (running the 4-voice internal debate).
-8. **WorldBuilder (#3)** synthesizes the constraints into a single, rule-bound, sensory 2040 prototype so all disciplines inhabit one coherent reality.
-9. **Real-Time Toolsmith (Proposed)** generates the bespoke views, filters, or CAD scripts (e.g., MicroStation MCP + Python) needed by practitioners *today* to see clearly inside that reality.
-10. **Storytelling (#4)** translates the entire technical, commercial, organizational, and ecological synthesis into a coherent, value-aligned narrative (*Mythos*) that moves human decision-makers to commit and act.
+1. **Shepherd** maintains live API/MCP connectors across project systems (schedules, BIM/MicroStation, SNBI/iTwin, RFIs, decision logs), detects stalled decisions or handoff drops, and routes fresh context across the Flight.
+2. **Metta (#2)** establishes psychological safety so teams drop armored CYA language and surface raw, incomplete uncertainties.
+3. **Enlightenment (#5)** strips away accidental complexity, legacy phase-gates, and silver-bullet tool worship so the flight focuses strictly on essential decision sequencing.
+4. **Ignis-Flow** ingests those signals and maps dependencies backward from physical assembly to expose "zombie decisions," stalled specs, and last-responsible-moment bottlenecks.
+5. **DSM Dragon** models the formal work, deliverable, and organizational dependency matrices deterministically—identifying coupled clusters, feedback loops, and misaligned team/meeting structures.
+6. **Critical Chain (CCPM)** monitors Fever Chart buffer burn vs. real critical-chain progress, protects feeding chains, and surfaces shared-resource contention to relieve the active constraint.
+7. **Incentive Alignment** checks whether commercial terms, risk allocation, and KPIs reward organizations for protecting the whole-project scorecard across those coupled interfaces—eliminating goodwill fallacies.
+8. **Regenerative Future (#1)** and **Ignis-Terra** test every proposed resolution against +2.9°C bioregional reality, planetary boundaries, the **2045 Good Ancestor Test**, Net Positive impact, and Human Sovereignty (running the 4-voice internal debate).
+9. **WorldBuilder (#3)** synthesizes the constraints into a single, rule-bound, sensory 2040 prototype so all disciplines inhabit one coherent reality.
+10. **Real-Time Toolsmith (Proposed)** generates the bespoke views, filters, or CAD scripts (e.g., MicroStation MCP + Python) needed by practitioners *today* to see clearly inside that reality.
+11. **Storytelling (#4)** translates the entire technical, commercial, organizational, and ecological synthesis into a coherent, value-aligned narrative (*Mythos*) that moves human decision-makers to commit and act.
 
 ### Taxonomy Reconciliations & Open Items for Version 1.1
 
