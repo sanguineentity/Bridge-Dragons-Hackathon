@@ -1,0 +1,110 @@
+# Stack Research Brief: Evaluating Firebase for the Flight of Dragons Architecture
+
+**Date:** 2026-12-03  
+**Status:** Research Input (`Pre-"Pencils Down"`)  
+**Target Scope:** MicroStation MCP + Unreal Engine 5 (`itwin-unreal-plugin`) + Bentley iTwin Platform + Bridge Dataset + Interactive Data Visualization & Dragon Gamification + Narrative / Real-Time Toolsmith Dragons
+
+---
+
+## 1. Executive Verdict
+
+**Firebase is a strong fit as the Cloud Control Plane, Circular Flow Event Bus, Web Visualization Host, and iTwin Backend Token Proxy — but it CANNOT host or directly drive MicroStation MCP or Unreal Engine 5.**
+
+Because both **MicroStation MCP** and **Unreal Engine 5 + `itwin-unreal-plugin`** are strictly bound to a **local Windows desktop workstation**, mounting the entire project "on Firebase" requires a **Hybrid Architecture**:
+- **Firebase Cloud Hub:** Hosts the web-based data visualization / dragon gamification UI, stores circular-flow state & dragon events in Firestore/Realtime DB, stores design snapshots/assets in Firebase Storage, and runs Cloud Functions as the secure iTwin token proxy + AI dragon orchestrator.
+- **Local Windows Workstation Bridge:** A lightweight local Node.js or Python process running on the demo machine alongside MicroStation 2026.2+ and Unreal Engine 5.6 that bridges cloud events ↔ local MicroStation MCP ↔ local Unreal Engine WebSockets/HTTP.
+
+If the team prioritizes **single-workstation demo reliability with zero cloud billing setup** over multi-device cloud sync, a **Local-First Workstation Orchestrator** (Option B below) is the main alternative to evaluate before "pencils down."
+
+---
+
+## 2. Hard Technical Constraints (Verified Against Domain Skills)
+
+### 2.1 MicroStation MCP (`microstation-mcp-setup`, `microstation-mcp-safe-operations`)
+- **Local Windows Session Only:** MicroStation MCP runs inside a live, open **MicroStation 2026.2 or later** desktop session on Windows (via Bentley Copilot update). A remote Firebase Cloud Function **cannot** connect to MicroStation MCP over the internet.
+- **Sandbox & Discovery Rules:** The MicroStation Python environment blocks file and network access outside the active design, and tool names/transport must be discovered at runtime rather than hard-coded.
+- **Fallbacks:** If MicroStation 2026.2+ or MCP access is unavailable on a given machine, the pipeline must gracefully fall back to `microstation-headless` (local batch DGN script) or `no-microstation-fallback` (pre-exported DGN, iModel, or 3D Tiles).
+
+### 2.2 Unreal Engine 5 + Bentley `itwin-unreal-plugin` (`unreal-itwin-setup`)
+- **Platform Requirements:** Requires **Unreal Engine 5.6 on Windows 11** with a **dedicated GPU** (integrated graphics are unsupported) and a level **without World Partition** (World Partition causes packaging failures).
+- **Native OAuth Redirect:** Requires registering a **Native** iTwin app at `developer.bentley.com` with redirect URI `http://127.0.0.1:3000/signin-callback` (plus a 90-day Bentley developer trial for streaming).
+- **Plugin Conflict:** `itwin-unreal-plugin` bundles Cesium 3D Tiles internally and **cannot coexist** with the official `CesiumForUnreal` plugin (`CesiumRuntime` name clash).
+- **Cloud Hosting Reality:** Running Unreal Engine in the cloud (e.g., Pixel Streaming on GCP/AWS) introduces GPU VM costs, WebRTC latency, and complex OAuth callback forwarding—unnecessary risk for a hackathon unless remote browser streaming of UE5 is an explicit requirement.
+
+### 2.3 Connecting Unreal Engine ↔ Firebase
+- **Why NOT a third-party C++ Firebase UE5 plugin:** Compiling native C++ Firebase SDK wrappers inside UE5 alongside `itwin-unreal-plugin` (which itself has strict VS 2022 `17.14`, CMake `3.x`, and `BuildSettingsVersion.V4` requirements) risks linker size errors, toolchain clashes, and lost hackathon hours.
+- **Why NOT naive Firestore REST polling from UE5:** Polling Firestore REST APIs from UE5 Blueprints (`VaRest`/HTTP) introduces visible demo lag and can burn through Firestore's 50,000 daily free reads quickly if polled on short intervals.
+- **Recommended Pattern — Local Workstation Bridge:** Run a thin Node.js or Python bridge locally on the UE5/MicroStation machine. It maintains a single persistent Firebase Admin / Client SDK `onSnapshot` listener (or RTDB stream) and pushes real-time deltas to Unreal Engine over **local WebSocket (`ws://127.0.0.1:...`) or local HTTP**—while also talking directly to MicroStation MCP.
+
+### 2.4 Bentley iTwin APIs, DGN Sync, & Bridge Dataset (`itwin-backend-token-proxy`, `microstation-to-itwin-publish`)
+- **No Browser Token Fetching:** Cross-origin preflight requests from browsers to `https://ims.bentley.com/connect/token` fail with `403` and no CORS headers. Client secrets must never appear in `VITE_*` / frontend bundles.
+- **Backend Token Proxy Fit:** Firebase Cloud Functions (2nd gen) can cleanly host an **allowlisted** iTwin token-injecting proxy (`client_credentials` or user `authorization_code` flow), cache the 3600s token in memory, and trigger DGN-to-iModel Synchronization (`MSTN` connector) + Mesh Export `3DTiles` polling.
+- **Role Assignment Gotcha:** Even with a valid service token, iTwin API calls return `403` (or an empty `200 []` iModels list) until the service app's email is explicitly added as a participant/member with a role on the target iTwin.
+
+### 2.5 Firebase Plan & Quota Watchouts
+- **Blaze Plan Required for Cloud Functions & Outbound Calls:** Firebase's free **Spark** plan does **not** allow deploying Cloud Functions or making outbound requests from Cloud Functions to external APIs (`ims.bentley.com`, `api.bentley.com`, Gemini/OpenAI).
+- **Cost Reality:** The **Blaze** (pay-as-you-go) plan has **no base subscription fee** and retains the core free tier (2,000,000 Cloud Function invocations/month, 50k Firestore reads + 20k writes/day, 10 GB Hosting storage). However, it requires attaching a Google Cloud billing account and setting **Budgets & Alerts** (Firebase has no automatic hard spending cap if a runaway listener loops).
+
+---
+
+## 3. Recommended Hybrid Architecture (If Selecting Firebase)
+
+```mermaid
+flowchart LR
+    subgraph cloud["Firebase Cloud Hub"]
+        hosting["Firebase Hosting\nWeb Data Viz, Dragon Gamification & Narrative UI"]
+        firestore["Cloud Firestore / RTDB\nCircular Flow Event Bus & Dragon State"]
+        functions["Cloud Functions (2nd Gen)\niTwin Token Proxy & AI Dragon Orchestrator"]
+        storage["Firebase Storage\nGraphic Assets, Snapshots & DGN Blobs"]
+    end
+
+    subgraph bentley["Bentley iTwin Cloud"]
+        itwin["Bentley iTwin Platform\nBridge iModel, Mesh Export 3D Tiles & Saved Views"]
+    end
+
+    subgraph local["Local Windows Demo Workstation"]
+        bridge["Local Workstation Bridge\n(Node.js / Python)"]
+        mstn["MicroStation 2026.2+\nLive MCP Server (DGN)"]
+        ue5["Unreal Engine 5.6\niTwin Plugin + Bridge 3D Stage"]
+    end
+
+    hosting <-->|"Realtime onSnapshot + Auth"| firestore
+    hosting -->|"Allowlisted REST API"| functions
+    hosting <--> storage
+    functions <--> firestore
+    functions <-->|"Bearer Token + Sync/Query"| itwin
+
+    bridge <-->|"1 Persistent Listener / Writes"| firestore
+    bridge <-->|"MCP (Local Session)"| mstn
+    bridge <-->|"Local WebSocket / HTTP"| ue5
+    ue5 <-->|"Native OAuth + 3D Tiles Stream"| itwin
+```
+
+---
+
+## 4. Stack Comparison Matrix (Decide Before "Pencils Down")
+
+| Dimension | **Option A: Hybrid Firebase Cloud Hub + Local Bridge** | **Option B: Local-First Orchestrator + Optional Static Hosting** | **Option C: Supabase (Postgres/PostGIS) + Local Bridge** |
+| --- | --- | --- | --- |
+| **Core Stack** | Firebase (Hosting, Firestore/RTDB, Functions 2nd gen, Storage) + Local Node/Python Bridge | Local Node.js / FastAPI server + Local WebSockets + SQLite/JSON + Optional static web build | Supabase (Postgres, Edge Functions, Realtime) + Local Node/Python Bridge |
+| **Multi-Device / Judge Access** | **High** — Anyone on phones/laptops can open the hosted Data Viz / Gamification web app and see live updates synced with UE5 | **Low–Medium** — Great on the demo laptop or LAN, requires tunneling (e.g., ngrok/Cloudflare Tunnel) for external devices | **High** — Hosted web + Realtime channels work across devices |
+| **Adaptive Ideation Agility** | **Very High** — Schemaless Firestore documents adapt instantly as dragon profiles and UX change | **Very High** — Zero schema migrations; edit local JSON/TypeScript schemas directly | **Medium** — SQL migrations take more friction while ideation is still fluid |
+| **Bridge Dataset Query Power** | **Low–Medium** — Firestore handles event streams & small-to-medium JSON well, but weak for complex joins or spatial SQL | **Medium–High** — Python/DuckDB/GeoPandas locally can query heavy CSV/BIM/sensor datasets directly | **High** — Full PostgreSQL + PostGIS spatial queries and relational joins |
+| **MicroStation MCP & UE5 Fit** | Requires Local Bridge (cannot avoid local Windows dependency) | **Native Fit** — Everything local talks over `localhost` with sub-millisecond latency | Requires Local Bridge |
+| **Billing / Setup Friction** | Requires **Blaze billing card** for Cloud Functions calling Bentley/LLM APIs | **Zero billing setup** — runs locally with existing API keys in `.env` | Generous free tier without immediate card for Edge Functions, but adds SQL setup |
+| **Hackathon Demo Wi-Fi Risk** | Medium–High (depends on internet for Firestore + Functions + iTwin streaming) | **Low** for local UI/Bridge/MCP loop (only iTwin streaming needs internet unless cached) | Medium–High |
+
+---
+
+## 5. Verdict & Pre-"Pencils Down" Validation Checks
+
+### Recommendation
+- Choose **Option A (Hybrid Firebase + Local Bridge)** **if** the team wants a live multi-device web experience (e.g., judges or teammates interacting with the Dragon Gamification / Data Viz web app on their own devices while watching Unreal Engine + MicroStation react live) **and** someone on the team can enable a Firebase Blaze billing account with budget alerts.
+- Choose **Option B (Local-First Orchestrator, optionally deploying only the static frontend to Firebase Hosting)** **if** the primary demo runs from one hero Windows workstation (UE5 + MicroStation + Web Dashboard) and you want maximum live-demo reliability with zero cloud billing setup.
+- Re-evaluate **Option C (Supabase/Postgres)** only once the **Bridge Dataset** drops into `intake/datasets/`—if it is a large relational/geospatial inspection database rather than moderate JSON/iModel metadata.
+
+### Validation Checks Before Locking Stack at "Pencils Down"
+1. **Firebase Billing Check:** Confirm whether the team has a Firebase project on the **Blaze** plan (with a budget alert configured) if Option A is chosen.
+2. **MicroStation MCP Check:** Verify **MicroStation 2026.2+** is installed on the Windows demo machine and confirm Bentley Copilot MCP access works (or confirm `microstation-headless` / sample DGN fallback).
+3. **Unreal Engine 5.6 Check:** Confirm **UE 5.6 + Windows 11 + dedicated GPU + VS 2022 (`17.14` if building from source)** and verify `itwin-unreal-plugin` loads a sample iModel with redirect `http://127.0.0.1:3000/signin-callback`.
+4. **Bentley iTwin & Bridge Dataset Check:** Confirm the target Bridge `iTwinId`, `iModelId`, and dataset schema/size in `intake/datasets/`.

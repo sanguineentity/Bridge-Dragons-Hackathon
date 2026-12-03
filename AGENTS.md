@@ -2,6 +2,12 @@
 
 This project follows the **Spec-Driven Development (SDD)** framework from [Creative-Futures-Hackathon](https://github.com/Luiz-felm/Creative-Futures-Hackathon/tree/main#spec-driven-development-sdd) using Spec Kit (`.specify/` and `.github/skills/speckit-*`).
 
+## Current Project State: Adaptive Ideation (Pre-"Pencils Down")
+
+- `PRD.md` is intentionally held in **`Draft`** while the team iterates on dragon definitions, the bridge dataset, MicroStation MCP connectivity, Unreal Engine + Bentley iTwin integration, graphic design/UX, and stack choices.
+- New team materials should be placed in `intake/` (`intake/notes/`, `intake/dragons/`, `intake/design/`, `intake/datasets/`, `intake/research/`) or referenced from existing folders (such as `Voice Notes/`) and merged via `speckit-prd-intake` refreshes that preserve existing `PRD-###` IDs and append to the Decisions Log.
+- **Do not** run `speckit-constitution`, `speckit-specify`, or start production app implementation until the team explicitly signals **"pencils down"** and confirms `PRD.md` as `Ready`.
+
 ## Required Workflow Order
 
 - **Once per project:** Confirm root `PRD.md` -> Create project constitution (`.specify/memory/constitution.md`).
