@@ -10,6 +10,7 @@ import ledgerStarUrl from "../../../intake/design/assets/ledger-star.svg";
 
 import type {
   BridgeCandidate,
+  BridgeDragonManifestation,
   DragonId,
   DragonTopology,
   EssentialSequenceStep,
@@ -26,6 +27,7 @@ import type {
   ToolsmithQuerySpec,
   WorldBuilderLens,
 } from "../types";
+import { getBridgeManifestation } from "./v12DragonFlightData";
 
 export const heroBridgeDataset = heroBridgeJson as unknown as HeroBridgeDataset;
 export const BRIDGE_CANDIDATES: BridgeCandidate[] =
@@ -561,6 +563,10 @@ export function getInitialMcpJobsForBridge(bridgeId: string): McpJob[] {
   ];
 }
 
+function formatManifestedSeatAttribution(manifest: BridgeDragonManifestation): string {
+  return `${manifest.manifestedName} #${manifest.rosterNumber} (${manifest.seatLabel})`;
+}
+
 /**
  * Returns bridge-specific initial Ledger entries strictly grounded in hero-bridge-snbi.json.
  */
@@ -575,11 +581,15 @@ export function getInitialLedgerForBridge(bridgeId: string): LedgerEntry[] {
       : "Non-waterway";
   const scourText = bridge.snbi.scourRating ?? "N";
 
+  const shepherdManifest = getBridgeManifestation(bridge.bridgeId, "the-ledger");
+  const aetherManifest = getBridgeManifestation(bridge.bridgeId, "aetherwing");
+  const ironmawManifest = getBridgeManifestation(bridge.bridgeId, "ironmaw");
+
   return [
     {
       id: `led-${bridge.bridgeId.slice(-5)}-1`,
       timestamp: "10:58:12 UTC",
-      actor: "Shepherd #10",
+      actor: formatManifestedSeatAttribution(shepherdManifest),
       category: "Selection",
       message: `Watchdog active on ${shortName} (${bridge.bridgeId}): Rating ${bridge.snbi.BC13_lowestConditionRating}, ${bridge.kpis.utility.averageDailyTraffic.toLocaleString()} ADT, ${channelText} / Scour ${scourText}.`,
       provenance: "hero-bridge-snbi.json",
@@ -587,7 +597,7 @@ export function getInitialLedgerForBridge(bridgeId: string): LedgerEntry[] {
     {
       id: `led-${bridge.bridgeId.slice(-5)}-2`,
       timestamp: "10:59:04 UTC",
-      actor: "Aetherwing",
+      actor: formatManifestedSeatAttribution(aetherManifest),
       category: "Scenario",
       message: `Verified ${getFundingPathLabel(bridge)} for ${shortName} (${localStr} local match, ${bridge.kpis.constructability.rehabDurationMonths}-mo rehab).`,
       provenance: "hero-bridge-snbi.json",
@@ -595,7 +605,7 @@ export function getInitialLedgerForBridge(bridgeId: string): LedgerEntry[] {
     {
       id: `led-${bridge.bridgeId.slice(-5)}-3`,
       timestamp: "11:00:22 UTC",
-      actor: "Ironmaw",
+      actor: formatManifestedSeatAttribution(ironmawManifest),
       category: "MCP",
       message: `Staged rehab job for #${flow.maskedDecayElementId} on ${shortName} awaiting human steward approval (AUTO_SAVE = False).`,
       provenance: "dragon-topology-v1.json",
@@ -617,28 +627,30 @@ export function getBridgeBrief(
   const fundingLabel = bridge.policyContext.offSystemBridge
     ? "20% Off-System Set-Aside + STAG"
     : "FY2027–2031 NHS Formula + STAG";
+  const manifest = getBridgeManifestation(bridge.bridgeId, dragonId);
+  const attribution = formatManifestedSeatAttribution(manifest);
 
   if (dragonId === "emberwatch") {
     return scenario === "A"
-      ? `${bridge.name} (${utility.averageDailyTraffic.toLocaleString()} ADT, ${bridge.location.county}) carries posting '${bridge.snbi.loadPostingStatus}' and ${utility.detourLengthMiles}-mi detours. ${bridge.policyContext.politicalDeferralSummary}`
-      : `H.R. 8870 restores community mobility across ${bridge.location.county} (${utility.averageDailyTraffic.toLocaleString()} ADT) while honoring Regenerative Future (+2.9°C), Metta trust, and Zen flow pacing.`;
+      ? `${attribution}: ${bridge.name} (${utility.averageDailyTraffic.toLocaleString()} ADT, ${bridge.location.county}) carries posting '${bridge.snbi.loadPostingStatus}' and ${utility.detourLengthMiles}-mi detours. ${manifest.voiceScenarioA}`
+      : `${attribution}: H.R. 8870 restores community mobility across ${bridge.location.county} (${utility.averageDailyTraffic.toLocaleString()} ADT). ${manifest.voiceScenarioB}`;
   }
   if (dragonId === "aetherwing") {
     return scenario === "A"
-      ? `Enlightenment & Incentive Alignment warn: deferring ${rehabM} rehab compounds into $${deferM}M Year-5 failure while Lowest Rating drops from ${bridge.snbi.BC13_lowestConditionRating} to ${need.projectedYear5RatingIfDeferred}.`
-      : `H.R. 8870 ${fundingLabel} (${financing.hr8870FederalSharePct}% Fed Share, ${localM} local match) converts ${bridge.name.split(" over ")[0]} into a Rating ${need.projectedYear5RatingIfRehabbed} asset in ${constructability.rehabDurationMonths} months.`;
+      ? `${attribution} warns: deferring ${rehabM} rehab compounds into $${deferM}M Year-5 failure while Lowest Rating drops from ${bridge.snbi.BC13_lowestConditionRating} to ${need.projectedYear5RatingIfDeferred}.`
+      : `${attribution}: H.R. 8870 ${fundingLabel} (${financing.hr8870FederalSharePct}% Fed Share, ${localM} local match) converts ${bridge.name.split(" over ")[0]} into a Rating ${need.projectedYear5RatingIfRehabbed} asset in ${constructability.rehabDurationMonths} months.`;
   }
   if (dragonId === "ironmaw") {
     return scenario === "A"
-      ? `CCPM buffer burn hits ${ccpm.scenarioA.bufferConsumedPct}% (${ccpm.scenarioA.zone} Zone): ${ccpm.scenarioA.activeConstraint}; ${constructability.replacementDurationMonths}-month full replacement locks up crews under legacy silos.`
-      : `MicroStation 2026.2 (copilot mcpstart) & WorldBuilder deliver ${constructability.recommendedIntervention} in ${constructability.rehabDurationMonths} months with CCPM buffer protected at ${ccpm.scenarioB.bufferConsumedPct}%.`;
+      ? `${attribution}: CCPM buffer burn hits ${ccpm.scenarioA.bufferConsumedPct}% (${ccpm.scenarioA.zone} Zone) — ${ccpm.scenarioA.activeConstraint}; ${constructability.replacementDurationMonths}-month full replacement locks up crews under legacy silos.`
+      : `${attribution}: MicroStation 2026.2 (copilot mcpstart) delivers ${constructability.recommendedIntervention} in ${constructability.rehabDurationMonths} months with CCPM buffer protected at ${ccpm.scenarioB.bufferConsumedPct}%.`;
   }
   const systemicBind = bridge.policyContext.offSystemBridge
     ? "off-system local match gaps and deck-weighted scoring"
     : "NHS arterial coordination windows and multi-agency permitting";
   return scenario === "A"
-    ? `DSM Dragon exposes Ring of Fire coupling (${flow.coupledDsmCell.col} ⇄ ${flow.coupledDsmCell.row}); ${systemicBind} and overloaded siloed reviews—not lack of local stewardship—kept this ${bridge.specs.ageYears ?? 100}-yr structure stuck.`
-    : `Verdantcoil feeds ${bridge.name.split(" over ")[0]}'s ${constructability.rehabDurationMonths}-month rehab outcomes and ${flow.replacementPod} alignment back into the 44-bridge PA Poor portfolio.`;
+    ? `${attribution} exposes Ring of Fire coupling (${flow.coupledDsmCell.col} ⇄ ${flow.coupledDsmCell.row}); ${systemicBind} and overloaded siloed reviews—not lack of local stewardship—kept this ${bridge.specs.ageYears ?? 100}-yr structure stuck.`
+    : `${attribution} feeds ${bridge.name.split(" over ")[0]}'s ${constructability.rehabDurationMonths}-month rehab outcomes and ${flow.replacementPod} alignment back into the 44-bridge PA Poor portfolio.`;
 }
 
 export const INITIAL_LEDGER_ENTRIES: LedgerEntry[] = getInitialLedgerForBridge(

@@ -1,0 +1,970 @@
+/* Flight of Dragons v1.2 — Atlas Constellation, Dynamic Bounding & Mobile Living Constellation
+ * Loaded after app.css in main.tsx.
+ * Strictly uses StrataKit spacing tokens (--stratakit-space-*) and figma-tokens.css variables.
+ */
+
+/* ==========================================================================
+ * Frame Header & Bridge Summoning Banner
+ * ========================================================================== */
+
+.atlas-frame-header {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.atlas-frame-title-group {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.atlas-section-kicker {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.atlas-frame-sub {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-dsm-switch-label {
+  flex-shrink: 0;
+  margin-right: 0;
+}
+
+.bridge-summoning-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--stratakit-space-100);
+  padding: var(--stratakit-space-50) var(--stratakit-space-150);
+  margin-bottom: var(--stratakit-space-100);
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: rgba(23, 16, 14, 0.88);
+  color: var(--atlas-text-heading);
+  font-size: clamp(10.5px, 1.05vw, 12px);
+  line-height: 1.35;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  min-width: 0;
+  flex-shrink: 0;
+  z-index: 2;
+  transition: border-color 220ms ease, background-color 220ms ease;
+}
+
+.bridge-summoning-banner.is-summoning {
+  border-color: var(--atlas-cyan-light);
+  background-color: rgba(57, 40, 25, 0.88);
+  box-shadow: 0 0 18px rgba(146, 212, 232, 0.22);
+}
+
+.bridge-summoning-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--atlas-gold);
+  flex-shrink: 0;
+}
+
+.bridge-summoning-banner.is-summoning .bridge-summoning-dot {
+  background-color: var(--atlas-cyan-bright);
+  animation: summoning-dot-pulse 0.9s ease-in-out infinite;
+}
+
+.bridge-summoning-text {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes summoning-dot-pulse {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+ * Container-Queried Orbital Stage (Desktop)
+ * ========================================================================== */
+
+.atlas-canvas-wrap {
+  container-type: size;
+  container-name: atlas-stage;
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 260px;
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+/* ==========================================================================
+ * Constellation Seat Cards (Dynamic Bounding)
+ * ========================================================================== */
+
+.dragon-card {
+  width: clamp(156px, 23cqi, 256px);
+  min-width: 0;
+  max-width: 260px;
+  padding: var(--stratakit-space-100);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-50);
+  overflow: hidden;
+}
+
+.dragon-pos-emberwatch {
+  top: 3%;
+  left: 4%;
+}
+
+.dragon-pos-aetherwing {
+  top: 3%;
+  right: 4%;
+}
+
+.dragon-pos-ironmaw {
+  bottom: 3%;
+  right: 4%;
+}
+
+.dragon-pos-verdantcoil {
+  bottom: 3%;
+  left: 4%;
+}
+
+.dragon-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stratakit-space-50);
+  min-width: 0;
+  width: 100%;
+  margin-bottom: 0;
+  font-size: clamp(8.5px, min(0.98cqi, 1.5cqb), 10px);
+  letter-spacing: 0.08em;
+}
+
+.dragon-card-seat {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.dragon-card-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--stratakit-space-50);
+  flex-shrink: 0;
+}
+
+.dragon-card-roster-badge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(8.5px, min(0.95cqi, 1.45cqb), 10px);
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--dragon-accent, var(--atlas-gold));
+  background-color: var(--atlas-bg-masthead);
+  color: var(--atlas-text-heading);
+}
+
+.dragon-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+}
+
+.dragon-card-name {
+  font-family: var(--font-display);
+  font-size: clamp(13.5px, min(1.85cqi, 2.75cqb), 18.5px);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--atlas-text-heading);
+  margin-top: 2px;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.dragon-card-lineage {
+  font-size: clamp(9.5px, min(1.02cqi, 1.65cqb), 11.5px);
+  line-height: 1.24;
+  color: var(--atlas-text-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.dragon-card-role {
+  font-size: clamp(8.5px, min(0.92cqi, 1.45cqb), 10px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  margin-top: 1px;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* ==========================================================================
+ * Center Hub: The Ledger + #10 The Shepherd Dragon Watchdog
+ * ========================================================================== */
+
+.ledger-hub {
+  width: clamp(128px, min(18cqi, 27cqb), 178px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  padding: var(--stratakit-space-100);
+  gap: 2px;
+}
+
+.ledger-hub-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+}
+
+.ledger-hub-title {
+  font-size: clamp(13px, min(1.7cqi, 2.5cqb), 18px);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.ledger-hub-sub {
+  font-size: clamp(8px, min(0.88cqi, 1.35cqb), 9.5px);
+  line-height: 1.18;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.ledger-shepherd-tag {
+  margin-top: 2px;
+  padding: 2px 6px;
+  font-size: clamp(7.5px, min(0.85cqi, 1.3cqb), 9px);
+  line-height: 1.15;
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+  overflow-wrap: break-word;
+  max-width: 94%;
+  overflow: visible;
+  text-overflow: unset;
+}
+
+/* ==========================================================================
+ * Clockwise Handoff Pills (Safe Orbital Positioning)
+ * ========================================================================== */
+
+.handoff-pill {
+  padding: var(--stratakit-space-50) var(--stratakit-space-100);
+  max-width: clamp(92px, 16cqi, 160px);
+  min-width: 0;
+}
+
+.handoff-pill-num {
+  font-size: clamp(8px, min(0.88cqi, 1.3cqb), 9.5px);
+  font-variant-numeric: tabular-nums;
+}
+
+.handoff-pill-name {
+  font-size: clamp(11px, min(1.35cqi, 2cqb), 14px);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.handoff-01 {
+  top: 15.5%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.handoff-02 {
+  top: 50%;
+  right: 1.5%;
+  left: auto;
+  transform: translate(0, -50%);
+}
+
+.handoff-03 {
+  top: 84.5%;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.handoff-04 {
+  top: 50%;
+  left: 1.5%;
+  right: auto;
+  transform: translate(0, -50%);
+}
+
+/* ==========================================================================
+ * Short Container Safeguard (1280x800 Full Atlas & Compact Heights)
+ * ========================================================================== */
+
+@container atlas-stage (max-height: 560px) {
+  .dragon-card {
+    padding: var(--stratakit-space-50) var(--stratakit-space-100);
+    gap: 2px;
+  }
+
+  .dragon-card .dragon-avatar--card {
+    aspect-ratio: 16 / 7.5;
+  }
+
+  .dragon-card-name {
+    font-size: clamp(12.5px, 2.55cqb, 16px);
+  }
+
+  .dragon-card-lineage {
+    font-size: 9.5px;
+    line-height: 1.18;
+  }
+
+  .ledger-hub {
+    width: clamp(114px, 25cqb, 144px);
+    padding: var(--stratakit-space-50);
+  }
+
+  .ledger-hub .dragon-avatar--hub {
+    width: clamp(28px, 6.5cqb, 40px);
+  }
+
+  .handoff-01 {
+    top: 12.5%;
+  }
+
+  .handoff-03 {
+    top: 87.5%;
+    bottom: auto;
+  }
+}
+
+/* ==========================================================================
+ * Narrow Split Stage Safeguard (1280x800 / 1440x900 Split Stage)
+ * ========================================================================== */
+
+@container atlas-stage (max-width: 560px) {
+  .dragon-card {
+    width: clamp(116px, 37cqi, 168px);
+    min-width: 0;
+    padding: var(--stratakit-space-50) var(--stratakit-space-100);
+    gap: 2px;
+  }
+
+  .dragon-pos-emberwatch {
+    top: 2%;
+    left: 1.5%;
+  }
+
+  .dragon-pos-aetherwing {
+    top: 2%;
+    right: 1.5%;
+  }
+
+  .dragon-pos-ironmaw {
+    bottom: 2%;
+    right: 1.5%;
+  }
+
+  .dragon-pos-verdantcoil {
+    bottom: 2%;
+    left: 1.5%;
+  }
+
+  .dragon-card .dragon-avatar--card {
+    aspect-ratio: 16 / 7.2;
+  }
+
+  .dragon-card-top {
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .dragon-card-roster-badge {
+    font-size: 8px;
+    padding: 0 4px;
+  }
+
+  .dragon-card-name {
+    font-size: clamp(12px, 3.1cqi, 14.5px);
+    line-height: 1.06;
+  }
+
+  .dragon-card-lineage {
+    font-size: 9px;
+    line-height: 1.15;
+  }
+
+  .dragon-card-role {
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .ledger-hub {
+    width: clamp(104px, min(28cqi, 24cqb), 130px);
+    padding: var(--stratakit-space-50);
+  }
+
+  .ledger-hub .dragon-avatar--hub {
+    width: 28px;
+  }
+
+  .ledger-hub-title {
+    font-size: 12px;
+  }
+
+  .ledger-hub-sub {
+    font-size: 7.5px;
+  }
+
+  .ledger-shepherd-tag {
+    font-size: 7.5px;
+    padding: 1px 4px;
+  }
+
+  .handoff-pill {
+    max-width: 74px;
+    padding: 2px 5px;
+  }
+
+  .handoff-pill-num {
+    font-size: 7.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .handoff-pill-name {
+    font-size: 10px;
+  }
+
+  .handoff-01 {
+    top: 11%;
+  }
+
+  .handoff-03 {
+    top: 89%;
+    bottom: auto;
+  }
+
+  .handoff-02 {
+    right: 1%;
+  }
+
+  .handoff-04 {
+    left: 1%;
+  }
+}
+
+/* ==========================================================================
+ * Footer Bounding
+ * ========================================================================== */
+
+.atlas-footer-bar {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: var(--stratakit-space-100);
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-footer-flow {
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+ * Mobile DSM Quick-Inspect Strip (Hidden on Desktop)
+ * ========================================================================== */
+
+.mobile-dsm-tether-strip {
+  display: none;
+}
+
+/* ==========================================================================
+ * Mobile Living Constellation Layout (isMobile prop OR <= 900px)
+ * ========================================================================== */
+
+.atlas-tabletop.is-mobile-atlas {
+  padding: var(--stratakit-space-150);
+  overflow-y: auto;
+}
+
+.atlas-tabletop.is-mobile-atlas .atlas-frame {
+  padding: var(--stratakit-space-150);
+  height: auto;
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
+.atlas-tabletop.is-mobile-atlas .atlas-dsm-switch-label {
+  min-height: 44px;
+  margin-left: 0;
+}
+
+.atlas-tabletop.is-mobile-atlas .atlas-canvas-wrap {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-150);
+  height: auto;
+  min-height: 0;
+  max-width: none;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.atlas-tabletop.is-mobile-atlas .atlas-svg-layer {
+  display: none;
+}
+
+.atlas-tabletop.is-mobile-atlas .ledger-hub {
+  order: 0;
+  position: static;
+  transform: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: 10px;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: left;
+  gap: var(--stratakit-space-150);
+  padding: var(--stratakit-space-150);
+  min-height: 76px;
+}
+
+.atlas-tabletop.is-mobile-atlas .ledger-hub .dragon-avatar--hub {
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.atlas-tabletop.is-mobile-atlas .ledger-hub-copy {
+  align-items: flex-start;
+  text-align: left;
+  flex: 1 1 auto;
+}
+
+.atlas-tabletop.is-mobile-atlas .ledger-hub-title {
+  font-size: 18px;
+}
+
+.atlas-tabletop.is-mobile-atlas .ledger-hub-sub {
+  font-size: 10.5px;
+}
+
+.atlas-tabletop.is-mobile-atlas .ledger-shepherd-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  max-width: 100%;
+  text-align: left;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card {
+  position: static;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 96px;
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--stratakit-space-150);
+  row-gap: var(--stratakit-space-100);
+  align-items: center;
+  padding: var(--stratakit-space-150);
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card-top {
+  grid-column: 1 / -1;
+  font-size: 10px;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card .dragon-avatar--card {
+  grid-column: 1;
+  grid-row: 2;
+  width: 108px;
+  aspect-ratio: 16 / 10;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card-body {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card-name {
+  font-size: 17px;
+  margin-top: 0;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card-lineage {
+  font-size: 11.5px;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-card-role {
+  font-size: 10px;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-pos-emberwatch {
+  order: 1;
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-01 {
+  order: 2;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-pos-aetherwing {
+  order: 3;
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-02 {
+  order: 4;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-pos-ironmaw {
+  order: 5;
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-03 {
+  order: 6;
+}
+
+.atlas-tabletop.is-mobile-atlas .dragon-pos-verdantcoil {
+  order: 7;
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-04 {
+  order: 8;
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-pill {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--stratakit-space-100);
+  padding: var(--stratakit-space-100) var(--stratakit-space-150);
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-pill-num {
+  font-size: 10px;
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-pill-num::before {
+  content: "↻ ";
+  color: var(--atlas-cyan-bright);
+}
+
+.atlas-tabletop.is-mobile-atlas .handoff-pill-name {
+  font-size: 13.5px;
+}
+
+.atlas-tabletop.is-mobile-atlas .mobile-dsm-tether-strip {
+  order: 9;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-100);
+  padding: var(--stratakit-space-150);
+  border-radius: 8px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-masthead);
+}
+
+.mobile-dsm-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stratakit-space-100);
+}
+
+.mobile-dsm-strip-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--atlas-gold);
+}
+
+.mobile-dsm-strip-count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--atlas-cyan-light);
+}
+
+.mobile-dsm-chip-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-100);
+}
+
+.mobile-dsm-chip {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--stratakit-space-100);
+  padding: var(--stratakit-space-100) var(--stratakit-space-150);
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline-muted);
+  background-color: var(--atlas-bg-card);
+  color: var(--atlas-text-heading);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mobile-dsm-chip.is-ring-of-fire {
+  border-color: var(--relay-error-text);
+  background-color: rgba(172, 38, 70, 0.16);
+}
+
+.mobile-dsm-chip.is-active {
+  border-color: var(--atlas-cyan-light);
+  box-shadow: 0 0 12px rgba(146, 212, 232, 0.25);
+}
+
+.mobile-dsm-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.mobile-dsm-chip-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.mobile-dsm-chip-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--relay-error-surface);
+  color: var(--relay-error-text);
+  flex-shrink: 0;
+}
+
+/* Media-query fallback for <= 900px even if isMobile prop is omitted */
+@media (max-width: 900px) {
+  .atlas-tabletop {
+    padding: var(--stratakit-space-150);
+    overflow-y: auto;
+  }
+
+  .atlas-tabletop .atlas-frame {
+    padding: var(--stratakit-space-150);
+    height: auto;
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+
+  .atlas-tabletop .atlas-dsm-switch-label {
+    min-height: 44px;
+    margin-left: 0;
+  }
+
+  .atlas-tabletop .atlas-canvas-wrap {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--stratakit-space-150);
+    height: auto;
+    min-height: 0;
+    max-width: none;
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .atlas-tabletop .atlas-svg-layer {
+    display: none;
+  }
+
+  .atlas-tabletop .ledger-hub {
+    order: 0;
+    position: static;
+    transform: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    border-radius: 10px;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    text-align: left;
+    gap: var(--stratakit-space-150);
+    padding: var(--stratakit-space-150);
+    min-height: 76px;
+  }
+
+  .atlas-tabletop .ledger-hub .dragon-avatar--hub {
+    width: 52px;
+    flex-shrink: 0;
+  }
+
+  .atlas-tabletop .ledger-hub-copy {
+    align-items: flex-start;
+    text-align: left;
+    flex: 1 1 auto;
+  }
+
+  .atlas-tabletop .ledger-hub-title {
+    font-size: 18px;
+  }
+
+  .atlas-tabletop .ledger-hub-sub {
+    font-size: 10.5px;
+  }
+
+  .atlas-tabletop .ledger-shepherd-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .atlas-tabletop .dragon-card {
+    position: static;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 96px;
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--stratakit-space-150);
+    row-gap: var(--stratakit-space-100);
+    align-items: center;
+    padding: var(--stratakit-space-150);
+  }
+
+  .atlas-tabletop .dragon-card-top {
+    grid-column: 1 / -1;
+    font-size: 10px;
+  }
+
+  .atlas-tabletop .dragon-card .dragon-avatar--card {
+    grid-column: 1;
+    grid-row: 2;
+    width: 108px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .atlas-tabletop .dragon-card-body {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .atlas-tabletop .dragon-card-name {
+    font-size: 17px;
+    margin-top: 0;
+  }
+
+  .atlas-tabletop .dragon-card-lineage {
+    font-size: 11.5px;
+  }
+
+  .atlas-tabletop .dragon-card-role {
+    font-size: 10px;
+  }
+
+  .atlas-tabletop .dragon-pos-emberwatch {
+    order: 1;
+  }
+
+  .atlas-tabletop .handoff-01 {
+    order: 2;
+  }
+
+  .atlas-tabletop .dragon-pos-aetherwing {
+    order: 3;
+  }
+
+  .atlas-tabletop .handoff-02 {
+    order: 4;
+  }
+
+  .atlas-tabletop .dragon-pos-ironmaw {
+    order: 5;
+  }
+
+  .atlas-tabletop .handoff-03 {
+    order: 6;
+  }
+
+  .atlas-tabletop .dragon-pos-verdantcoil {
+    order: 7;
+  }
+
+  .atlas-tabletop .handoff-04 {
+    order: 8;
+  }
+
+  .atlas-tabletop .handoff-pill {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--stratakit-space-100);
+    padding: var(--stratakit-space-100) var(--stratakit-space-150);
+  }
+
+  .atlas-tabletop .handoff-pill-num {
+    font-size: 10px;
+  }
+
+  .atlas-tabletop .handoff-pill-num::before {
+    content: "↻ ";
+    color: var(--atlas-cyan-bright);
+  }
+
+  .atlas-tabletop .handoff-pill-name {
+    font-size: 13.5px;
+  }
+
+  .atlas-tabletop .mobile-dsm-tether-strip {
+    order: 9;
+    display: flex;
+    flex-direction: column;
+    gap: var(--stratakit-space-100);
+    padding: var(--stratakit-space-150);
+    border-radius: 8px;
+    border: 1px solid var(--atlas-keyline);
+    background-color: var(--atlas-bg-masthead);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-summoning-banner,
+  .bridge-summoning-banner.is-summoning .bridge-summoning-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

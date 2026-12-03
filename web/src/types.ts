@@ -10,6 +10,85 @@ export type InspectorSubTab = "decision" | "dragon" | "tools-ledger";
 
 export type LedgerFilterMode = "high-signal" | "all";
 
+export type AppRoute = "simulator" | "hackathon-overview";
+
+export type MobileStageSheet = "stage" | "flight" | "inspector" | "dsm";
+
+export type DragonElementKind = "fire" | "aether" | "forge" | "verdant" | "shepherd";
+
+export type DragonReactionState =
+  | "idle"
+  | "awakening"
+  | "summoning"
+  | "ring-of-fire"
+  | "forge-beam"
+  | "zen-celebration";
+
+export interface SimulatorDeepLink {
+  bridgeId?: string;
+  dragonId?: AtlasSelectionId;
+  tab?: ViewTab;
+  scenario?: ScenarioMode;
+}
+
+export interface BridgeDragonManifestation {
+  bridgeId: string;
+  seatId: AtlasSelectionId;
+  seatLabel: string;
+  rosterNumber: number;
+  manifestedName: string;
+  manifestedTitle: string;
+  trainerLineage: string;
+  diagnosticQuestion: string;
+  voiceScenarioA: string;
+  voiceScenarioB: string;
+  elementKind: DragonElementKind;
+}
+
+export interface MasterDragonRosterCard {
+  rosterNumber: number;
+  name: string;
+  title: string;
+  status: string;
+  mentorOrCreator: string;
+  seatAnchorId: AtlasSelectionId;
+  seatAnchorLabel: string;
+  diagnosticQuestion: string;
+  failureModeHunted: string;
+  mappedDsmNodes: DsmNodeId[];
+  prdRefs: string[];
+  manifestedBridgeIds: string[];
+}
+
+export interface TeamMemberProfile {
+  id: string;
+  name: string;
+  roleTitle: string;
+  forgedDragons: string[];
+  forgedRosterNumbers: number[];
+  photoAsset: string;
+  fallbackCrestAsset: string;
+  objectPosition: string;
+  bioParagraphs: string[];
+  linkedinUrl?: string;
+  linkedinSearchUrl?: string;
+  deepLinkBridgeId: string;
+  deepLinkDragonId: AtlasSelectionId;
+}
+
+export interface DragonTrainerProfile {
+  id: string;
+  name: string;
+  title: string;
+  trainedDragons: string[];
+  trainedRosterNumbers: number[];
+  lineageSummary: string;
+  linkedinUrl: string;
+  elementKind: DragonElementKind;
+  deepLinkBridgeId: string;
+  deepLinkDragonId: AtlasSelectionId;
+}
+
 export type StructureArchetype =
   | "thru-truss"
   | "deck-arch"
@@ -441,6 +520,7 @@ export interface DragonTopology {
   };
   dragons: DragonNode[];
   masterRoster?: RosterDragonEntry[];
+  bridgeManifestations?: Record<string, Record<AtlasSelectionId, BridgeDragonManifestation>>;
   telemetryModules?: TelemetryModules;
   clockwiseHandoffs: ClockwiseHandoff[];
   dsmTethers: {

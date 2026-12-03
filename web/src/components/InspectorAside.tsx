@@ -14,8 +14,6 @@ import { svgHelp } from "@stratakit/icons/help";
 import { svgSend } from "@stratakit/icons/send";
 import { svgWorkflow } from "@stratakit/icons/workflow";
 import {
-  DRAGON_PORTRAITS,
-  getBridgeBrief,
   getBridgeEssentialSequence,
   getBridgeFlowStagnation,
   getBridgeFourBeatStory,
@@ -23,10 +21,13 @@ import {
   getBridgeWorldBuilderLens,
   getBridgeZenMilestoneSummary,
 } from "../data/mockData";
+import { getBridgeManifestation } from "../data/v12DragonFlightData";
+import { DragonAvatar } from "./DragonAvatar";
 import type {
   AtlasSelectionId,
   BridgeCandidate,
   DragonOrchestrateResponse,
+  DragonReactionState,
   DragonTopology,
   FlowStagnationProfile,
   InspectorSubTab,
@@ -54,6 +55,10 @@ interface InspectorAsideProps {
   orchestrationLoading: boolean;
   itwinHealth: ItwinHealthResponse | null;
   scorecardCommitted: boolean;
+  isSummoning?: boolean;
+  mcpActive?: boolean;
+  zenCelebration?: boolean;
+  isMobile?: boolean;
   onChangeSubTab: (tab: InspectorSubTab) => void;
   onSelectElement: (elementId: string | null) => void;
   onToggleToolsmith: (key: "isolateCs4Critical" | "highlightOffSystemPa" | "previewRehabGeometry" | "watershedThermalStress") => void;
@@ -131,6 +136,10 @@ export function InspectorAside({
   orchestrationLoading,
   itwinHealth,
   scorecardCommitted,
+  isSummoning = false,
+  mcpActive = false,
+  zenCelebration = false,
+  isMobile = false,
   onChangeSubTab,
   onSelectElement,
   onToggleToolsmith,
@@ -203,9 +212,28 @@ export function InspectorAside({
   const scourDisplay = activeBridge.snbi.scourRating ?? "N";
 
   const watchdog = topology.ledger.watchdogDragon;
+  const activeSeatId: AtlasSelectionId = isShepherdSelected ? "the-ledger" : dragon.id;
+  const manifestation = getBridgeManifestation(activeBridge.bridgeId, activeSeatId);
+  const avatarReaction: DragonReactionState = isSummoning
+    ? "summoning"
+    : mcpActive && !isShepherdSelected && dragon.id === "ironmaw"
+      ? "forge-beam"
+      : (zenCelebration || completedZenCount === 4) &&
+          !isShepherdSelected &&
+          dragon.id === "verdantcoil"
+        ? "zen-celebration"
+        : scenario === "A" &&
+            !isShepherdSelected &&
+            flowStagnation.zombieDecisionYears > 0 &&
+            (dragon.id === "emberwatch" || dragon.id === "aetherwing")
+          ? "ring-of-fire"
+          : "awakening";
 
   return (
-    <aside className="shell-aside" aria-label="Persona and Bridge KPI Inspector">
+    <aside
+      className={`shell-aside ${isMobile ? "is-mobile-aside" : ""}`}
+      aria-label="Persona and Bridge KPI Inspector"
+    >
       {/* 1. Calm Next Step Banner (Zen #11 + Cognitive Bandwidth #14) */}
       <div className="calm-step-banner" role="status" aria-label="Next Calm Step">
         <span className="calm-step-badge">Flow {completedZenCount}/4</span>
@@ -232,7 +260,7 @@ export function InspectorAside({
           className={`aside-subtab-btn ${activeSubTab === "dragon" ? "is-active" : ""}`}
           onClick={() => onChangeSubTab("dragon")}
         >
-          {isShepherdSelected ? "Shepherd #10" : `Dragon (${dragon.number})`}
+          {isShepherdSelected ? "Shepherd #10" : `#${manifestation.rosterNumber} (${dragon.number})`}
         </button>
         <button
           type="button"
@@ -454,10 +482,37 @@ export function InspectorAside({
             <section className="inspector-card" aria-label="Shepherd #10 Watchdog Telemetry">
               <div className="panel-heading-row">
                 <span className="atlas-section-kicker">{watchdog.badgeLabel}</span>
-                <span className="relay-chip-status relay-status-info">Roster #{watchdog.rosterNumber}</span>
+                <span className="relay-chip-status relay-status-info">
+                  Roster #{manifestation.rosterNumber}
+                </span>
               </div>
-              <h2 className="persona-name">{watchdog.name}</h2>
-              <p className="persona-brief">{watchdog.diagnosticQuestion}</p>
+
+              <DragonAvatar
+                seatId="the-ledger"
+                variant="inspector"
+                reaction={isSummoning ? "summoning" : "awakening"}
+                selected
+                rosterBadge={`#${manifestation.rosterNumber}`}
+                accentHex="#E0B978"
+                alt={`${manifestation.manifestedName} live API and MCP watchdog`}
+              />
+
+              <h2 className="persona-name">{manifestation.manifestedName}</h2>
+              <div className="persona-seat-subtitle">
+                {manifestation.seatLabel} • {manifestation.manifestedTitle}
+              </div>
+              <div className="persona-lineage-meta">
+                Steward / Creator: {manifestation.trainerLineage}
+              </div>
+
+              <p className="persona-brief">
+                {scenario === "A" ? manifestation.voiceScenarioA : manifestation.voiceScenarioB}
+              </p>
+
+              <div className="lrm-alert-box">
+                <strong>Diagnostic Question:</strong> {manifestation.diagnosticQuestion}
+              </div>
+
               <div className="lrm-alert-box">
                 <strong>Active Bridge Stall Watch:</strong> {flowStagnation.lrmStatus}
               </div>
@@ -486,22 +541,37 @@ export function InspectorAside({
             <section className="inspector-card" aria-label="Selected Dragon Persona">
               <div className="panel-heading-row">
                 <span className="atlas-section-kicker">
-                  {dragon.number} / {dragon.figmaRoleLabel}
+                  Roster #{manifestation.rosterNumber} • Seat {dragon.number}
                 </span>
-                <span className="relay-chip-status relay-status-info">Selected</span>
+                <span className="relay-chip-status relay-status-info">
+                  {dragon.figmaRoleLabel}
+                </span>
               </div>
 
-              <img
-                src={DRAGON_PORTRAITS[dragon.id]}
-                alt={`${dragon.name} dragon portrait`}
-                className="persona-portrait"
+              <DragonAvatar
+                seatId={dragon.id}
+                variant="inspector"
+                reaction={avatarReaction}
+                selected
+                rosterBadge={`#${manifestation.rosterNumber}`}
+                accentHex={dragon.accentHex}
+                alt={`${manifestation.manifestedName} (${dragon.name}) dragon portrait`}
               />
 
-              <h2 className="persona-name">{dragon.name}</h2>
-              <p className="persona-brief">{getBridgeBrief(activeBridge, dragon.id, scenario)}</p>
+              <h2 className="persona-name">{manifestation.manifestedName}</h2>
+              <div className="persona-seat-subtitle">
+                Seat {dragon.number} • {dragon.name} ({dragon.figmaRoleLabel})
+              </div>
+              <div className="persona-lineage-meta">
+                {manifestation.manifestedTitle} • {manifestation.trainerLineage}
+              </div>
+
+              <p className="persona-brief">
+                {scenario === "A" ? manifestation.voiceScenarioA : manifestation.voiceScenarioB}
+              </p>
 
               <div className="lrm-alert-box">
-                <strong>Diagnostic Question:</strong> {dragon.diagnosticQuestion}
+                <strong>Diagnostic Question:</strong> {manifestation.diagnosticQuestion}
               </div>
 
               {/* Mapped Master Roster #1–#14 Details */}

@@ -1,0 +1,1026 @@
+/* Committee & Architecture Overview Page (/hackathon-overview)
+ * Uses StrataKit spacing tokens (--stratakit-space-*) + Figma Atlas Dark & Relay tokens
+ * from intake/design/figma-tokens.css. Responsive from 390x844 mobile to 1920x1080+ desktop.
+ */
+
+/* Defensive scroll-unlock guarantee when html/body carry .is-overview-route */
+html.is-overview-route,
+html.is-overview-route body,
+html.is-overview-route #root,
+.atlas-root.is-overview-route {
+  height: auto;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.overview-page {
+  --overview-max-width: 1320px;
+  --overview-gutter: clamp(14px, 3vw, 32px);
+  width: 100%;
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(224, 185, 120, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(109, 191, 217, 0.07) 0%, transparent 40%),
+    var(--atlas-bg-page);
+  color: var(--atlas-text-body);
+  font-family: var(--font-sans);
+  padding-bottom: calc(var(--stratakit-space-400, 32px) + env(safe-area-inset-bottom, 0px));
+}
+
+.overview-page *,
+.overview-page *::before,
+.overview-page *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================================
+ * 1. Sticky Overview Header & Section Jump-Bar
+ * ========================================================================== */
+
+.overview-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(23, 16, 14, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--atlas-keyline);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.overview-header-inner {
+  max-width: var(--overview-max-width);
+  margin: 0 auto;
+  padding: var(--stratakit-space-150, 12px) var(--overview-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stratakit-space-200, 16px);
+  flex-wrap: wrap;
+}
+
+.overview-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--stratakit-space-150, 12px);
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.overview-brand-star {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.overview-brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.overview-brand-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--atlas-gold);
+}
+
+.overview-brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--atlas-text-heading);
+  text-wrap: balance;
+}
+
+.overview-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--stratakit-space-150, 12px);
+  flex-wrap: wrap;
+}
+
+.overview-context-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-card);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--atlas-cyan-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-launch-cta.MuiButton-root {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background-color: var(--relay-action);
+  color: var(--relay-bg-surface);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(146, 212, 232, 0.35);
+}
+
+.overview-launch-cta.MuiButton-root:hover {
+  background-color: var(--relay-action-hover);
+}
+
+.overview-jump-nav {
+  border-top: 1px solid rgba(106, 73, 50, 0.45);
+  background-color: rgba(28, 21, 18, 0.92);
+}
+
+.overview-jump-track {
+  max-width: var(--overview-max-width);
+  margin: 0 auto;
+  padding: var(--stratakit-space-100, 8px) var(--overview-gutter);
+  display: flex;
+  align-items: center;
+  gap: var(--stratakit-space-100, 8px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.overview-jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(106, 73, 50, 0.55);
+  background-color: var(--atlas-bg-card);
+  color: var(--atlas-text-body);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.overview-jump-link:hover,
+.overview-jump-link:focus-visible {
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+  background-color: var(--atlas-ledger-fill);
+  outline: none;
+}
+
+.overview-jump-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--atlas-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+ * 2. Main Document Container & Shared Section Framing
+ * ========================================================================== */
+
+.overview-main {
+  max-width: var(--overview-max-width);
+  margin: 0 auto;
+  padding: var(--stratakit-space-300, 24px) var(--overview-gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4vw, 48px);
+}
+
+.overview-section {
+  scroll-margin-top: 136px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-250, 20px);
+  padding: clamp(16px, 2.5vw, 28px);
+  border-radius: 12px;
+  border: 1px solid var(--atlas-keyline);
+  background: linear-gradient(180deg, rgba(33, 24, 19, 0.9) 0%, rgba(23, 16, 14, 0.94) 100%);
+  min-width: 0;
+}
+
+.overview-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--stratakit-space-200, 16px);
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(106, 73, 50, 0.55);
+  padding-bottom: var(--stratakit-space-150, 12px);
+}
+
+.overview-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--atlas-gold);
+}
+
+.overview-section-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+  color: var(--atlas-text-heading);
+  text-wrap: balance;
+}
+
+.overview-section-lead {
+  margin: 0;
+  max-width: 72ch;
+  font-size: clamp(13.5px, 1.3vw, 15px);
+  line-height: 1.55;
+  color: var(--atlas-text-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.overview-card {
+  background-color: var(--atlas-bg-inspector);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-150, 12px);
+  min-width: 0;
+}
+
+.overview-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--atlas-text-heading);
+  text-wrap: balance;
+}
+
+.overview-body-copy {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--atlas-text-body);
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.overview-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-mono-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(106, 73, 50, 0.7);
+  background-color: var(--atlas-bg-masthead);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--atlas-cyan-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-relay-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-relay-pill.is-success {
+  background-color: var(--relay-success-surface);
+  color: var(--relay-success-text);
+  border-color: var(--relay-success-text);
+}
+
+.overview-relay-pill.is-warning {
+  background-color: var(--relay-warning-surface);
+  color: var(--relay-warning-text);
+  border-color: var(--relay-warning-text);
+}
+
+.overview-relay-pill.is-error {
+  background-color: var(--relay-error-surface);
+  color: var(--relay-error-text);
+  border-color: var(--relay-error-text);
+}
+
+.overview-relay-pill.is-action {
+  background-color: var(--relay-selected-surface);
+  color: var(--relay-action);
+  border-color: var(--relay-action);
+}
+
+.overview-btn-secondary.MuiButton-root,
+.overview-btn-primary.MuiButton-root,
+.overview-ext-link {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.overview-btn-primary.MuiButton-root {
+  background-color: var(--relay-action);
+  color: var(--relay-bg-surface);
+  border: 1px solid rgba(146, 212, 232, 0.35);
+}
+
+.overview-btn-primary.MuiButton-root:hover {
+  background-color: var(--relay-action-hover);
+}
+
+.overview-btn-secondary.MuiButton-root,
+.overview-ext-link {
+  background-color: var(--atlas-bg-masthead);
+  color: var(--atlas-text-heading);
+  border: 1px solid var(--atlas-keyline-muted);
+}
+
+.overview-btn-secondary.MuiButton-root:hover,
+.overview-ext-link:hover {
+  border-color: var(--atlas-gold);
+  background-color: var(--atlas-ledger-fill);
+}
+
+.overview-ext-link {
+  color: var(--atlas-cyan-bright);
+  border-color: rgba(109, 191, 217, 0.5);
+}
+
+.overview-ext-link:hover {
+  border-color: var(--atlas-cyan-bright);
+  background-color: rgba(109, 191, 217, 0.14);
+}
+
+/* ==========================================================================
+ * 3. Section 01: Thesis, Five Rights, Circular Flow & 9 Capabilities
+ * ========================================================================== */
+
+.overview-thesis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-five-rights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.overview-five-rights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--atlas-text-heading);
+}
+
+.overview-right-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--atlas-gold);
+  background-color: var(--atlas-ledger-fill);
+  border: 1px solid var(--atlas-ledger-stroke);
+  border-radius: 4px;
+  padding: 2px 6px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-flow-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--stratakit-space-150, 12px);
+}
+
+.overview-flow-step {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 8px;
+  padding: var(--stratakit-space-150, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.overview-flow-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.overview-flow-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--atlas-gold);
+}
+
+.overview-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--stratakit-space-150, 12px);
+}
+
+.overview-feature-card {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.72);
+  border-radius: 8px;
+  padding: var(--stratakit-space-150, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.overview-feature-title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--atlas-text-heading);
+  text-wrap: balance;
+}
+
+/* ==========================================================================
+ * 4. Section 02: Data Provenance, H.R. 8870 & 4 PA Hero Bridge Cards
+ * ========================================================================== */
+
+.overview-provenance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-formula-box {
+  background-color: var(--atlas-bg-page);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 6px;
+  padding: var(--stratakit-space-150, 12px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--atlas-cyan-bright);
+  overflow-x: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-hr8870-banner {
+  background: linear-gradient(135deg, rgba(53, 73, 218, 0.16) 0%, rgba(57, 40, 25, 0.45) 100%);
+  border: 1px solid var(--atlas-gold);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stratakit-space-200, 16px);
+  flex-wrap: wrap;
+}
+
+.overview-bridges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-bridge-card {
+  background-color: var(--atlas-bg-inspector);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-150, 12px);
+  min-width: 0;
+}
+
+.overview-bridge-card.is-active {
+  border-color: var(--atlas-gold);
+  box-shadow: 0 0 0 1px rgba(224, 185, 120, 0.35);
+}
+
+.overview-bridge-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.overview-bridge-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.overview-kpi-box {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.55);
+  border-radius: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.overview-kpi-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--atlas-text-body);
+}
+
+.overview-kpi-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--atlas-text-heading);
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.overview-manifest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.overview-manifest-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px dashed rgba(106, 73, 50, 0.4);
+  padding-bottom: 4px;
+}
+
+/* ==========================================================================
+ * 5. Section 03: Design System Specimen & Interactive Dragon Expression Lab
+ * ========================================================================== */
+
+.overview-specimen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  gap: 8px;
+}
+
+.overview-swatch {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.6);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.overview-swatch-chip {
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 240, 212, 0.16);
+}
+
+.overview-swatch-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--atlas-text-heading);
+}
+
+.overview-swatch-hex {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--atlas-text-body);
+}
+
+.overview-tether-specimens {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overview-tether-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.55);
+}
+
+.overview-lab-panel {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid var(--atlas-gold);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.overview-lab-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-card);
+  color: var(--atlas-text-body);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.overview-lab-btn:hover {
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.overview-lab-btn.is-active {
+  background-color: var(--atlas-ledger-fill);
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.overview-lab-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: var(--stratakit-space-150, 12px);
+}
+
+.overview-lab-rig-card {
+  background-color: var(--atlas-bg-inspector);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 8px;
+  padding: var(--stratakit-space-150, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ==========================================================================
+ * 6. Section 04: Master Dragon Roster (#1-#15)
+ * ========================================================================== */
+
+.overview-roster-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-150, 12px);
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 8px;
+  padding: var(--stratakit-space-150, 12px);
+}
+
+.overview-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.overview-filter-pill {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-card);
+  color: var(--atlas-text-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.overview-filter-pill:hover {
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.overview-filter-pill.is-active {
+  background-color: var(--atlas-ledger-fill);
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.overview-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline-muted);
+  background-color: var(--atlas-bg-page);
+}
+
+.overview-search-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--atlas-text-heading);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  outline: none;
+}
+
+.overview-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--stratakit-space-150, 12px);
+}
+
+.overview-roster-card {
+  background-color: var(--atlas-bg-inspector);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.overview-roster-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.overview-roster-question {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--atlas-gold);
+  background-color: rgba(57, 40, 25, 0.45);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-style: italic;
+  line-height: 1.38;
+  color: var(--atlas-text-heading);
+}
+
+.overview-chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.overview-bridge-jump-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(109, 191, 217, 0.5);
+  background-color: rgba(109, 191, 217, 0.1);
+  color: var(--atlas-cyan-bright);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.overview-bridge-jump-btn:hover {
+  border-color: var(--atlas-cyan-bright);
+  background-color: rgba(109, 191, 217, 0.22);
+}
+
+/* ==========================================================================
+ * 7. Section 05: Tech-Stack & Architecture SVG Diagram
+ * ========================================================================== */
+
+.overview-arch-svg-wrap {
+  background-color: var(--atlas-bg-page);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 10px;
+  padding: var(--stratakit-space-150, 12px);
+  overflow-x: auto;
+}
+
+.overview-arch-svg {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  display: block;
+}
+
+.overview-stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-stack-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--atlas-text-body);
+}
+
+/* ==========================================================================
+ * 8. Section 06: Team & Dragon Trainers Showcase
+ * ========================================================================== */
+
+.overview-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--stratakit-space-200, 16px);
+}
+
+.overview-team-card {
+  background-color: var(--atlas-bg-inspector);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stratakit-space-150, 12px);
+  min-width: 0;
+}
+
+.overview-team-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.overview-team-portrait {
+  width: 84px;
+  height: 84px;
+  border-radius: 12px;
+  border: 1px solid var(--atlas-gold);
+  object-fit: cover;
+  background-color: var(--atlas-bg-masthead);
+  flex-shrink: 0;
+}
+
+.overview-team-bio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.overview-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.overview-contributor-callout {
+  background: linear-gradient(135deg, rgba(57, 40, 25, 0.65) 0%, rgba(28, 21, 18, 0.96) 100%);
+  border: 1px solid var(--atlas-gold);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stratakit-space-200, 16px);
+  flex-wrap: wrap;
+}
+
+.overview-trainers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--stratakit-space-150, 12px);
+}
+
+.overview-trainer-card {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 10px;
+  padding: var(--stratakit-space-200, 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.overview-trainer-crest {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid var(--atlas-keyline-muted);
+  background-color: var(--atlas-bg-page);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.overview-footer-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stratakit-space-200, 16px);
+  flex-wrap: wrap;
+  padding: var(--stratakit-space-250, 20px);
+  border-radius: 12px;
+  border: 1px solid var(--atlas-gold);
+  background: linear-gradient(135deg, rgba(57, 40, 25, 0.72) 0%, rgba(23, 16, 14, 0.96) 100%);
+}
+
+/* ==========================================================================
+ * 9. Responsive Mobile Adjustments (390x844+)
+ * ========================================================================== */
+
+@media (max-width: 640px) {
+  .overview-section {
+    scroll-margin-top: 168px;
+  }
+
+  .overview-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .overview-launch-cta.MuiButton-root {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .overview-bridge-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-lab-showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

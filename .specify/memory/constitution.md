@@ -12,7 +12,7 @@ Engineering claims, structural condition states (`B.C.12`, `B.C.13`, `CS1`–`CS
 
 ### III. StrataKit + CesiumJS Unified Viewer Shell
 
-All browser UI in `web/` MUST use **StrataKit** (`@stratakit/foundations`, `@stratakit/mui`, `@stratakit/icons`, `@mui/material@^9.5.0`) wrapped in `<Root>` inside a compliant **StrataKit Viewer Shell** with semantic landmarks (`<header>`, `<nav>`, `<main>`, `<aside>`), a confined loading `<Backdrop>`, and **CesiumJS (`cesium@^1.148.1`)** as the sole 3D visualization engine. Forbidden libraries and patterns (`tailwindcss`, `shadcn`, `bootstrap`, `@itwin/itwinui-react`, `@stratakit/bricks`, `@mui/icons-material`, `sx=` props, and `component=` props on MUI elements) MUST NOT be introduced. Design tokens MUST derive from `intake/design/figma-tokens.css` (Atlas Dark + Relay semantic colors paired with line styles for accessibility).
+All browser UI in `web/` MUST use **StrataKit** (`@stratakit/foundations`, `@stratakit/mui`, `@stratakit/icons`, `@mui/material@^9.5.0`) wrapped in `<Root>` inside a compliant **StrataKit Viewer Shell** with semantic landmarks (`<header>`, `<nav>`, `<main>`, `<aside>`), a confined loading `<Backdrop>`, and **CesiumJS (`cesium@^1.148.1`)** as the sole 3D visualization engine. Forbidden libraries and patterns (`tailwindcss`, `shadcn`, `bootstrap`, `@itwin/itwinui-react`, `@stratakit/bricks`, `@mui/icons-material`, `sx=` props, and `component=` props on MUI elements) MUST NOT be introduced. Design tokens MUST derive from `intake/design/figma-tokens.css` (Atlas Dark + Relay semantic colors paired with line styles for accessibility) and `--stratakit-space-*` fluid layout scales (`clamp()`, `text-wrap: balance/pretty`, `tabular-nums`, CSS `@container` + `ResizeObserver` clamping). The simulator route (`/`) MUST remain a bounded `100dvh` workspace (automatically adapting to mobile/touch viewports via `useDeviceLayout`, `env(safe-area-inset-*)`, swipeable 4-bridge masthead, and `>= 44x44px` bottom thumb-zone navigation), while the judge-facing `/hackathon-overview` subpage (via client-side History API routing) MUST unlock clean vertical document scrolling (`overflow-y: auto`). Expressive `DragonAvatar` animations MUST use GPU-composited `transform`/`opacity` keyframes only and honor `prefers-reduced-motion: reduce`.
 
 ### IV. Secure Firebase Blaze Proxy & Safe MicroStation MCP Operations
 
@@ -20,7 +20,7 @@ Bentley iTwin `client_credentials`, `client_secret` values, Mesh Export SAS rene
 
 ### V. Spec-Driven Traceability & Human Sovereignty
 
-All implementation MUST trace directly to a **`Ready`** `PRD.md` (`PRD-001`–`PRD-018`) and an approved feature slice under `specs/<feature>/` tracked in `.specify/feature.json`. Scope changes MUST update `PRD.md` first and reconcile spec/plan/tasks artifacts before code changes. AI dragons illuminate dependencies, *Rings of Fire*, and Fever Chart buffer burn, but **final programming, engineering, and CAD write decisions remain under explicit human-in-the-loop sovereignty**.
+All implementation MUST trace directly to a **`Ready`** `PRD.md` (`PRD-001`–`PRD-006` and `PRD-008`–`PRD-022`; `PRD-007` remains `Later`) and an approved feature slice under `specs/<feature>/` tracked in `.specify/feature.json`. Scope changes MUST update `PRD.md` first and reconcile spec/plan/tasks artifacts before code changes. AI dragons illuminate dependencies, *Rings of Fire*, and Fever Chart buffer burn, but **final programming, engineering, and CAD write decisions remain under explicit human-in-the-loop sovereignty**.
 
 ## Technical Constraints & Architecture Standards
 
@@ -31,11 +31,11 @@ All implementation MUST trace directly to a **`Ready`** `PRD.md` (`PRD-001`–`P
 
 ## Development Workflow & Quality Gates
 
-- **Spec Kit Lifecycle:** Confirm `PRD.md` (`Ready`) -> Ratify `.specify/memory/constitution.md` -> Author `spec.md`, `plan.md`, and `tasks.md` under `specs/001-dragon-atlas-simulator/` -> Implement across `web/`, `functions/`, and `local-mcp-bridge/` -> Verify builds and live browser rendering.
-- **Verification Gates Before Push/Deploy:** `npm run build` in `web/` and `functions/` MUST exit `0`; `web/src/` MUST pass static checks for zero forbidden UI imports/props; live browser preview at `1280x800` MUST load with zero console errors, zero page errors, zero failed network requests, and an active WebGL CesiumJS canvas.
+- **Spec Kit Lifecycle:** Confirm `PRD.md` (`Ready`) -> Amend `.specify/memory/constitution.md` -> Author `spec.md`, `plan.md`, and `tasks.md` under the active `specs/<feature>/` directory -> Implement across `web/`, `functions/`, and `local-mcp-bridge/` -> Verify builds and multi-viewport live browser rendering.
+- **Verification Gates Before Push/Deploy:** `npm run build` in `web/` and `functions/` MUST exit `0`; `web/src/` MUST pass static checks for zero forbidden UI imports/props and zero client-side secrets; live browser preview MUST pass across **Desktop (`1440x900` and `1280x800`)** and **Mobile (`390x844`)** on both `/` (bounded `100dvh` simulator, active WebGL CesiumJS canvas, zero horizontal overflow, clean dynamic bounding) and `/hackathon-overview` (unlocked `overflow-y: auto` vertical document scroll, 6 canonical sections, Team & Trainer cards) with zero console errors, zero page errors, and zero failed network requests.
 
 ## Governance
 
 This Constitution supersedes ad-hoc implementation conventions across the repository. Amendments require documenting the change rationale, updating `PRD.md` if scope is affected, incrementing the semantic version (`MAJOR` for principle removals/incompatible changes, `MINOR` for new principles/material expansions, `PATCH` for clarifications), and updating `Last Amended`. All feature specs, plans, pull requests, and verification sign-offs MUST confirm compliance with Principles I–V and [`AGENTS.md`](../../AGENTS.md).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
+**Version**: 1.1.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03

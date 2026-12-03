@@ -489,7 +489,7 @@ export function DsmMatrixAndMcpView({
               </span>
               <span className="ledger-entry-meta">{job.updatedAt}</span>
             </div>
-            <div className="cesium-stage-title">{job.command}</div>
+            <div className="mcp-command-line">{job.command}</div>
             <div className="kpi-sub">{job.summary}</div>
             <div className="mcp-job-actions">
               <span className="ledger-entry-meta">

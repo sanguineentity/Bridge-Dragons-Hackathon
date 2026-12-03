@@ -29,6 +29,8 @@ interface CesiumBridgeStageProps {
   onLoadingChange?: (loading: boolean) => void;
   itwinTilesetUrl?: string | null;
   worldBuilderLens?: WorldBuilderLens;
+  isMobile?: boolean;
+  onOpenInspector?: () => void;
 }
 
 interface TaggedBridgeEntity {
@@ -500,9 +502,15 @@ export function CesiumBridgeStage({
   onLoadingChange,
   itwinTilesetUrl,
   worldBuilderLens,
+  isMobile = false,
+  onOpenInspector,
 }: CesiumBridgeStageProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
+  const hostWidthRef = useRef<number>(
+    typeof window !== "undefined" ? window.innerWidth : 1440
+  );
   const bridgeEntitiesRef = useRef<TaggedBridgeEntity[]>([]);
   const corridorEntitiesRef = useRef<TaggedCorridorEntity[]>([]);
   const corridorLabelEntityRef = useRef<Cesium.Entity | null>(null);
@@ -534,6 +542,42 @@ export function CesiumBridgeStage({
   useEffect(() => {
     onLoadingChange?.(isLoading);
   }, [isLoading, onLoadingChange]);
+
+  // Keep Cesium canvas cleanly sized across window resizes and mobile/tab layout switches
+  useEffect(() => {
+    const hostEl = hostRef.current;
+    if (!hostEl) return;
+
+    const syncHostSize = (width: number, height: number) => {
+      if (width > 0) {
+        hostWidthRef.current = width;
+      }
+      const viewer = viewerRef.current;
+      if (viewer && !viewer.isDestroyed() && width > 0 && height > 0) {
+        viewer.resize();
+      }
+    };
+
+    const initialRect = hostEl.getBoundingClientRect();
+    syncHostSize(initialRect.width, initialRect.height);
+
+    if (typeof ResizeObserver === "undefined") {
+      const onWinResize = () => {
+        const r = hostEl.getBoundingClientRect();
+        syncHostSize(r.width, r.height);
+      };
+      window.addEventListener("resize", onWinResize);
+      return () => window.removeEventListener("resize", onWinResize);
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        syncHostSize(entry.contentRect.width, entry.contentRect.height);
+      }
+    });
+    observer.observe(hostEl);
+    return () => observer.disconnect();
+  }, []);
 
   // Initialize Cesium Viewer once + PA Poor markers
   useEffect(() => {
@@ -1185,8 +1229,10 @@ export function CesiumBridgeStage({
     bridgeEntitiesRef.current = taggedBridge;
     corridorEntitiesRef.current = taggedCorridor;
 
-    // Fly smoothly to activeBridge coordinates
-    const camAlt = arch === "deck-arch" ? 135 : arch === "steel-girder" ? 56 : 82;
+    // Fly smoothly to activeBridge coordinates (pull back slightly on narrow/portrait containers)
+    const narrowScale = hostWidthRef.current > 0 && hostWidthRef.current < 640 ? 1.18 : 1;
+    const camAlt =
+      (arch === "deck-arch" ? 135 : arch === "steel-girder" ? 56 : 82) * narrowScale;
     viewer.camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(
         lon - 0.00095,
@@ -1295,8 +1341,10 @@ export function CesiumBridgeStage({
     if (!viewer || viewer.isDestroyed()) return;
 
     const { lat, lon } = activeBridge.location;
+    const narrowScale = hostWidthRef.current > 0 && hostWidthRef.current < 640 ? 1.18 : 1;
     if (cameraPreset === "ohl-truss") {
-      const alt = activeBridge.structureArchetype === "deck-arch" ? 135 : 74;
+      const alt =
+        (activeBridge.structureArchetype === "deck-arch" ? 135 : 74) * narrowScale;
       viewer.camera.flyTo({
         destination: Cesium.Cartesian3.fromDegrees(
           lon - 0.00085,
@@ -1363,8 +1411,11 @@ export function CesiumBridgeStage({
       : null;
 
   return (
-    <section className="cesium-pane" aria-label="CesiumJS 3D Bridge Stage">
-      <div className="cesium-host">
+    <section
+      className={`cesium-pane ${isMobile ? "is-mobile-stage" : ""}`}
+      aria-label="CesiumJS 3D Bridge Stage"
+    >
+      <div ref={hostRef} className="cesium-host">
         <div ref={containerRef} className="cesium-container" />
 
         {/* Sibling floating viewer controls inside <main> using StrataKit tokens */}
@@ -1484,19 +1535,30 @@ export function CesiumBridgeStage({
             </div>
           )}
 
-          <div className="cesium-legend-hud">
-            <span className="legend-swatch">
-              <span className="swatch-dot swatch-cs4" />
-              CS4 Critical
-            </span>
-            <span className="legend-swatch">
-              <span className="swatch-dot swatch-cs3" />
-              CS3 Decay
-            </span>
-            <span className="legend-swatch">
-              <span className="swatch-dot swatch-rehab" />
-              {tilesetState === "active" ? "iTwin 3D Tiles" : "Rehab / MCP"}
-            </span>
+          <div className="cesium-bottom-actions">
+            <div className="cesium-legend-hud">
+              <span className="legend-swatch">
+                <span className="swatch-dot swatch-cs4" />
+                CS4 Critical
+              </span>
+              <span className="legend-swatch">
+                <span className="swatch-dot swatch-cs3" />
+                CS3 Decay
+              </span>
+              <span className="legend-swatch">
+                <span className="swatch-dot swatch-rehab" />
+                {tilesetState === "active" ? "iTwin 3D Tiles" : "Rehab / MCP"}
+              </span>
+            </div>
+            {isMobile && onOpenInspector && (
+              <button
+                type="button"
+                className="cesium-mobile-inspector-btn"
+                onClick={onOpenInspector}
+              >
+                Inspector &amp; KPIs →
+              </button>
+            )}
           </div>
         </div>
 

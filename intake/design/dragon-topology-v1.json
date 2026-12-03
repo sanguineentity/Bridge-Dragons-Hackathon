@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "1.1.0",
-  "status": "Ready (Version 1.1 — 14-Dragon First-Pass Review Reconciled 2026-12-03)",
+  "version": "1.2.0",
+  "status": "Ready (Version 1.2 — Living Flight, Adaptive Bounds, Mobile & Committee Overview)",
   "title": "Flight of Dragons — Two-Layer Dragon Model Topology",
   "subtitle": "A living map of how stakeholders share, act on, and return information.",
   "sourceReferences": [
@@ -784,8 +784,286 @@
       "atlasAnchorId": "verdantcoil",
       "lineage": "Art Markman",
       "prdRefs": ["PRD-002", "PRD-012"]
+    },
+    {
+      "rosterNumber": 15,
+      "name": "Proactive Spec & Signal Scout",
+      "status": "Inferred",
+      "atlasAnchorId": "emberwatch",
+      "lineage": "Charlie Dunn (Proactive Specification & Early-Design Routing)",
+      "prdRefs": ["PRD-003", "PRD-021"]
     }
   ],
+  "bridgeManifestations": {
+    "000000000026334": {
+      "emberwatch": {
+        "bridgeId": "000000000026334",
+        "seatId": "emberwatch",
+        "seatLabel": "Seat 01 • Emberwatch",
+        "rosterNumber": 3,
+        "manifestedName": "Regenerative Future",
+        "manifestedTitle": "Bioregional (+2.9°C) Shenango Watershed Steward",
+        "trainerLineage": "Dr. Chris Luebkeman ([y]our 2040)",
+        "diagnosticQuestion": "What does this living place require to thrive at +2.9°C?",
+        "voiceScenarioA": "17-year vehicle closure since 2009 escalated into the 2025 Shenango River boating ban; ~2027 demolition ($500K–$1M) permanently severs Greenville's +2.9°C riverfront corridor.",
+        "voiceScenarioB": "Targeted $4.20M truss rehabilitation restores 3,024 ADT and reopens the Shenango River to safe, flood-resilient paddling and civic connectivity toward 2045.",
+        "elementKind": "fire"
+      },
+      "aetherwing": {
+        "bridgeId": "000000000026334",
+        "seatId": "aetherwing",
+        "seatLabel": "Seat 02 • Aetherwing",
+        "rosterNumber": 6,
+        "manifestedName": "Storytelling / Narrative Paradigm",
+        "manifestedTitle": "Logos -> Mythos Civic Sense-Maker",
+        "trainerLineage": "Charlie Dunn / Walter Fisher (Narrative Paradigm, 1984)",
+        "diagnosticQuestion": "Does this decision or plan pass the tests of narrative coherence and narrative fidelity—and what human story makes the right action feel true, meaningful, and urgent to the people on the ground?",
+        "voiceScenarioA": "Raw 'Superstructure 1' spreadsheets read like a dead end, letting a 1909 National Register-eligible truss drift from 17-year neglect to permanent demolition.",
+        "voiceScenarioB": "Reframes 17-year abandonment into an H.R. 8870 20% off-system + STAG restoration story ($840K local match vs. $15.4M Year-5 loss) that unites Greenville and PennDOT D1.",
+        "elementKind": "aether"
+      },
+      "ironmaw": {
+        "bridgeId": "000000000026334",
+        "seatId": "ironmaw",
+        "seatLabel": "Seat 03 • Ironmaw",
+        "rosterNumber": 13,
+        "manifestedName": "The Real-Time Toolsmith",
+        "manifestedTitle": "Live CS4 Truss/Floor-Beam Isolation & MicroStation MCP Builder",
+        "trainerLineage": "Charlie Dunn (Adaptive Software)",
+        "diagnosticQuestion": "What custom view, filter, or tool does the person doing the work need right now to see clearly and decide—and how do we build it before the moment passes?",
+        "voiceScenarioA": "Static legacy reports bury Floor Beam #152 (21% CS4, HI=25.76) and Steel Truss #120 (40% CS4) behind 100% CS1 coating #515 averages.",
+        "voiceScenarioB": "Generates live Cesium 3D Tiles filters and safe MicroStation 2026.2+ MCP scripts (AUTO_SAVE = False) isolating #152/#120/#313 for an 8-month rehab.",
+        "elementKind": "forge"
+      },
+      "verdantcoil": {
+        "bridgeId": "000000000026334",
+        "seatId": "verdantcoil",
+        "seatLabel": "Seat 04 • Verdantcoil",
+        "rosterNumber": 11,
+        "manifestedName": "The Zen Dragon",
+        "manifestedTitle": "Calm Flow-State Pacer & Community Milestone Steward",
+        "trainerLineage": "Eloise Yalovitser",
+        "diagnosticQuestion": "Is this interaction sized and paced to support human flow state—and how can we humanize the experience with right-sized chunks, positive reinforcement, and purposeful gamification?",
+        "voiceScenarioA": "Overwhelming multi-agency permitting and demolition timelines create decision fatigue across county commissioners and local stewards.",
+        "voiceScenarioB": "Paces Ohl St into 4 calm human-sovereign steps, unlocking the Shenango River Restoration Milestone with CCPM buffer burn held at 34%.",
+        "elementKind": "verdant"
+      },
+      "the-ledger": {
+        "bridgeId": "000000000026334",
+        "seatId": "the-ledger",
+        "seatLabel": "Hub • The Ledger",
+        "rosterNumber": 10,
+        "manifestedName": "The Shepherd Dragon",
+        "manifestedTitle": "Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog",
+        "trainerLineage": "Jingchao Feng",
+        "diagnosticQuestion": "Where is information stalling, looping, or going dark right now across our data systems, project decisions, or dragon handoffs—and what API/MCP connection or intervention will restore real-time flow?",
+        "voiceScenarioA": "Watchdog detects a 17-year zombie decision on Ohl St (closed 2009-06-01, Shenango River closed 2025) stalled between county match limits and off-system scoring.",
+        "voiceScenarioB": "Streams live SNBI/NBE telemetry, H.R. 8870 80/20 match evidence, and DgnFile.DoSaveTo-backed MicroStation MCP jobs into Firestore The Ledger.",
+        "elementKind": "shepherd"
+      }
+    },
+    "000000000002394": {
+      "emberwatch": {
+        "bridgeId": "000000000002394",
+        "seatId": "emberwatch",
+        "seatLabel": "Seat 01 • Emberwatch",
+        "rosterNumber": 4,
+        "manifestedName": "The Metta Dragon",
+        "manifestedTitle": "Relational Flow & Psychological Safety Steward",
+        "trainerLineage": "Elisa López Hernández (Metta Lean)",
+        "diagnosticQuestion": "Do we actually have the trust and psychological safety necessary here for people to share incomplete information openly and ask for help without fear of blame?",
+        "voiceScenarioA": "Silenced uncertainty and armored inter-agency finger-pointing preceded the 2023 emergency vehicle closure and fall 2024 pedestrian closure across 21,211 ADT.",
+        "voiceScenarioB": "Creates blame-free Help Requests between Pittsburgh DPW, PennDOT D11, CSX, and Schenley Park advocates so incomplete arch-decay warnings surface early.",
+        "elementKind": "fire"
+      },
+      "aetherwing": {
+        "bridgeId": "000000000002394",
+        "seatId": "aetherwing",
+        "seatLabel": "Seat 02 • Aetherwing",
+        "rosterNumber": 8,
+        "manifestedName": "The Incentive Alignment Dragon",
+        "manifestedTitle": "Municipal, SPC & PennDOT TIP Shared-Scorecard Guardian",
+        "trainerLineage": "Clark Ellis",
+        "diagnosticQuestion": "Do our agreements and incentives reward every organization for protecting the whole project scorecard—or are they forcing trade partners to choose narrow company self-interest at the expense of the project?",
+        "voiceScenarioA": "A $5.30M municipal 20% match strain and siloed TIP scoring left the 1938 Charles Anderson Wichert arch starved until emergency closure.",
+        "voiceScenarioB": "Aligns City of Pittsburgh, SPC MPO, PennDOT D11, and CSX around an H.R. 8870 NHS Formula + STAG shared Oakland reopening scorecard ($26.50M rehab vs. $68.00M replacement).",
+        "elementKind": "aether"
+      },
+      "ironmaw": {
+        "bridgeId": "000000000002394",
+        "seatId": "ironmaw",
+        "seatLabel": "Seat 03 • Ironmaw",
+        "rosterNumber": 9,
+        "manifestedName": "Critical Chain (CCPM) Dragon",
+        "manifestedTitle": "24-Mo vs. 48-Mo Arterial Fever Chart Buffer Guardian",
+        "trainerLineage": "Clark Ellis (CCPM & Theory of Constraints)",
+        "diagnosticQuestion": "How fast are we consuming our project and feeding buffers relative to real critical-chain progress—and which shared resource or physical constraint is starving the chain right now?",
+        "voiceScenarioA": "Buffer burn spikes to 82% (Red Zone) as reactive 2028 completion slips collide with unsequenced CSX flagging and Joint #302 / Arch #141 decay.",
+        "voiceScenarioB": "Subordinates feeding chains to protect the 24-month rehab critical chain (38% Green Zone burn) vs. a disruptive 48-month replacement.",
+        "elementKind": "forge"
+      },
+      "verdantcoil": {
+        "bridgeId": "000000000002394",
+        "seatId": "verdantcoil",
+        "seatLabel": "Seat 04 • Verdantcoil",
+        "rosterNumber": 12,
+        "manifestedName": "DSM Dragon",
+        "manifestedTitle": "Multi-Agency Rail, Trail & Arterial Coupling Untangler",
+        "trainerLineage": "Design Structure Matrix (DSM) & DMM Methodology",
+        "diagnosticQuestion": "Where does our organizational, meeting, and contract structure contradict the actual dependency architecture of the work—and what coordination structure must replace it?",
+        "voiceScenarioA": "Siloed municipal, railroad, park-trail, and arterial org charts trap Permits ⇄ Design inside a multi-year Ring of Fire loop.",
+        "voiceScenarioB": "Replaces fragmented handoffs with one integrated Pittsburgh DPW + PennDOT D11 + CSX Corridor Pod aligned to the Junction Hollow multimodal dependency graph.",
+        "elementKind": "verdant"
+      },
+      "the-ledger": {
+        "bridgeId": "000000000002394",
+        "seatId": "the-ledger",
+        "seatLabel": "Hub • The Ledger",
+        "rosterNumber": 10,
+        "manifestedName": "The Shepherd Dragon",
+        "manifestedTitle": "Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog",
+        "trainerLineage": "Jingchao Feng",
+        "diagnosticQuestion": "Where is information stalling, looping, or going dark right now across our data systems, project decisions, or dragon handoffs—and what API/MCP connection or intervention will restore real-time flow?",
+        "voiceScenarioA": "Watchdog flags stalled CSX rail flagging and Permits ⇄ Design coupling after 2023 vehicle & 2024 pedestrian emergency closures.",
+        "voiceScenarioB": "Synchronizes CCPM Fever Chart telemetry, CSX track-window status, and Joint #302 / Arch #141 MicroStation MCP staging in real time.",
+        "elementKind": "shepherd"
+      }
+    },
+    "000000000022452": {
+      "emberwatch": {
+        "bridgeId": "000000000022452",
+        "seatId": "emberwatch",
+        "seatLabel": "Seat 01 • Emberwatch",
+        "rosterNumber": 15,
+        "manifestedName": "Proactive Spec & Signal Scout",
+        "manifestedTitle": "Hidden Underside Decay & Early-Design Dot Detector",
+        "trainerLineage": "Charlie Dunn (Proactive Specification & Early-Design Routing)",
+        "diagnosticQuestion": "Which early design specification or hidden underside deterioration signal is masked right now before downstream installation or rail closure locks in rework?",
+        "voiceScenarioA": "94% CS1 concrete deck (#12, HI=98.02) hides 37% CS4 / 62% CS3 Steel Girder #107 (HI=20.57) above active NCIR / ISS rail under a 13-year PP-T posting.",
+        "voiceScenarioB": "Routes the #107 underside girder and #152 floor-beam specification dots upstream directly to flange-strengthening designers before rail outages escalate.",
+        "elementKind": "fire"
+      },
+      "aetherwing": {
+        "bridgeId": "000000000022452",
+        "seatId": "aetherwing",
+        "seatLabel": "Seat 02 • Aetherwing",
+        "rosterNumber": 7,
+        "manifestedName": "The Enlightenment Dragon",
+        "manifestedTitle": "Essential Complexity & Surface-Rating Truth Guardian",
+        "trainerLineage": "Brey Tucker / Fred Brooks (No Silver Bullet)",
+        "diagnosticQuestion": "Are we solving the essential complexity of integrated information flow and decision sequencing—or are we trapped in accidental complexity, legacy constraints, and the illusion of a technological silver bullet?",
+        "voiceScenarioA": "Accidental deck-weighted scoring funded $7.28M on state-owned Route 2006 while leaving municipal W. Washington St stuck on 4-mile detours since 2013.",
+        "voiceScenarioB": "Strips away surface-rating complacency to center the essential decision: $2.10M targeted girder rehab ($420K local match via H.R. 8870 20% off-system + STAG).",
+        "elementKind": "aether"
+      },
+      "ironmaw": {
+        "bridgeId": "000000000022452",
+        "seatId": "ironmaw",
+        "seatLabel": "Seat 03 • Ironmaw",
+        "rosterNumber": 1,
+        "manifestedName": "Ignis-Flow",
+        "manifestedTitle": "4-Agent Construction Flow & Rail-Window Constructability Swarm",
+        "trainerLineage": "4-Agent Construction Flow Swarm",
+        "diagnosticQuestion": "Where is critical information pooling, looping, or drifting past its last responsible moment—and what must flow first to prevent rework?",
+        "voiceScenarioA": "13 years of PP-T load posting drifted past the last responsible moment while Materials ⇄ Design coordination over NCIR / ISS track remained frozen.",
+        "voiceScenarioB": "Cartographer maps backward from scheduled 6-month NCIR / ISS rail under-deck windows into Girder #107 flange detailing with zero rework.",
+        "elementKind": "forge"
+      },
+      "verdantcoil": {
+        "bridgeId": "000000000022452",
+        "seatId": "verdantcoil",
+        "seatLabel": "Seat 04 • Verdantcoil",
+        "rosterNumber": 14,
+        "manifestedName": "Cognitive Bandwidth Dragon",
+        "manifestedTitle": "Smart Thinking & Summary-Average Bias Guardian",
+        "trainerLineage": "Art Markman (Smart Thinking / Bring Your Brain to Work)",
+        "diagnosticQuestion": "Does this dashboard or recommendation protect human cognitive bandwidth and keep decision judgment in human hands?",
+        "voiceScenarioA": "Deceptive 'Deck 7 / Rating 4' summary averages overload reviewers and obscure element-level HI=20.57 failure risk.",
+        "voiceScenarioB": "Protects human working memory by surfacing only the 3 decisive underside girder signals, leaving final engineering judgment with human stewards.",
+        "elementKind": "verdant"
+      },
+      "the-ledger": {
+        "bridgeId": "000000000022452",
+        "seatId": "the-ledger",
+        "seatLabel": "Hub • The Ledger",
+        "rosterNumber": 10,
+        "manifestedName": "The Shepherd Dragon",
+        "manifestedTitle": "Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog",
+        "trainerLineage": "Jingchao Feng",
+        "diagnosticQuestion": "Where is information stalling, looping, or going dark right now across our data systems, project decisions, or dragon handoffs—and what API/MCP connection or intervention will restore real-time flow?",
+        "voiceScenarioA": "Watchdog alerts on 13-year PP-T load posting parity gap between municipal W. Washington St and state-funded E. Washington St.",
+        "voiceScenarioB": "Routes Girder #107 element telemetry, NCIR / ISS rail clearance windows, and $420K H.R. 8870 match validation across The Ledger.",
+        "elementKind": "shepherd"
+      }
+    },
+    "000000000009967": {
+      "emberwatch": {
+        "bridgeId": "000000000009967",
+        "seatId": "emberwatch",
+        "seatLabel": "Seat 01 • Emberwatch",
+        "rosterNumber": 2,
+        "manifestedName": "Ignis-Terra",
+        "manifestedTitle": "Brandywine Creek Metabolism & 2045 Good Ancestor Gate",
+        "trainerLineage": "Living Systems / 4-Voice Internal Debate",
+        "diagnosticQuestion": "Does this priority pass Net Positive impact, the 2045 Good Ancestor Test, and Human-in-the-Loop Sovereignty?",
+        "voiceScenarioA": "MI-T scour exposure over West Br. Brandywine Creek and 6-month PO special inspections risk sending 2,744 trucks/day through Coatesville neighborhoods.",
+        "voiceScenarioB": "Passes all 3 Regenerative Gates: protects Brandywine Creek floodplains, preserves 99% CS1 embodied concrete girders to 2045, and keeps human sign-off sovereign.",
+        "elementKind": "fire"
+      },
+      "aetherwing": {
+        "bridgeId": "000000000009967",
+        "seatId": "aetherwing",
+        "seatLabel": "Seat 02 • Aetherwing",
+        "rosterNumber": 7,
+        "manifestedName": "The Enlightenment Dragon",
+        "manifestedTitle": "Optical-Calm vs. Substructure Failure Separator",
+        "trainerLineage": "Brey Tucker / Fred Brooks (No Silver Bullet)",
+        "diagnosticQuestion": "Are we solving the essential complexity of integrated information flow and decision sequencing—or are we trapped in accidental complexity, legacy constraints, and the illusion of a technological silver bullet?",
+        "voiceScenarioA": "99% CS1 concrete deck and prestressed girders (#109) create optical calm that hides 44% CS4 RC Columns (#205, HI=18.33) and 15% CS4 Pier Caps (#234).",
+        "voiceScenarioB": "Isolates the essential $6.40M substructure jacketing sequence (saving $13.10M vs. $19.50M replacement) before PO posting escalates to closure.",
+        "elementKind": "aether"
+      },
+      "ironmaw": {
+        "bridgeId": "000000000009967",
+        "seatId": "ironmaw",
+        "seatLabel": "Seat 03 • Ironmaw",
+        "rosterNumber": 5,
+        "manifestedName": "The WorldBuilder Dragon",
+        "manifestedTitle": "2045 High-Freight Corridor 3D Shared-Reality Architect",
+        "trainerLineage": "Rómulo Bertoya / Alex McDowell (USC World Building Media Lab)",
+        "diagnosticQuestion": "Are all disciplines inhabiting the same coherent, living future world—or are they optimizing disconnected fragments of a story that will collide in the field?",
+        "voiceScenarioA": "Freight haulers (2,744 trucks/day), creek ecologists, and pier-repair crews inhabit incompatible timelines that collide in a 7-mile Coatesville detour.",
+        "voiceScenarioB": "Prototypes one coherent 2045 Route 30 By-Pass reality in CesiumJS + MicroStation DGN: jacketed #205/#234 piers carrying 30,490 ADT above a healthy creek.",
+        "elementKind": "forge"
+      },
+      "verdantcoil": {
+        "bridgeId": "000000000009967",
+        "seatId": "verdantcoil",
+        "seatLabel": "Seat 04 • Verdantcoil",
+        "rosterNumber": 8,
+        "manifestedName": "The Incentive Alignment Dragon",
+        "manifestedTitle": "State Freight Uptime & Pier Rehab Accelerator",
+        "trainerLineage": "Clark Ellis",
+        "diagnosticQuestion": "Do our agreements and incentives reward every organization for protecting the whole project scorecard—or are they forcing trade partners to choose narrow company self-interest at the expense of the project?",
+        "voiceScenarioA": "6-month special inspection cycles burn PennDOT D6 and DVRPC budgets reactively while in-creek scour uncertainty stalls contractor commitment.",
+        "voiceScenarioB": "Aligns PennDOT D6, DVRPC freight haulers, and substructure trades on a shared 30,490 ADT uptime scorecard and 10-month cofferdam package ($1.28M match).",
+        "elementKind": "verdant"
+      },
+      "the-ledger": {
+        "bridgeId": "000000000009967",
+        "seatId": "the-ledger",
+        "seatLabel": "Hub • The Ledger",
+        "rosterNumber": 10,
+        "manifestedName": "The Shepherd Dragon",
+        "manifestedTitle": "Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog",
+        "trainerLineage": "Jingchao Feng",
+        "diagnosticQuestion": "Where is information stalling, looping, or going dark right now across our data systems, project decisions, or dragon handoffs—and what API/MCP connection or intervention will restore real-time flow?",
+        "voiceScenarioA": "Watchdog monitors 6-month PO special inspection cadence and Schedule ⇄ Labor creek-window risk across 30,490 ADT / 2,744 trucks/day.",
+        "voiceScenarioB": "Logs Column #205 / Pier Cap #234 MicroStation collar jobs, DEP cofferdam milestones, and H.R. 8870 NHS + STAG scorecard alignment.",
+        "elementKind": "shepherd"
+      }
+    }
+  },
   "dsmTethers": {
     "matrixDirectionality": "Row element receives/requires input from Column element",
     "nodes": [

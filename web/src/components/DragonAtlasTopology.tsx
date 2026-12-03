@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormControlLabel, Switch } from "@mui/material";
-import { DRAGON_PORTRAITS, LEDGER_STAR_URL } from "../data/mockData";
+import { BRIDGE_SHORT_LABELS } from "../data/mockData";
+import {
+  DEFAULT_BRIDGE_ID,
+  getBridgeManifestationMap,
+} from "../data/v12DragonFlightData";
+import { DragonAvatar, type DragonAvatarReaction } from "./DragonAvatar";
 import type {
   AtlasSelectionId,
   BridgeCandidate,
@@ -8,6 +13,7 @@ import type {
   DragonTopology,
   DsmLink,
   DsmNodeId,
+  ScenarioMode,
 } from "../types";
 
 export interface DragonAtlasTopologyProps {
@@ -25,6 +31,11 @@ export interface DragonAtlasTopologyProps {
   onSelectLedgerHub?: () => void;
   onSelectHandoff?: (handoffId: string) => void;
   activeBridge?: BridgeCandidate;
+  scenario?: ScenarioMode;
+  summoningKey?: number;
+  mcpActive?: boolean;
+  zenCelebration?: boolean;
+  isMobile?: boolean;
 }
 
 // Normalized 1000x620 SVG viewBox coordinates placed strictly in open orbital corridors
@@ -37,6 +48,32 @@ const DSM_NODE_POSITIONS: Record<DsmNodeId, { x: number; y: number; short: strin
   labor: { x: 432, y: 424, short: "Labor" },
   schedule_weather: { x: 278, y: 310, short: "Schedule/Wx" },
 };
+
+function computeDragonReaction(params: {
+  dragonId: DragonId;
+  isSummoning: boolean;
+  mcpActive: boolean;
+  zenCelebration: boolean;
+  scenario?: ScenarioMode;
+  isCoupled: boolean;
+  isSelected: boolean;
+}): DragonAvatarReaction {
+  const {
+    dragonId,
+    isSummoning,
+    mcpActive,
+    zenCelebration,
+    scenario,
+    isCoupled,
+    isSelected,
+  } = params;
+  if (isSummoning) return "summoning";
+  if (mcpActive && dragonId === "ironmaw") return "forge-beam";
+  if (zenCelebration && dragonId === "verdantcoil") return "zen-celebration";
+  if (scenario === "A" && isCoupled) return "ring-of-fire";
+  if (isSelected) return "awakening";
+  return "idle";
+}
 
 function renderDsmPath(
   link: DsmLink,
@@ -132,9 +169,31 @@ export function DragonAtlasTopology({
   onSelectLedgerHub,
   onSelectHandoff,
   activeBridge,
+  scenario,
+  summoningKey,
+  mcpActive = false,
+  zenCelebration = false,
+  isMobile = false,
 }: DragonAtlasTopologyProps) {
   const [localSelectedLink, setLocalSelectedLink] = useState<DsmLink | null>(null);
   const [localActiveHandoffId, setLocalActiveHandoffId] = useState<string | null>(null);
+  const [isSummoning, setIsSummoning] = useState<boolean>(false);
+
+  const bridgeId = activeBridge?.bridgeId ?? DEFAULT_BRIDGE_ID;
+  const manifestations = getBridgeManifestationMap(bridgeId);
+  const bridgeShortLabel =
+    BRIDGE_SHORT_LABELS[bridgeId] ??
+    activeBridge?.shortLabel ??
+    activeBridge?.shortName ??
+    "Ohl St (Truss)";
+
+  useEffect(() => {
+    setIsSummoning(true);
+    const timer = window.setTimeout(() => {
+      setIsSummoning(false);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [bridgeId, summoningKey]);
 
   const activeDsmLink =
     selectedDsmLinkId !== undefined
@@ -160,29 +219,41 @@ export function DragonAtlasTopology({
     onSelectHandoff?.(handoffId);
   };
 
-  const rosterCount = topology.masterRoster?.length ?? 14;
+  const rosterCount = topology.masterRoster?.length ?? 15;
   const isLedgerSelected = selectedAtlasId === "the-ledger";
-  const bridgeTag = activeBridge?.shortLabel ?? activeBridge?.shortName;
+  const shepherdManifestation = manifestations["the-ledger"];
+
+  const m1 = manifestations.emberwatch;
+  const m2 = manifestations.aetherwing;
+  const m3 = manifestations.ironmaw;
+  const m4 = manifestations.verdantcoil;
+  const summoningBannerText = `Flight Manifested for ${bridgeShortLabel}: #${m1.rosterNumber} ${m1.manifestedName} • #${m2.rosterNumber} ${m2.manifestedName} • #${m3.rosterNumber} ${m3.manifestedName} • #${m4.rosterNumber} ${m4.manifestedName}`;
+
+  const mobileDsmLinks = showDsmTethers
+    ? topology.dsmTethers.links
+    : topology.dsmTethers.links.filter((link) => link.type === "ring_of_fire");
 
   return (
     <section
-      className={`atlas-tabletop ${compact ? "is-compact" : ""}`}
+      className={`atlas-tabletop ${compact ? "is-compact" : ""} ${
+        isMobile ? "is-mobile-atlas" : ""
+      } ${isSummoning ? "is-summoning" : ""}`}
       aria-label="Flight of Dragons Network Topology"
     >
       <div className="atlas-frame">
         <div className="atlas-frame-header">
-          <div>
+          <div className="atlas-frame-title-group">
             <div className="atlas-section-kicker">
               01 / Network Topology • Roster #1–#{rosterCount} Active
             </div>
             <div className="atlas-frame-sub">
-              4 Stakeholders • 1 Shared Record + Shepherd #10
-              {bridgeTag ? ` • ${bridgeTag}` : ""}
+              4 Constellation Seats • 1 Shared Record + Shepherd #10 • {bridgeShortLabel}
               {showDsmTethers ? " • 6 DSM Tethers Active" : ""}
             </div>
           </div>
 
           <FormControlLabel
+            className="atlas-dsm-switch-label"
             control={
               <Switch
                 size="small"
@@ -194,8 +265,18 @@ export function DragonAtlasTopology({
           />
         </div>
 
+        {/* Bridge Summoning Banner */}
+        <div
+          className={`bridge-summoning-banner ${isSummoning ? "is-summoning" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="bridge-summoning-dot" aria-hidden="true" />
+          <span className="bridge-summoning-text">{summoningBannerText}</span>
+        </div>
+
         <div className="atlas-canvas-wrap">
-          {/* SVG Connections Layer */}
+          {/* SVG Connections Layer (Desktop Orbital View) */}
           <svg
             className="atlas-svg-layer"
             viewBox="0 0 1000 620"
@@ -321,7 +402,7 @@ export function DragonAtlasTopology({
             />
           </svg>
 
-          {/* Optional 6 DSM Tethers Overlay */}
+          {/* Optional 6 DSM Tethers Overlay (Desktop SVG) */}
           {showDsmTethers && (
             <svg
               className="atlas-svg-layer atlas-dsm-overlay"
@@ -380,6 +461,7 @@ export function DragonAtlasTopology({
                 }`}
                 onClick={() => handleHandoffClick(handoff.id)}
                 title={`${handoff.label}: ${handoff.from} -> ${handoff.to}`}
+                aria-pressed={isHandoffActive}
               >
                 <span className="handoff-pill-num">Handoff {handoff.id}</span>
                 <span className="handoff-pill-name">{handoff.shortLabel}</span>
@@ -392,31 +474,49 @@ export function DragonAtlasTopology({
             type="button"
             className={`ledger-hub ${isLedgerSelected ? "is-selected" : ""}`}
             onClick={() => onSelectLedgerHub?.()}
-            aria-label={`Inspect ${topology.ledger.name} and Shepherd #10 watchdog telemetry (${ledgerCount} entries)`}
+            aria-label={`Inspect ${topology.ledger.name} and #${shepherdManifestation.rosterNumber} ${shepherdManifestation.manifestedName} watchdog telemetry (${ledgerCount} entries)`}
+            aria-pressed={isLedgerSelected}
           >
-            <img src={LEDGER_STAR_URL} alt="The Ledger emblem" className="ledger-hub-star" />
-            <span className="ledger-hub-title">{topology.ledger.name}</span>
-            <span className="ledger-hub-sub">
-              {topology.ledger.subtitle} ({ledgerCount})
-            </span>
-            <span
-              className="ledger-shepherd-tag"
-              title={
-                topology.ledger.watchdogDragon?.diagnosticQuestion ??
-                "Shepherd (#10 — Jingchao Feng): Live API/MCP Watchdog"
+            <DragonAvatar
+              seatId="the-ledger"
+              variant="hub"
+              reaction={
+                isSummoning ? "summoning" : isLedgerSelected ? "awakening" : "idle"
               }
-            >
-              {compact
-                ? "Shepherd #10"
-                : `Shepherd #10 • ${ledgerMode === "firebase" ? "Live" : "MCP"}`}
-            </span>
+              selected={isLedgerSelected}
+              alt={`${shepherdManifestation.manifestedName} emblem`}
+            />
+            <div className="ledger-hub-copy">
+              <span className="ledger-hub-title">{topology.ledger.name}</span>
+              <span className="ledger-hub-sub">
+                {topology.ledger.subtitle} ({ledgerCount}) •{" "}
+                {ledgerMode === "firebase" ? "Live" : "MCP"}
+              </span>
+              <span
+                className="ledger-shepherd-tag"
+                title={`${shepherdManifestation.manifestedName} (${shepherdManifestation.trainerLineage}): ${shepherdManifestation.diagnosticQuestion}`}
+              >
+                #{shepherdManifestation.rosterNumber} {shepherdManifestation.manifestedName}
+              </span>
+            </div>
           </button>
 
-          {/* 4 Dragon Cards with Mapped Master Roster Dragons */}
+          {/* 4 Constellation Seat Cards with Bridge-Specific Manifested Dragons */}
           {topology.dragons.map((dragon) => {
             const isSelected =
               selectedAtlasId !== "the-ledger" && dragon.id === selectedDragonId;
             const isCoupled = coupledDragonIds.has(dragon.id);
+            const manifestation = manifestations[dragon.id];
+            const computedReaction = computeDragonReaction({
+              dragonId: dragon.id,
+              isSummoning,
+              mcpActive,
+              zenCelebration,
+              scenario,
+              isCoupled,
+              isSelected,
+            });
+
             return (
               <button
                 key={dragon.id}
@@ -426,32 +526,75 @@ export function DragonAtlasTopology({
                 } ${isCoupled ? "is-tether-coupled" : ""}`}
                 style={{ ["--dragon-accent" as string]: dragon.accentHex }}
                 onClick={() => onSelectDragon(dragon.id)}
+                aria-pressed={isSelected}
               >
                 <div className="dragon-card-top">
-                  <span>DRAGON {dragon.number}</span>
-                  <span className="dragon-card-diamond" aria-hidden="true" />
+                  <span className="dragon-card-seat">
+                    SEAT {dragon.number} • {dragon.name.toUpperCase()}
+                  </span>
+                  <span className="dragon-card-top-right">
+                    <span className="dragon-card-roster-badge">
+                      #{manifestation.rosterNumber}
+                    </span>
+                    <span className="dragon-card-diamond" aria-hidden="true" />
+                  </span>
                 </div>
-                <img
-                  src={DRAGON_PORTRAITS[dragon.id]}
-                  alt={`${dragon.name} portrait`}
-                  className="dragon-card-portrait"
+                <DragonAvatar
+                  seatId={dragon.id}
+                  variant="card"
+                  reaction={computedReaction}
+                  selected={isSelected}
+                  accentHex={dragon.accentHex}
+                  rosterBadge={`#${manifestation.rosterNumber}`}
+                  alt={`${manifestation.manifestedName} — ${dragon.name} portrait`}
                 />
-                <div className="dragon-card-name">{dragon.name}</div>
-                <div className="dragon-card-role" style={{ color: dragon.accentHex }}>
-                  {dragon.figmaRoleLabel}
-                </div>
-                {!compact && (
-                  <div className="dragon-roster-pills">
-                    {dragon.mappedRosterDragons.slice(0, 3).map((r) => (
-                      <span key={r} className="roster-mini-pill">
-                        {r.replace(" (PRD-004)", "").replace(" (PRD-005)", "")}
-                      </span>
-                    ))}
+                <div className="dragon-card-body">
+                  <div className="dragon-card-name">{manifestation.manifestedName}</div>
+                  <div className="dragon-card-lineage">{manifestation.trainerLineage}</div>
+                  <div className="dragon-card-role" style={{ color: dragon.accentHex }}>
+                    {dragon.figmaRoleLabel}
                   </div>
-                )}
+                </div>
               </button>
             );
           })}
+
+          {/* Mobile Living Constellation: Tap-to-Inspect DSM Ring of Fire & Tether Chips */}
+          <div className="mobile-dsm-tether-strip" aria-label="DSM Tether Quick Inspector">
+            <div className="mobile-dsm-strip-head">
+              <span className="mobile-dsm-strip-title">
+                {showDsmTethers
+                  ? "6 DSM Tethers (Tap to Inspect)"
+                  : "DSM Ring of Fire Tethers (Tap to Inspect)"}
+              </span>
+              <span className="mobile-dsm-strip-count">{mobileDsmLinks.length}</span>
+            </div>
+            <div className="mobile-dsm-chip-list">
+              {mobileDsmLinks.map((link) => {
+                const isSelectedLink = activeDsmLink?.id === link.id;
+                const isRingOfFire = link.type === "ring_of_fire";
+                return (
+                  <button
+                    key={`mobile-${link.id}`}
+                    type="button"
+                    className={`mobile-dsm-chip ${isRingOfFire ? "is-ring-of-fire" : ""} ${
+                      isSelectedLink ? "is-active" : ""
+                    }`}
+                    onClick={() => handleLinkClick(link)}
+                    aria-pressed={isSelectedLink}
+                  >
+                    <span
+                      className="mobile-dsm-chip-dot"
+                      style={{ backgroundColor: link.surfaceHex }}
+                      aria-hidden="true"
+                    />
+                    <span className="mobile-dsm-chip-label">{link.label}</span>
+                    {isRingOfFire && <span className="mobile-dsm-chip-tag">Ring of Fire</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Footer Flow Key & Optional DSM Tether Key */}
@@ -512,7 +655,7 @@ export function DragonAtlasTopology({
               <span style={{ color: "var(--atlas-dashed-gold)" }}>- - -</span> Shared record
             </span>
           )}
-          <span>Signals → Priorities → Outcomes → Lessons</span>
+          <span className="atlas-footer-flow">Signals → Priorities → Outcomes → Lessons</span>
         </div>
       </div>
     </section>

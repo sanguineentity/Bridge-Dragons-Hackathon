@@ -6,10 +6,15 @@ import { svgNetwork } from "@stratakit/icons/network";
 import { svgMCPServer } from "@stratakit/icons/mcp-server";
 import { svgStatusError } from "@stratakit/icons/status-error";
 import { svgStatusSuccess } from "@stratakit/icons/status-success";
+import { svgDocumentation } from "@stratakit/icons/documentation";
+import { svgDetails } from "@stratakit/icons/details";
 import { CesiumBridgeStage } from "./components/CesiumBridgeStage";
 import { DragonAtlasTopology } from "./components/DragonAtlasTopology";
 import { DsmMatrixAndMcpView } from "./components/DsmMatrixAndMcpView";
+import { HackathonOverviewPage } from "./components/HackathonOverviewPage";
 import { InspectorAside } from "./components/InspectorAside";
+import { useDeviceLayout } from "./hooks/useDeviceLayout";
+import { getBridgeManifestation } from "./data/v12DragonFlightData";
 import {
   BRIDGE_CANDIDATES,
   BRIDGE_SHORT_LABELS,
@@ -29,6 +34,7 @@ import {
 } from "./services/dragonClient";
 import { createFirebaseLedgerHandle } from "./services/firebaseLedger";
 import type {
+  AppRoute,
   AtlasSelectionId,
   BridgeCandidate,
   CameraPreset,
@@ -41,8 +47,10 @@ import type {
   ItwinHealthResponse,
   LedgerEntry,
   McpJob,
+  MobileStageSheet,
   PoorBridgeFeatureProperties,
   ScenarioMode,
+  SimulatorDeepLink,
   ToolsmithFilterState,
   ViewTab,
   ZenQuestState,
@@ -79,21 +87,107 @@ function createInitialZenQuest(): ZenQuestState {
   };
 }
 
+const VALID_ATLAS_IDS = new Set<AtlasSelectionId>([
+  "emberwatch",
+  "aetherwing",
+  "ironmaw",
+  "verdantcoil",
+  "the-ledger",
+]);
+
+const VALID_VIEW_TABS = new Set<ViewTab>(["split", "atlas", "dsm"]);
+
+function readRouteFromLocation(): AppRoute {
+  if (typeof window === "undefined") return "simulator";
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  return path === "/hackathon-overview" ? "hackathon-overview" : "simulator";
+}
+
+function readDeepLinkFromLocation(): SimulatorDeepLink {
+  if (typeof window === "undefined") return {};
+  const params = new URLSearchParams(window.location.search);
+  const bridgeParam = params.get("bridge") ?? undefined;
+  const dragonParam = params.get("dragon") ?? undefined;
+  const tabParam = params.get("tab") ?? undefined;
+  const scenarioParam = params.get("scenario") ?? undefined;
+
+  return {
+    bridgeId:
+      bridgeParam && BRIDGE_CANDIDATES.some((b) => b.bridgeId === bridgeParam)
+        ? bridgeParam
+        : undefined,
+    dragonId:
+      dragonParam && VALID_ATLAS_IDS.has(dragonParam as AtlasSelectionId)
+        ? (dragonParam as AtlasSelectionId)
+        : undefined,
+    tab:
+      tabParam && VALID_VIEW_TABS.has(tabParam as ViewTab)
+        ? (tabParam as ViewTab)
+        : undefined,
+    scenario:
+      scenarioParam === "A" || scenarioParam === "B" ? scenarioParam : undefined,
+  };
+}
+
+function formatManifestedActor(bridgeId: string, seatId: AtlasSelectionId): string {
+  const m = getBridgeManifestation(bridgeId, seatId);
+  if (seatId === "the-ledger") {
+    return `${m.manifestedName} #${m.rosterNumber} (Hub)`;
+  }
+  const seatNumMap: Record<DragonId, string> = {
+    emberwatch: "01",
+    aetherwing: "02",
+    ironmaw: "03",
+    verdantcoil: "04",
+  };
+  return `${m.manifestedName} #${m.rosterNumber} (Seat ${seatNumMap[seatId]})`;
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ViewTab>("split");
-  const [activeBridgeId, setActiveBridgeId] = useState<string>(BRIDGE_CANDIDATES[0].bridgeId);
-  const [scenario, setScenario] = useState<ScenarioMode>("A");
-  const [selectedAtlasId, setSelectedAtlasId] = useState<AtlasSelectionId>("aetherwing");
-  const [selectedElementId, setSelectedElementId] = useState<string | null>("120");
+  const device = useDeviceLayout();
+  const initialLink = useMemo(() => readDeepLinkFromLocation(), []);
+  const initialBridge = useMemo(
+    () =>
+      BRIDGE_CANDIDATES.find((b) => b.bridgeId === initialLink.bridgeId) ??
+      BRIDGE_CANDIDATES[0],
+    [initialLink.bridgeId]
+  );
+
+  const [route, setRoute] = useState<AppRoute>(() => readRouteFromLocation());
+  const [mobileSheet, setMobileSheet] = useState<MobileStageSheet>(() =>
+    initialLink.tab === "atlas"
+      ? "flight"
+      : initialLink.tab === "dsm"
+        ? "dsm"
+        : initialLink.dragonId
+          ? "inspector"
+          : "stage"
+  );
+  const [activeTab, setActiveTab] = useState<ViewTab>(() => initialLink.tab ?? "split");
+  const [activeBridgeId, setActiveBridgeId] = useState<string>(initialBridge.bridgeId);
+  const [scenario, setScenario] = useState<ScenarioMode>(() => initialLink.scenario ?? "A");
+  const [selectedAtlasId, setSelectedAtlasId] = useState<AtlasSelectionId>(
+    () => initialLink.dragonId ?? "aetherwing"
+  );
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(() =>
+    getDefaultElementForBridge(initialBridge)
+  );
   const [selectedDsmLinkId, setSelectedDsmLinkId] = useState<string | null>(null);
   const [selectedDsmNodePair, setSelectedDsmNodePair] = useState<{
     row: DsmNodeId;
     col: DsmNodeId;
   } | null>(null);
   const [showDsmTethers, setShowDsmTethers] = useState<boolean>(false);
-  const [cameraPreset, setCameraPreset] = useState<CameraPreset>("ohl-truss");
+  const [cameraPreset, setCameraPreset] = useState<CameraPreset>(() =>
+    getDefaultCameraPresetForBridge(initialBridge.bridgeId)
+  );
   const [cesiumLoading, setCesiumLoading] = useState<boolean>(true);
-  const [inspectorSubTab, setInspectorSubTab] = useState<InspectorSubTab>("decision");
+  const [inspectorSubTab, setInspectorSubTab] = useState<InspectorSubTab>(() =>
+    initialLink.dragonId ? "dragon" : "decision"
+  );
+  const [summoningKey, setSummoningKey] = useState<number>(1);
+  const [isSummoning, setIsSummoning] = useState<boolean>(false);
+  const [zenPulse, setZenPulse] = useState<boolean>(false);
 
   const [toolsmith, setToolsmith] = useState<ToolsmithFilterState>({
     isolateCs4Critical: false,
@@ -104,10 +198,10 @@ export default function App() {
   });
 
   const [ledgerEntries, setLedgerEntries] = useState<LedgerEntry[]>(() =>
-    getInitialLedgerForBridge(BRIDGE_CANDIDATES[0].bridgeId)
+    getInitialLedgerForBridge(initialBridge.bridgeId)
   );
   const [mcpJobs, setMcpJobs] = useState<McpJob[]>(() =>
-    getInitialMcpJobsForBridge(BRIDGE_CANDIDATES[0].bridgeId)
+    getInitialMcpJobsForBridge(initialBridge.bridgeId)
   );
   const [zenQuestByBridge, setZenQuestByBridge] = useState<Record<string, ZenQuestState>>({});
   const [scorecardCommittedByBridge, setScorecardCommittedByBridge] = useState<
@@ -144,6 +238,144 @@ export default function App() {
     activeZenQuest.deliveryUnblocked,
     activeZenQuest.loopClosed,
   ].filter(Boolean).length;
+
+  const mcpActive = useMemo(
+    () =>
+      toolsmith.previewRehabGeometry ||
+      mcpJobs.some(
+        (j) =>
+          j.status === "awaiting_human_review" ||
+          j.status === "queued" ||
+          j.status === "running"
+      ),
+    [mcpJobs, toolsmith.previewRehabGeometry]
+  );
+
+  const zenCelebration =
+    zenPulse ||
+    completedZenCount === 4 ||
+    (scenario === "B" && activeZenQuest.prioritySignedOff);
+
+  useEffect(() => {
+    setIsSummoning(true);
+    const timer = window.setTimeout(() => setIsSummoning(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [summoningKey]);
+
+  useEffect(() => {
+    if (!zenPulse) return;
+    const timer = window.setTimeout(() => setZenPulse(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [zenPulse]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const isOverview = route === "hackathon-overview";
+    document.documentElement.classList.toggle("is-overview-route", isOverview);
+    return () => {
+      document.documentElement.classList.remove("is-overview-route");
+    };
+  }, [route]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      const nextRoute = readRouteFromLocation();
+      setRoute(nextRoute);
+      if (nextRoute === "simulator") {
+        const link = readDeepLinkFromLocation();
+        if (link.bridgeId && link.bridgeId !== activeBridge.bridgeId) {
+          const target = BRIDGE_CANDIDATES.find((b) => b.bridgeId === link.bridgeId);
+          if (target) {
+            setActiveBridgeId(target.bridgeId);
+            setSelectedElementId(getDefaultElementForBridge(target));
+            setCameraPreset(getDefaultCameraPresetForBridge(target.bridgeId));
+            setOrchestrationResult(null);
+            setSelectedDsmNodePair(null);
+            setSummoningKey((k) => k + 1);
+          }
+        }
+        if (link.dragonId) {
+          setSelectedAtlasId(link.dragonId);
+          setInspectorSubTab("dragon");
+        }
+        if (link.tab) {
+          setActiveTab(link.tab);
+        }
+        if (link.scenario) {
+          setScenario(link.scenario);
+        }
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [activeBridge.bridgeId]);
+
+  const navigateToOverview = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.history.pushState(
+        { route: "hackathon-overview" },
+        "",
+        "/hackathon-overview"
+      );
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    setRoute("hackathon-overview");
+  }, []);
+
+  const handleLaunchSimulatorFromOverview = useCallback(
+    (target?: SimulatorDeepLink) => {
+      let nextBridgeId = activeBridge.bridgeId;
+      if (target?.bridgeId) {
+        const found = BRIDGE_CANDIDATES.find((b) => b.bridgeId === target.bridgeId);
+        if (found) {
+          nextBridgeId = found.bridgeId;
+          if (found.bridgeId !== activeBridge.bridgeId) {
+            setActiveBridgeId(found.bridgeId);
+            setSelectedElementId(getDefaultElementForBridge(found));
+            setCameraPreset(getDefaultCameraPresetForBridge(found.bridgeId));
+            setOrchestrationResult(null);
+            setSelectedDsmNodePair(null);
+            setSummoningKey((k) => k + 1);
+          }
+        }
+      }
+      if (target?.dragonId) {
+        setSelectedAtlasId(target.dragonId);
+        setInspectorSubTab("dragon");
+      }
+      if (target?.tab) {
+        setActiveTab(target.tab);
+      }
+      if (target?.scenario) {
+        setScenario(target.scenario);
+      }
+      if (device.isMobile) {
+        if (target?.tab === "atlas") {
+          setMobileSheet("flight");
+        } else if (target?.tab === "dsm") {
+          setMobileSheet("dsm");
+        } else if (target?.dragonId) {
+          setMobileSheet("inspector");
+        } else {
+          setMobileSheet("stage");
+        }
+      }
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams();
+        if (target?.bridgeId) params.set("bridge", nextBridgeId);
+        if (target?.dragonId) params.set("dragon", target.dragonId);
+        if (target?.tab) params.set("tab", target.tab);
+        if (target?.scenario) params.set("scenario", target.scenario);
+        const qs = params.toString();
+        const nextUrl = qs ? `/?${qs}` : "/";
+        window.history.pushState({ route: "simulator" }, "", nextUrl);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+      setRoute("simulator");
+    },
+    [activeBridge.bridgeId, device.isMobile]
+  );
 
   const updateActiveZenQuest = useCallback(
     (patch: Partial<ZenQuestState>) => {
@@ -219,8 +451,9 @@ export default function App() {
     setCameraPreset(getDefaultCameraPresetForBridge(target.bridgeId));
     setOrchestrationResult(null);
     setSelectedDsmNodePair(null);
+    setSummoningKey((k) => k + 1);
     appendLedger(
-      "Shepherd #10",
+      formatManifestedActor(target.bridgeId, "the-ledger"),
       "Selection",
       `Focused ${target.name} (${target.bridgeId}, ${target.structureArchetype}, ${target.kpis.utility.averageDailyTraffic.toLocaleString()} ADT).`
     );
@@ -232,16 +465,17 @@ export default function App() {
     setOrchestrationResult(null);
     const ccpm = getBridgeCcpm(activeBridge);
     const shortName = BRIDGE_SHORT_LABELS[activeBridge.bridgeId] ?? activeBridge.name;
+    const actor = formatManifestedActor(activeBridge.bridgeId, "aetherwing");
     if (next === "B") {
       appendLedger(
-        "Aetherwing",
+        actor,
         "Scenario",
         `Previewing Scenario B on ${shortName}: CCPM Buffer ${ccpm.scenarioB.bufferConsumedPct}% (${ccpm.scenarioB.zone}), Yr 5 Rating ${activeBridge.kpis.need.projectedYear5RatingIfRehabbed}. Sign off H.R. 8870 priority to lock.`
       );
     } else {
       updateActiveZenQuest({ prioritySignedOff: false });
       appendLedger(
-        "Aetherwing",
+        actor,
         "Scenario",
         `Switched to Scenario A on ${shortName}: Defer Maintenance (CCPM ${ccpm.scenarioA.bufferConsumedPct}% ${ccpm.scenarioA.zone}, Yr 5 Rating ${activeBridge.kpis.need.projectedYear5RatingIfDeferred}).`
       );
@@ -252,11 +486,12 @@ export default function App() {
     setSelectedAtlasId(dragonId);
     setInspectorSubTab("dragon");
     const dragon = dragonTopology.dragons.find((d) => d.id === dragonId);
+    const manifestation = getBridgeManifestation(activeBridge.bridgeId, dragonId);
     if (dragon) {
       appendLedger(
-        dragon.name,
+        formatManifestedActor(activeBridge.bridgeId, dragonId),
         "Selection",
-        `Focused ${dragon.name} (${dragon.role}) — ${dragon.diagnosticQuestion}`,
+        `Focused ${manifestation.manifestedName} #${manifestation.rosterNumber} (${dragon.role}) — ${manifestation.diagnosticQuestion}`,
         "dragon-topology-v1.json"
       );
     }
@@ -267,7 +502,7 @@ export default function App() {
     setInspectorSubTab("dragon");
     void checkItwinHealth().then(setItwinHealth);
     appendLedger(
-      "Shepherd #10",
+      formatManifestedActor(activeBridge.bridgeId, "the-ledger"),
       "Selection",
       `Inspected The Ledger & Shepherd #10 Watchdog telemetry for ${BRIDGE_SHORT_LABELS[activeBridge.bridgeId] ?? activeBridge.name}.`,
       "dragon-topology-v1.json"
@@ -332,7 +567,7 @@ export default function App() {
       return;
     }
     appendLedger(
-      "Emberwatch",
+      formatManifestedActor(activeBridge.bridgeId, "emberwatch"),
       "Selection",
       `Inspected PA Poor marker ${bridge.bridgeId} (${bridge.name}, ${bridge.county}, ${bridge.adt.toLocaleString()} ADT, Off-System: ${bridge.offSystem ? "Yes" : "No"}).`,
       "pa-poor-bridges-sample.geojson"
@@ -353,10 +588,12 @@ export default function App() {
     }
 
     const shortName = activeBridge.name.split(" over ")[0];
+    const forgeActor = formatManifestedActor(activeBridge.bridgeId, "ironmaw");
+    const fireActor = formatManifestedActor(activeBridge.bridgeId, "emberwatch");
     if (key === "isolateCs4Critical") {
       if (nextValue) setCameraPreset(getDefaultCameraPresetForBridge(activeBridge.bridgeId));
       appendLedger(
-        "Real-Time Toolsmith",
+        forgeActor,
         "Toolsmith",
         nextValue
           ? `Isolated CS4 Critical (>=20%) elements on ${shortName}.`
@@ -365,7 +602,7 @@ export default function App() {
     } else if (key === "highlightOffSystemPa") {
       setCameraPreset(nextValue ? "pa-corridor" : getDefaultCameraPresetForBridge(activeBridge.bridgeId));
       appendLedger(
-        "Real-Time Toolsmith",
+        forgeActor,
         "Toolsmith",
         nextValue
           ? "Highlighted H.R. 8870 20% off-system eligible PA Poor bridges across 44 SNBI markers."
@@ -374,7 +611,7 @@ export default function App() {
     } else if (key === "previewRehabGeometry") {
       if (nextValue) setCameraPreset("rehab-closeup");
       appendLedger(
-        "Real-Time Toolsmith",
+        forgeActor,
         "Toolsmith",
         nextValue
           ? `Rendered MicroStation conceptual rehab geometry for ${activeBridge.structureArchetype}.`
@@ -383,7 +620,7 @@ export default function App() {
     } else if (key === "watershedThermalStress") {
       if (nextValue) setCameraPreset("under-deck");
       appendLedger(
-        "Regenerative Future #3",
+        fireActor,
         "Toolsmith",
         nextValue
           ? `Activated +2.9°C Watershed & Thermal Stress lens on ${shortName} (${activeBridge.kpis.utility.featureIntersected ?? "corridor"}).`
@@ -406,12 +643,20 @@ export default function App() {
       setSelectedElementId(querySpec.elementIds[0]);
     }
     updateActiveZenQuest({ signalVerified: true, deliveryUnblocked: true });
-    appendLedger("Toolsmith #13", "Toolsmith", `${querySpec.summary} (Query: "${prompt}")`);
+    appendLedger(
+      formatManifestedActor(activeBridge.bridgeId, "ironmaw"),
+      "Toolsmith",
+      `${querySpec.summary} (Query: "${prompt}")`
+    );
   };
 
   const handleClearCustomToolsmith = () => {
     setToolsmith((prev) => ({ ...prev, customQuery: null }));
-    appendLedger("Toolsmith #13", "Toolsmith", "Cleared custom Toolsmith query filter.");
+    appendLedger(
+      formatManifestedActor(activeBridge.bridgeId, "ironmaw"),
+      "Toolsmith",
+      "Cleared custom Toolsmith query filter."
+    );
   };
 
   const handleSignOffPriority = () => {
@@ -419,6 +664,7 @@ export default function App() {
       setScenario("B");
     }
     updateActiveZenQuest({ signalVerified: true, prioritySignedOff: true });
+    setZenPulse(true);
     const pathway = activeBridge.policyContext.offSystemBridge
       ? "H.R. 8870 20% Off-System Set-Aside + STAG"
       : "H.R. 8870 FY2027–2031 NHS Formula + STAG";
@@ -428,7 +674,7 @@ export default function App() {
       `Signed off ${pathway} priority on ${BRIDGE_SHORT_LABELS[activeBridge.bridgeId] ?? activeBridge.name} (Scenario B, Yr 5 Rating ${activeBridge.kpis.need.projectedYear5RatingIfRehabbed}).`
     );
     appendLedger(
-      "Zen #11",
+      formatManifestedActor(activeBridge.bridgeId, "verdantcoil"),
       "Zen",
       `Zen Flow Milestone Unlocked on ${activeBridge.name.split(" over ")[0]} (Flow Step 2/4 verified).`,
       "dragon-topology-v1.json"
@@ -442,7 +688,7 @@ export default function App() {
     setShowDsmTethers(true);
     updateActiveZenQuest({ signalVerified: true });
     appendLedger(
-      "Ignis-Flow #1",
+      formatManifestedActor(activeBridge.bridgeId, "emberwatch"),
       "Toolsmith",
       `Routed backward spec to NBE #${flow.maskedDecayElementId} & DSM cell (${flow.coupledDsmCell.col} -> ${flow.coupledDsmCell.row}): ${flow.backwardSpecRoute}`,
       "hero-bridge-snbi.json"
@@ -452,8 +698,9 @@ export default function App() {
   const handleCommitScorecardPact = () => {
     setScorecardCommittedByBridge((prev) => ({ ...prev, [activeBridge.bridgeId]: true }));
     updateActiveZenQuest({ prioritySignedOff: true });
+    setZenPulse(true);
     appendLedger(
-      "Incentive #8",
+      formatManifestedActor(activeBridge.bridgeId, "aetherwing"),
       "HumanSignoff",
       `Committed 3-party Shared Scorecard Pact for ${BRIDGE_SHORT_LABELS[activeBridge.bridgeId] ?? activeBridge.name} (${activeBridge.kpis.constructability.rehabDurationMonths}-mo rehab pain/gain-share).`,
       "dragon-topology-v1.json"
@@ -472,7 +719,7 @@ export default function App() {
       setOrchestrationResult(result);
       updateActiveZenQuest({ signalVerified: true });
       appendLedger(
-        result.dragonName,
+        formatManifestedActor(activeBridge.bridgeId, selectedAtlasId),
         "Orchestrator",
         `3-Gate & 4-Voice check (${result.mode}): ${result.narrativeCoherence}`,
         "dragonOrchestrate"
@@ -486,7 +733,7 @@ export default function App() {
     const health = await checkItwinHealth();
     setItwinHealth(health);
     appendLedger(
-      "Shepherd #10",
+      formatManifestedActor(activeBridge.bridgeId, "the-ledger"),
       "Orchestrator",
       `Probed /api/itwin/health: ${health.message ?? (health.configured ? "Connected" : "Fallback mode active")}.`,
       "itwinProxy"
@@ -496,7 +743,7 @@ export default function App() {
   const handleSubmitHelpRequest = (message: string) => {
     updateActiveZenQuest({ signalVerified: true });
     appendLedger(
-      "Metta #4 (Practitioner)",
+      `${formatManifestedActor(activeBridge.bridgeId, "emberwatch")} • Practitioner`,
       "HelpRequest",
       `Open Help Request (No Blame): ${message}`,
       "human-field-signal"
@@ -547,7 +794,7 @@ export default function App() {
 
     setMcpJobs((prev) => [stagedJob, ...prev]);
     appendLedger(
-      "Ironmaw (MCP)",
+      formatManifestedActor(activeBridge.bridgeId, "ironmaw"),
       "MCP",
       `Staged mcpJobs/${jobId} for human review (AUTO_SAVE = False) targeting [${targetElements.join(", ")}].`,
       "local-mcp-bridge"
@@ -603,13 +850,263 @@ export default function App() {
       )
     );
     updateActiveZenQuest({ deliveryUnblocked: true, loopClosed: true });
+    setZenPulse(true);
     appendLedger(
-      "Zen #11",
+      formatManifestedActor(activeBridge.bridgeId, "verdantcoil"),
       "Zen",
       `Closed Flow 4/4 cycle: signed off completed MCP job ${jobId} in The Ledger.`,
       "local-mcp-bridge"
     );
   };
+
+  if (route === "hackathon-overview") {
+    return (
+      <div className="atlas-root is-overview-route">
+        <HackathonOverviewPage
+          activeBridgeId={activeBridge.bridgeId}
+          scenario={scenario}
+          ledgerMode={firebaseHandle.mode}
+          onLaunchSimulator={handleLaunchSimulatorFromOverview}
+        />
+      </div>
+    );
+  }
+
+  if (device.isMobile) {
+    return (
+      <div className="atlas-root is-mobile-shell">
+        <header className="mobile-masthead" aria-label="Mobile Dragon Atlas Header">
+          <div className="mobile-masthead-top">
+            <div className="mobile-brand-cluster">
+              <img src={LEDGER_STAR_URL} alt="The Dragon Atlas emblem" className="masthead-star" />
+              <div className="mobile-brand-text">
+                <span className="masthead-kicker">DRAGON ATLAS v1.2</span>
+                <span className="mobile-bridge-name">
+                  {BRIDGE_SHORT_LABELS[activeBridge.bridgeId] ??
+                    activeBridge.name.split(" over ")[0]}
+                </span>
+              </div>
+            </div>
+
+            <div className="mobile-top-actions">
+              <div className="mobile-scenario-toggle" role="group" aria-label="Decision Scenario">
+                <button
+                  type="button"
+                  className={`mobile-scenario-btn scenario-btn-a ${
+                    scenario === "A" ? "is-active" : ""
+                  }`}
+                  onClick={() => handleScenarioChange("A")}
+                  aria-pressed={scenario === "A"}
+                  aria-label={`Scenario A Defer Year 5 Rating ${activeBridge.kpis.need.projectedYear5RatingIfDeferred}`}
+                >
+                  A • {activeBridge.kpis.need.projectedYear5RatingIfDeferred}
+                </button>
+                <button
+                  type="button"
+                  className={`mobile-scenario-btn scenario-btn-b ${
+                    scenario === "B" ? "is-active" : ""
+                  }`}
+                  onClick={() => handleScenarioChange("B")}
+                  aria-pressed={scenario === "B"}
+                  aria-label={`Scenario B H.R. 8870 Year 5 Rating ${activeBridge.kpis.need.projectedYear5RatingIfRehabbed}`}
+                >
+                  B • {activeBridge.kpis.need.projectedYear5RatingIfRehabbed}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="mobile-overview-pill"
+                onClick={navigateToOverview}
+                aria-label="Open Hackathon Overview"
+              >
+                <Icon href={svgDocumentation} />
+                <span>Overview</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="mobile-bridge-strip"
+            role="group"
+            aria-label="Swipeable 4-Bridge Selector"
+          >
+            {BRIDGE_CANDIDATES.map((b) => {
+              const isActive = b.bridgeId === activeBridge.bridgeId;
+              return (
+                <button
+                  key={b.bridgeId}
+                  type="button"
+                  className={`mobile-bridge-chip ${isActive ? "is-active" : ""}`}
+                  onClick={() => handleSelectBridge(b.bridgeId)}
+                  aria-pressed={isActive}
+                >
+                  <span className="mobile-bridge-chip-title">
+                    {BRIDGE_SHORT_LABELS[b.bridgeId] ?? b.name.split(" over ")[0]}
+                  </span>
+                  <span className="mobile-bridge-chip-meta">
+                    BC13: {b.snbi.BC13_lowestConditionRating} •{" "}
+                    {b.kpis.utility.averageDailyTraffic.toLocaleString()} ADT
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        <main
+          aria-label="Mobile Dragon Atlas workspace"
+          className="mobile-shell-main"
+          aria-busy={mobileSheet === "stage" && cesiumLoading ? "true" : undefined}
+        >
+          {mobileSheet === "stage" && (
+            <CesiumBridgeStage
+              activeBridge={activeBridge}
+              poorBridges={paPoorBridges}
+              scenario={scenario}
+              selectedElementId={selectedElementId}
+              toolsmith={toolsmith}
+              cameraPreset={cameraPreset}
+              itwinTilesetUrl={itwinTilesetUrl}
+              worldBuilderLens={activeWorldBuilderLens}
+              isMobile
+              onOpenInspector={() => setMobileSheet("inspector")}
+              onSelectElement={handleSelectElement}
+              onChangeCameraPreset={setCameraPreset}
+              onSelectRemoteBridge={handleSelectRemoteBridge}
+              onLoadingChange={setCesiumLoading}
+            />
+          )}
+
+          {mobileSheet === "flight" && (
+            <DragonAtlasTopology
+              topology={dragonTopology}
+              selectedDragonId={selectedDragonId}
+              selectedAtlasId={selectedAtlasId}
+              selectedDsmLinkId={selectedDsmLinkId}
+              showDsmTethers={showDsmTethers}
+              ledgerCount={ledgerEntries.length}
+              ledgerMode={firebaseHandle.mode}
+              activeBridge={activeBridge}
+              scenario={scenario}
+              summoningKey={summoningKey}
+              mcpActive={mcpActive}
+              zenCelebration={zenCelebration}
+              isMobile
+              onSelectDragon={(dId) => {
+                handleSelectDragon(dId);
+                setMobileSheet("inspector");
+              }}
+              onSelectDsmLink={handleSelectDsmLink}
+              onSelectLedgerHub={() => {
+                handleSelectLedgerHub();
+                setMobileSheet("inspector");
+              }}
+              onSelectHandoff={handleSelectHandoff}
+              onToggleDsmTethers={setShowDsmTethers}
+            />
+          )}
+
+          {mobileSheet === "inspector" && (
+            <InspectorAside
+              activeBridge={activeBridge}
+              topology={dragonTopology}
+              scenario={scenario}
+              selectedAtlasId={selectedAtlasId}
+              selectedElementId={selectedElementId}
+              toolsmith={toolsmith}
+              ledgerEntries={ledgerEntries}
+              ledgerMode={firebaseHandle.mode}
+              activeSubTab={inspectorSubTab}
+              zenQuest={activeZenQuest}
+              orchestrationResult={orchestrationResult}
+              orchestrationLoading={orchestrationLoading}
+              itwinHealth={itwinHealth}
+              scorecardCommitted={Boolean(scorecardCommittedByBridge[activeBridge.bridgeId])}
+              isSummoning={isSummoning}
+              mcpActive={mcpActive}
+              zenCelebration={zenCelebration}
+              isMobile
+              onChangeSubTab={setInspectorSubTab}
+              onSelectElement={handleSelectElement}
+              onToggleToolsmith={handleToggleToolsmith}
+              onRunCustomToolsmith={handleRunCustomToolsmith}
+              onClearCustomToolsmith={handleClearCustomToolsmith}
+              onSignOffPriority={handleSignOffPriority}
+              onRouteSpecAndFocus={handleRouteSpecAndFocus}
+              onCommitScorecardPact={handleCommitScorecardPact}
+              onRunOrchestrateCheck={handleRunOrchestrateCheck}
+              onProbeItwinHealth={handleProbeItwinHealth}
+              onSubmitHelpRequest={handleSubmitHelpRequest}
+              onSelectLedgerEntry={handleSelectLedgerEntry}
+            />
+          )}
+
+          {mobileSheet === "dsm" && (
+            <DsmMatrixAndMcpView
+              topology={dragonTopology}
+              activeBridge={activeBridge}
+              scenario={scenario}
+              mcpJobs={mcpJobs}
+              selectedDsmNodePair={selectedDsmNodePair}
+              customQuery={toolsmith.customQuery}
+              onRunMcpRehabJob={handleRunMcpRehabJob}
+              onApproveMcpJob={handleApproveMcpJob}
+              onSignOffCompletedJob={handleSignOffCompletedJob}
+              onSelectDsmCell={handleSelectDsmCell}
+            />
+          )}
+        </main>
+
+        <nav aria-label="Mobile Primary" className="mobile-bottom-nav">
+          <button
+            type="button"
+            className={`mobile-nav-btn ${mobileSheet === "stage" ? "is-active" : ""}`}
+            onClick={() => setMobileSheet("stage")}
+            aria-current={mobileSheet === "stage" ? "page" : undefined}
+          >
+            <Icon href={svg3D} />
+            <span>Stage</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-nav-btn ${mobileSheet === "flight" ? "is-active" : ""}`}
+            onClick={() => setMobileSheet("flight")}
+            aria-current={mobileSheet === "flight" ? "page" : undefined}
+          >
+            <Icon href={svgNetwork} />
+            <span>Flight</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-nav-btn ${mobileSheet === "inspector" ? "is-active" : ""}`}
+            onClick={() => setMobileSheet("inspector")}
+            aria-current={mobileSheet === "inspector" ? "page" : undefined}
+          >
+            <Icon href={svgDetails} />
+            <span>Inspector</span>
+          </button>
+          <button
+            type="button"
+            className={`mobile-nav-btn ${mobileSheet === "dsm" ? "is-active" : ""}`}
+            onClick={() => setMobileSheet("dsm")}
+            aria-current={mobileSheet === "dsm" ? "page" : undefined}
+          >
+            <Icon href={svgMCPServer} />
+            <span>DSM</span>
+          </button>
+          <button
+            type="button"
+            className="mobile-nav-btn"
+            onClick={navigateToOverview}
+          >
+            <Icon href={svgDocumentation} />
+            <span>Overview</span>
+          </button>
+        </nav>
+      </div>
+    );
+  }
 
   return (
     <div className="atlas-root">
@@ -619,7 +1116,7 @@ export default function App() {
           <img src={LEDGER_STAR_URL} alt="The Dragon Atlas emblem" className="masthead-star" />
           <div className="masthead-title-wrap">
             <span className="masthead-kicker">
-              THE DRAGON ATLAS — FLIGHT OF DRAGONS v1.1
+              THE DRAGON ATLAS — FLIGHT OF DRAGONS v1.2
             </span>
             <div className="masthead-subtitle">
               <div className="bridge-switcher" role="group" aria-label="Select PA Hero Bridge">
@@ -675,6 +1172,16 @@ export default function App() {
           >
             <Icon href={svgStatusSuccess} />
             Flow {completedZenCount}/4
+          </button>
+
+          <button
+            type="button"
+            className="overview-nav-btn"
+            onClick={navigateToOverview}
+            title="Open Hackathon Committee & Architecture Overview (/hackathon-overview)"
+          >
+            <Icon href={svgDocumentation} />
+            <span>Hackathon Overview</span>
           </button>
         </div>
       </header>
@@ -753,6 +1260,11 @@ export default function App() {
                 ledgerCount={ledgerEntries.length}
                 ledgerMode={firebaseHandle.mode}
                 activeBridge={activeBridge}
+                scenario={scenario}
+                summoningKey={summoningKey}
+                mcpActive={mcpActive}
+                zenCelebration={zenCelebration}
+                isMobile={false}
                 onSelectDragon={handleSelectDragon}
                 onSelectDsmLink={handleSelectDsmLink}
                 onSelectLedgerHub={handleSelectLedgerHub}
@@ -772,6 +1284,11 @@ export default function App() {
               ledgerCount={ledgerEntries.length}
               ledgerMode={firebaseHandle.mode}
               activeBridge={activeBridge}
+              scenario={scenario}
+              summoningKey={summoningKey}
+              mcpActive={mcpActive}
+              zenCelebration={zenCelebration}
+              isMobile={false}
               onSelectDragon={handleSelectDragon}
               onSelectDsmLink={handleSelectDsmLink}
               onSelectLedgerHub={handleSelectLedgerHub}
@@ -811,6 +1328,10 @@ export default function App() {
           orchestrationLoading={orchestrationLoading}
           itwinHealth={itwinHealth}
           scorecardCommitted={Boolean(scorecardCommittedByBridge[activeBridge.bridgeId])}
+          isSummoning={isSummoning}
+          mcpActive={mcpActive}
+          zenCelebration={zenCelebration}
+          isMobile={false}
           onChangeSubTab={setInspectorSubTab}
           onSelectElement={handleSelectElement}
           onToggleToolsmith={handleToggleToolsmith}
