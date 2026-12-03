@@ -1,4 +1,4 @@
-# Figma: Dragon Connections
+﻿# Figma: Dragon Connections
 
 **Status:** Intake (Pre-Pencils-Down). Not approved PRD scope.
 
@@ -43,24 +43,25 @@ The six bridge-repair dragons come from `dragon-dsm-flow.json`. That file define
 
 ## Relationship colors (proposed)
 
-Sampled from the "Relay" style guide swatches in the Figma thumbnail. The thumbnail is low resolution, so hex values are approximate; confirm them in Figma before use. The assignment below is a proposal, not something the file defines.
+Four hues (blue, green, red, yellow) taken from the "Relay" style guide in the Figma thumbnail. The thumbnail is low resolution, so confirm every hex in Figma before use. The relationship assignment is a proposal, not something the file defines.
 
-| Relationship type | Color | Hex | Links |
-| --- | --- | --- | --- |
-| Hard gate (B cannot start until A is done) | Primary blue | `#3949D8` | Funding -> Materials, Funding -> Labor, Permits -> Labor, Permits -> Schedule |
-| Ring of fire (two-way dependency) | Crimson | `#AA254A` | Funding <-> Permits, Design <-> Permits, Design <-> Materials, Labor <-> Schedule |
-| Lead-time influence (A shifts B's timing) | Bright blue | `#5F72FE` | Materials -> Schedule |
-| Feedback loop (delay raises cost) | Deep blue (dashed) | `#2836A7` | Schedule -> Funding |
-| External input (site conditions) | Slate | `#545C71` | Weather -> Labor, Weather -> Materials delivery |
+| Color | Hex | Source | Relationship type | Links |
+| --- | --- | --- | --- | --- |
+| Blue | `#3949D8` | Sampled: primary swatch | Approval gate (B cannot start until A clears) | Permits -> Labor, Permits -> Schedule |
+| Green | `#19B37C` | Derived from sampled mint tint `#E6F7F1` (hue 159) | Resource flow (A releases or supplies what B needs) | Funding -> Materials, Funding -> Labor, Materials -> Schedule |
+| Red | `#AA254A` | Sampled: error swatch | Ring of fire (two-way dependency) | Funding <-> Permits, Design <-> Permits, Design <-> Materials, Labor <-> Schedule |
+| Yellow | `#C98F1D` | Derived from sampled amber tint `#FFF2D8` (hue 40) | Risk and feedback (delay or conditions raise cost or slip) | Schedule -> Funding, Weather -> Labor, Weather -> Materials delivery |
 
-Supporting palette (not assigned to links): navy `#1B1E32` for backgrounds and labels, light gray `#E3E3EE` for inactive tethers, pale slate `#A1ACC1` for read-only past-phase tethers.
+Why two are derived: the green and yellow swatches in the Relay guide, and the status badges and alert bars in its component library, are pale tints (`#E6F7F1`, `#FFF2D8`, `#FCEBF1`) whose text is too blurred to sample. I kept each tint's hue and darkened it to a line-strength shade. The same method applied to the pink tint gives `#B31950`, close to the sampled crimson `#AA254A`, which supports the approach.
 
-The pale mint `#E6F7F1`, amber `#FFF2D8` and pink `#FBEDF2` swatches are tints meant for status backgrounds, so they are too faint for tether lines. They fit the DSM `status` enum instead (`done`/`ready`, `at_risk`, `blocked`), but that mapping is still to be decided.
+Tints for backgrounds and chips (sampled): blue `#EBF0FA`, green `#E6F5F0`, red `#FCEBF1`, yellow `#FFF2D8`.
 
-Caution: blue, bright blue and deep blue are close together. Differentiate them by line style (solid, dotted, dashed) as well as color for accessibility.
+Supporting palette (sampled, not assigned to links): navy `#1B1E32` for backgrounds and labels, slate `#545C71` for text, light gray `#E3E3EE` for inactive tethers, pale slate `#A1ACC1` for read-only past-phase tethers.
 
+Accessibility: pair color with line style (solid for gates, dotted for resource flow, double or thick for rings of fire, dashed for risk) so red/green are not the only cue.
 ## Open questions
 
 - Which dragon set is canonical for the demo?
 - Which of the links above are confirmed by the team?
 - Where do the connections live: Figma, `intake/dragons/`, or the DSM matrix in the JSON?
+
