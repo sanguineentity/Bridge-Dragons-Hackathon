@@ -1,71 +1,106 @@
-﻿# Figma: Dragon Connections
+# Figma: Dragon Connections
 
 **Status:** Intake (Pre-Pencils-Down). Not approved PRD scope.
 
-- **Figma file:** <https://www.figma.com/design/8FpnlHR56jFZfAyQcwwQuo/Untitled?node-id=0-1&t=q35apS3d0nEhZxXe-1>
-- **Page/node:** `0-1` (file name "Untitled", created 2026-12-03)
+- **Figma file:** <https://www.figma.com/design/8FpnlHR56jFZfAyQcwwQuo/Untitled?node-id=0-1&t=q35apS3d0nEhZxXe-1> ("Untitled", Page 1, last modified 2026-12-03 18:02 UTC)
+- **Pulled via:** Figma REST API (file tree, node properties, PNG export). Values below are exact, read from node data, not estimated.
 - **Related:** [`dragon-product/dragon-dsm-flow.json`](../../dragon-product/dragon-dsm-flow.json), [`dragon-product/REVIEW.md`](../../dragon-product/REVIEW.md), [`PRD.md`](../../PRD.md)
 
-## What the Figma file currently shows
+## Files saved here
 
-Only the public thumbnail could be inspected (the file needs a Figma session to open). It shows a moodboard, not a connection diagram:
+| File | Contents |
+| --- | --- |
+| [`figma-flight-of-dragons.png`](figma-flight-of-dragons.png) | "Flight of Dragons" frame (Atlas network view) |
+| [`figma-color-roles.png`](figma-color-roles.png) | "Color roles" frame (Relay design system) |
+| [`figma-moodboard-thumbnail.png`](figma-moodboard-thumbnail.png) | Earlier public thumbnail of the whole page |
 
-- Dragon concept art and a card-game screenshot.
-- A dark "Flight of Dragons" board mockup with dragons arranged around a central hub.
-- A "Relay" style guide and component library.
-- A light "Projects" table dashboard (desktop and mobile).
+## Page contents
 
-A copy of the thumbnail (800x415, captured 2026-12-03) is saved as [`figma-moodboard-thumbnail.png`](figma-moodboard-thumbnail.png).
+Page 1 holds four frames plus two reference images:
 
-![Figma moodboard thumbnail](figma-moodboard-thumbnail.png)
+1. **Color roles**: Relay semantic color palette.
+2. **Projects (Desktop and Mobile)**: cream/orange dashboard with header, overview cards and project directory.
+3. **Flight of Dragons** (node `3:145`): "The Dragon Atlas" network view, concept v0.1 "Topology Study", tagged "Early concept" with "Illustrative roles". Contains the masthead, concept intro, network battlefield, persona inspector and flow legend.
+4. Two image rectangles (`image 1`, `image 2`): dragon art and a card-game screenshot.
 
-No dragon-to-dragon connections (tethers, arrows, a matrix) are visible beyond thin connector lines in the "Flight of Dragons" board mock. Please add them to the file or export them to this folder, then refresh this note.
+## Dragon connections (the Atlas network)
 
-## Dragon relationships: sanity check
+Subtitle: "A living map of how stakeholders share, act on, and return information." The header says **4 stakeholders, 1 shared record**.
 
-The six bridge-repair dragons come from `dragon-dsm-flow.json`. That file defines no dependency matrix, so the table below is a **proposed** reading to check against the Figma connections. `A -> B` means B depends on A.
-
-| Link | Reasoning | Verdict |
+| Dragon | Role | Accent |
 | --- | --- | --- |
-| Funding -> Permits | Application fees and match funding precede approval | Plausible |
-| Permits -> Funding | Many grants release money only after permits | Plausible, forms a ring of fire with the row above |
-| Design <-> Permits | Permits need drawings; permit conditions force redesign | Ring of fire, expected |
-| Design <-> Materials | Specs drive orders; availability forces substitutions | Ring of fire, expected |
-| Funding -> Materials, Labor | Money releases orders and crews | Makes sense |
-| Permits -> Labor, Schedule | No work starts before approval | Makes sense |
-| Materials -> Schedule | Lead times set the timeline | Makes sense |
-| Labor <-> Schedule | Crew availability and timeline constrain each other | Ring of fire, expected |
-| Weather -> Labor, Materials delivery | Site conditions halt work and deliveries | Makes sense |
-| Schedule -> Funding | Delays raise costs | Valid feedback loop |
+| 01 Emberwatch | Community | `#E5A16F` |
+| 02 Aetherwing | Strategy (decision owners) | `#99D8EB` |
+| 03 Ironmaw | Delivery | `#E0B978` |
+| 04 Verdantcoil | Learning | `#ACC88C` |
+| The Ledger | Shared record (center hub) | `#E0B978` |
 
-**Observations**
+**Clockwise handoffs** (solid arrows):
 
-1. No dragon is a free flyer here; every one of the six has links. If Figma shows a dragon with none, check it.
-2. Schedule and Weather is one dragon but two concerns. Weather mostly acts as an external input, so consider whether it needs its own signal.
-3. The flow forbids self-dependency and allows feedback loops, so every ring of fire above is valid.
-4. **Roster mismatch:** `PRD.md` defines the Narrative Paradigm and Real-Time Toolsmith dragons (PRD-004, PRD-005), while the DSM flow uses six project-domain dragons (Funding, Permits, Design, Materials, Labor, Schedule and Weather). These are two different sets. The team should decide whether they coexist, for example project dragons as the data layer and PRD dragons as the interface layer, before pencils down.
+| Handoff | From | To |
+| --- | --- | --- |
+| 01 Signals | Emberwatch | Aetherwing |
+| 02 Priorities | Aetherwing | Ironmaw |
+| 03 Outcomes | Ironmaw | Verdantcoil |
+| 04 Lessons | Verdantcoil | Emberwatch |
 
-## Relationship colors (proposed)
+**Shared record** (dashed gold): each of the four dragons connects to the Ledger. Caption: "Each handoff is logged in the Ledger so the next cycle starts with what the Flight learned." Legend: "One continuous cycle: Signals -> Priorities -> Outcomes -> Lessons."
 
-Four hues (blue, green, red, yellow) taken from the "Relay" style guide in the Figma thumbnail. The thumbnail is low resolution, so confirm every hex in Figma before use. The relationship assignment is a proposal, not something the file defines.
+**Inspector (Aetherwing selected):** receives community signals and emerging needs from Emberwatch; passes ranked priorities with decision rationale to Ironmaw; logs decision, owner and next review date in the Ledger.
 
-| Color | Hex | Source | Relationship type | Links |
-| --- | --- | --- | --- | --- |
-| Blue | `#3949D8` | Sampled: primary swatch | Approval gate (B cannot start until A clears) | Permits -> Labor, Permits -> Schedule |
-| Green | `#19B37C` | Derived from sampled mint tint `#E6F7F1` (hue 159) | Resource flow (A releases or supplies what B needs) | Funding -> Materials, Funding -> Labor, Materials -> Schedule |
-| Red | `#AA254A` | Sampled: error swatch | Ring of fire (two-way dependency) | Funding <-> Permits, Design <-> Permits, Design <-> Materials, Labor <-> Schedule |
-| Yellow | `#C98F1D` | Derived from sampled amber tint `#FFF2D8` (hue 40) | Risk and feedback (delay or conditions raise cost or slip) | Schedule -> Funding, Weather -> Labor, Weather -> Materials delivery |
+### Connection colors (exact)
 
-Why two are derived: the green and yellow swatches in the Relay guide, and the status badges and alert bars in its component library, are pale tints (`#E6F7F1`, `#FFF2D8`, `#FCEBF1`) whose text is too blurred to sample. I kept each tint's hue and darkened it to a line-strength shade. The same method applied to the pink tint gives `#B31950`, close to the sampled crimson `#AA254A`, which supports the approach.
+| Element | Hex |
+| --- | --- |
+| Handoff arrow strokes | `#6DBFD9`, `#92D4E8` |
+| Handoff arrowheads | `#A7E2F4` |
+| Handoff label text | `#A7DCEC` |
+| Shared record connectors (dashed) | `#E6B673` |
+| Tabletop grid | `#BD8952` |
+| Keylines | `#6A4932`, `#8A6546` |
+| Ledger fill / stroke | `#392819` / `#825A3A` |
 
-Tints for backgrounds and chips (sampled): blue `#EBF0FA`, green `#E6F5F0`, red `#FCEBF1`, yellow `#FFF2D8`.
+Atlas surfaces: page `#0E0B0A`, masthead `#17100E`, cards `#211813`/`#211814`, inspector `#1C1512`. Text: headings `#FFF0D4`, body `#C4B39F`, gold labels `#E0B978`.
 
-Supporting palette (sampled, not assigned to links): navy `#1B1E32` for backgrounds and labels, slate `#545C71` for text, light gray `#E3E3EE` for inactive tethers, pale slate `#A1ACC1` for read-only past-phase tethers.
+## Relay color roles (exact)
 
-Accessibility: pair color with line style (solid for gates, dotted for resource flow, double or thick for rings of fire, dashed for risk) so red/green are not the only cue.
+Action `#3549DA`, action hover `#2737AD`, selected surface `#EBEEFF`, primary text `#171E33`, secondary text `#515D75`, page `#F7F8FC`, surface `#FFFFFF`, divider `#E0E4EE`, control border `#A0ACC2`, focus ring `#5E70FF`.
+
+| Status | Surface | Text |
+| --- | --- | --- |
+| Success (green) | `#E3F6EE` | `#146147` |
+| Warning (yellow) | `#FFF2D3` | `#774700` |
+| Error (red) | `#FDEDF0` | `#AC2646` |
+
+## Sanity check of the relationships
+
+**Makes sense**
+- One closed loop (Community -> Strategy -> Delivery -> Learning -> Community) matches PRD-001 (circular information flow) and the "Flight of Dragons" framing in PRD-006.
+- Every dragon has exactly one inbound and one outbound handoff, so there are no orphans or dead ends.
+- Strategy sitting between Community and Delivery fits PRD-004 (turning signals into decisions); Ledger logging fits provenance in PRD-002.
+
+**Gaps and risks**
+1. **Different dragon set.** This design has four stakeholder dragons (Emberwatch, Aetherwing, Ironmaw, Verdantcoil). The DSM flow JSON has six project dragons (Funding, Permits, Design, Materials, Labor, Schedule and Weather) with two-way "ring of fire" dependencies. `PRD.md` names yet another pair (Narrative Paradigm, Real-Time Toolsmith). Decide which set is canonical, or how they layer.
+2. **One-way only.** All four handoffs run clockwise. The DSM model and PRD-001 expect feedback loops and two-way links; the Atlas only returns information via the Lessons handoff and the Ledger.
+3. **The Ledger is a hub, not a dragon.** It has no owner or handoff of its own; confirm whether it is data (the project record) or an actor.
+4. **Role names are labeled "Illustrative"** in the file, so they are not confirmed team decisions.
+5. **No field or Owner/GC/Trade roles** are shown, whereas PRD primary users list Owner, Designer, GC, Trades, Inspection and Field.
+
+## Relationship colors for the DSM flow (proposed)
+
+The Atlas uses only two connector styles (cyan handoff arrows, gold dashed shared record). For the DSM six-dragon relationship types, this proposal uses the official Relay status colors (blue, green, red, yellow). Text-strength hexes are dark and low contrast on the dark Atlas board; use the matching surface tint, or the Atlas accents, there.
+
+| Color | Hex (surface) | Relationship type | Links |
+| --- | --- | --- | --- |
+| Blue | `#3549DA` (`#EBEEFF`) | Approval gate | Permits -> Labor, Permits -> Schedule |
+| Green | `#146147` (`#E3F6EE`) | Resource flow | Funding -> Materials, Funding -> Labor, Materials -> Schedule |
+| Red | `#AC2646` (`#FDEDF0`) | Ring of fire (two-way) | Funding <-> Permits, Design <-> Permits, Design <-> Materials, Labor <-> Schedule |
+| Yellow | `#774700` (`#FFF2D3`) | Risk and feedback | Schedule -> Funding, Weather -> Labor, Weather -> Materials delivery |
+
+Pair color with line style (solid, dotted, double, dashed) so color is not the only cue.
+
 ## Open questions
 
-- Which dragon set is canonical for the demo?
-- Which of the links above are confirmed by the team?
-- Where do the connections live: Figma, `intake/dragons/`, or the DSM matrix in the JSON?
-
+- Which dragon set is canonical for the demo, or how do the four Atlas stakeholders map onto the six DSM dragons?
+- Should handoffs be bidirectional, or does the Ledger carry all feedback?
+- Is the Ledger a dragon, a data store, or the MicroStation/iModel record?
