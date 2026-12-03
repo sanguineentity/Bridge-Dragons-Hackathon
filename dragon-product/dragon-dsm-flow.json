@@ -1,0 +1,229 @@
+{
+  "name": "dragon-dsm-game-user-flow",
+  "version": "0.1.0",
+  "description": "Full user flow for the Dragon DSM game on a Cesium globe using real project data. Companion to README.md.",
+  "enums": {
+    "status": ["ready", "active", "at_risk", "blocked", "done"],
+    "source": ["entered", "imported", "inferred", "whatif"],
+    "mode": ["live", "whatif"],
+    "roles": ["owner", "editor", "viewer"]
+  },
+  "constraints": {
+    "dragons_per_project": 6,
+    "self_dependency_allowed": false,
+    "feedback_loop_allowed": true,
+    "past_phases_read_only": true,
+    "whatif_writes_live_status": false
+  },
+  "templates": {
+    "bridge_repair": [
+      { "id": "funding", "name": "Funding", "role": "Raises and releases the money for the repair" },
+      { "id": "permits", "name": "Permits", "role": "Gets the approvals needed before work starts" },
+      { "id": "design", "name": "Design", "role": "Decides what gets built and how" },
+      { "id": "materials", "name": "Materials", "role": "Orders and delivers what the work needs" },
+      { "id": "labor", "name": "Labor", "role": "Provides the crews to do the work" },
+      { "id": "schedule_weather", "name": "Schedule and Weather", "role": "Keeps the timeline and tracks conditions at the site" }
+    ],
+    "other": ["building", "road", "custom"]
+  },
+  "stages": [
+    {
+      "id": "welcome",
+      "order": 1,
+      "goal": "Understand what this is in a few seconds",
+      "screen": "Globe at the sample bridge with two buttons",
+      "actions": ["explore_sample", "start_project"],
+      "transitions": [
+        { "on": "explore_sample", "to": "tour", "note": "read-only sample with banner" },
+        { "on": "start_project", "to": "place_site" }
+      ],
+      "failures": [
+        { "condition": "3d_globe_fails_to_load", "recovery": "show 2D map fallback with same buttons" }
+      ]
+    },
+    {
+      "id": "place_site",
+      "order": 2,
+      "goal": "Put the real project on the map",
+      "screen": "Search box, coordinate entry, pin drop, project name",
+      "actions": ["search_address", "enter_coordinates", "drop_pin", "name_project", "confirm_site"],
+      "transitions": [
+        { "on": "confirm_site", "to": "choose_template" }
+      ],
+      "failures": [
+        { "condition": "no_results", "recovery": "suggest coordinates or drop a pin" },
+        { "condition": "multiple_matches", "recovery": "show short pick list" }
+      ]
+    },
+    {
+      "id": "choose_template",
+      "order": 3,
+      "goal": "Define what the six dragons stand for",
+      "screen": "Template list and six editable dragon cards",
+      "actions": ["pick_template", "rename_dragon", "edit_role", "swap_dragon", "confirm_dragons"],
+      "transitions": [
+        { "on": "confirm_dragons", "to": "map_dependencies" }
+      ],
+      "failures": [
+        { "condition": "dragon_count_not_six", "recovery": "inline guidance and block Continue" }
+      ]
+    },
+    {
+      "id": "map_dependencies",
+      "order": 4,
+      "goal": "Tell the game what depends on what",
+      "screen": "Questionnaire (default), import, or direct tether editing",
+      "actions": ["answer_questionnaire", "import_file", "edit_tethers_on_map", "confirm_matrix"],
+      "transitions": [
+        { "on": "confirm_matrix", "to": "tour" }
+      ],
+      "system": [
+        "build matrix",
+        "flag two-way dependencies as rings of fire",
+        "mark dragons with no links as free flyers"
+      ],
+      "failures": [
+        { "condition": "import_columns_do_not_match", "recovery": "show column-mapping preview" },
+        { "condition": "dependency_loop", "recovery": "explain as ring of fire, not an error" },
+        { "condition": "self_dependency", "recovery": "reject with clear message" }
+      ]
+    },
+    {
+      "id": "tour",
+      "order": 5,
+      "goal": "Learn the controls using the bridge example (about 60 seconds)",
+      "screen": "Camera flies to the first dragon, which is pre-selected",
+      "actions": ["next", "skip"],
+      "transitions": [
+        { "on": "next_or_skip", "to": "board" }
+      ],
+      "notes": ["replayable from Help"]
+    },
+    {
+      "id": "board",
+      "order": 6,
+      "goal": "Main hub",
+      "screen": "Globe with six dragons in a fixed formation, tethers, status glows, phase tracker, timeline, event feed, Scholar toggle, Home button",
+      "actions": ["tap_dragon", "tap_tether", "scrub_timeline", "open_event", "toggle_scholar_view", "share_export", "home"],
+      "transitions": [
+        { "on": "tap_dragon", "to": "dragon_chat" },
+        { "on": "open_event", "to": "events" },
+        { "on": "scrub_timeline", "to": "phases" },
+        { "on": "toggle_scholar_view", "to": "scholar_view" },
+        { "on": "share_export", "to": "share_export" }
+      ],
+      "rules": ["every dragon always shows a suggested next action"]
+    },
+    {
+      "id": "dragon_chat",
+      "order": 7,
+      "goal": "Find out what a dragon needs and what it is blocking",
+      "screen": "Bottom sheet with 3 suggested questions and free text; dragon stays visible",
+      "actions": ["ask_suggested_question", "ask_free_text", "ask_neighbor", "make_dragons_talk", "update_status", "back"],
+      "transitions": [
+        { "on": "update_status", "to": "update_status" },
+        { "on": "back", "to": "board" }
+      ],
+      "rules": [
+        "every reply shows source label and last-updated date",
+        "dragon-to-dragon exchanges end with a takeaway and a suggested action",
+        "transcripts are saved"
+      ]
+    },
+    {
+      "id": "update_status",
+      "order": 8,
+      "goal": "Change a status or a dependency",
+      "screen": "One-tap status change and tether add/remove",
+      "actions": ["set_status", "add_tether", "remove_tether", "undo", "confirm"],
+      "transitions": [
+        { "on": "done", "to": "board" }
+      ],
+      "system": [
+        "recalculate what is unblocked or newly blocked",
+        "animate ripple along tethers",
+        "log who, what and when"
+      ],
+      "failures": [
+        { "condition": "change_blocks_several_dragons", "recovery": "ask for confirmation first" },
+        { "condition": "user_is_viewer", "recovery": "read-only banner with owner name; offer request access" }
+      ]
+    },
+    {
+      "id": "events",
+      "order": 9,
+      "goal": "React to something that affects a dragon",
+      "modes": {
+        "live": "real signals such as site weather, a logged schedule slip, or a funding update entered by a person",
+        "whatif": "labeled scenarios; never written to live status"
+      },
+      "screen": "Event card, dragon stirs alert, ripple along tethers, 2-3 response options",
+      "actions": ["choose_response", "dismiss"],
+      "transitions": [
+        { "on": "response_chosen", "to": "board" }
+      ],
+      "rules": [
+        "outcome is logged",
+        "a dragon not reviewed for a set time shows a Stale flag and a check-in prompt",
+        "live status is never changed automatically"
+      ],
+      "failures": [
+        { "condition": "funding_runs_out_in_whatif", "recovery": "offer try another funding source; never game over" },
+        { "condition": "dragons_disagree", "recovery": "show conflict summary and options; log the user's choice" }
+      ]
+    },
+    {
+      "id": "phases",
+      "order": 10,
+      "goal": "See how the project looks in each phase",
+      "screen": "Timeline scrubber and phase tracker",
+      "actions": ["scrub", "return_to_now", "advance_phase"],
+      "transitions": [
+        { "on": "return_to_now", "to": "board" }
+      ],
+      "rules": [
+        "same six dragons persist across phases with changing statuses",
+        "past phases are read-only snapshots",
+        "advancing shows a review of all six dragons and warns if any are blocked"
+      ]
+    },
+    {
+      "id": "scholar_view",
+      "order": 11,
+      "goal": "See the raw design structure matrix",
+      "screen": "Grid hidden by default; hover a cell to highlight the matching tether and the reverse",
+      "actions": ["hover_cell", "edit_cell", "close"],
+      "transitions": [
+        { "on": "close", "to": "board" }
+      ],
+      "rules": ["read-only for viewers, editable for editors and owners"]
+    },
+    {
+      "id": "collaboration",
+      "order": 12,
+      "goal": "Work with others on one project",
+      "applies_to": ["board", "dragon_chat", "update_status"],
+      "rules": [
+        "roles are owner, editor, viewer",
+        "every dragon shows who last changed it",
+        "simultaneous edits show both versions and the later editor chooses"
+      ]
+    },
+    {
+      "id": "share_export",
+      "order": 13,
+      "goal": "Share the project or take a snapshot",
+      "screen": "Share by role, export image or PDF, export matrix as CSV",
+      "actions": ["share_link", "export_snapshot", "export_matrix_csv"],
+      "transitions": [
+        { "on": "done", "to": "board" }
+      ],
+      "rules": ["state who can see the project before sharing, since funding and permit details may be confidential"]
+    }
+  ],
+  "global_failures": [
+    { "condition": "empty_project", "recovery": "show setup prompt, never a blank globe" },
+    { "condition": "user_lost_in_3d_view", "recovery": "Home button returns the camera to overview" },
+    { "condition": "offline_or_load_failure", "recovery": "2D fallback with last saved data and a retry button" }
+  ]
+}
