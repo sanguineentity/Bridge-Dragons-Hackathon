@@ -15,7 +15,11 @@ Only the public thumbnail could be inspected (the file needs a Figma session to 
 - A "Relay" style guide and component library.
 - A light "Projects" table dashboard (desktop and mobile).
 
-No dragon-to-dragon connections (tethers, arrows, a matrix) are visible. Please add them to the file or export them to this folder, then refresh this note.
+A copy of the thumbnail (800x415, captured 2026-12-03) is saved as [`figma-moodboard-thumbnail.png`](figma-moodboard-thumbnail.png).
+
+![Figma moodboard thumbnail](figma-moodboard-thumbnail.png)
+
+No dragon-to-dragon connections (tethers, arrows, a matrix) are visible beyond thin connector lines in the "Flight of Dragons" board mock. Please add them to the file or export them to this folder, then refresh this note.
 
 ## Dragon relationships: sanity check
 
