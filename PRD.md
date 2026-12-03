@@ -12,13 +12,14 @@
 
 ### Target Audience
 - **Primary users (from source):** Infrastructure and construction project participants across traditional silos — **Owner, Designer / Design Firm, General Contractor (GC), Trade Contractors, Inspection/Operations Teams, and Field Workers** — with specific emphasis on practitioners making early technical decisions and workers needing real-time visibility. *(Source: `Charlie_Voice_Notes_Dragon_Analysis.md` §3, §4.2, §5; `Transitioning to the Imagination Age_2.mp3`, `Improving Project Information Flow_2.mp3`, `Real-time Software Feature Needs_2.mp3`)*
-- **Primary hackathon demo persona & bridge stakeholder roles:** `Not yet known` — pending bridge dataset intake and graphic design/UX persona alignment.
+- **Primary hackathon demo persona:** Public agency / city planner & bridge engineer weighing **H.R. 8870** grant programming against **SNBI** structural decay and constructability (`Proposed — Pre-Pencils-Down`).
 
 ### Problem Statement
-AEC and infrastructure project information currently moves in rigid, one-way channels — **left-to-right** (`Owner → Designer → GC → Trade → Field`) and **top-down** — trapped inside organizational silos and slow, vendor-gated software ecosystems. As a result:
-1. **Mis-timed and mis-routed information:** Critical project specifications and field/inspection signals fail to reach the right decision-maker early enough (illustrated by Charlie Dunn's cleanroom piping high/low-point valve case study), causing avoidable change orders, rework, schedule risk, and wasted cost. *(Source: `Improving Project Information Flow_2.mp3`)*
-2. **Data overload without narrative clarity:** Raw engineering, BIM, and dataset records do not match how humans naturally make decisions, pulling practitioners out of flow state. *(Source: `Transitioning to the Imagination Age_2.mp3`, `Note_20261203_0722.mp3`)*
-3. **Rigid, slow-evolving tools:** Workers performing active work request beneficial new views or capabilities that could immediately improve visibility and decisions, yet legacy AEC platforms cannot deliver them in real time. *(Source: `Real-time Software Feature Needs_2.mp3`)*
+AEC and infrastructure project information currently moves in rigid, one-way channels — **left-to-right** (`Owner → Designer → GC → Trade → Field`) and **top-down** — trapped inside spreadsheets, GIS layers, CAD silos, and slow political/programming bottlenecks. As a result:
+1. **Broken Ideation-to-Programming flow:** Agencies do not lack data or federal funding (e.g., **H.R. 8870 — BUILD America 250 Act**, scaling federal bridge funding to ~$9B+/year with a 20% off-system bridge set-aside), yet Poor-rated US bridges routinely fail to get prioritized for repair due to disconnected political, financial, and engineering workflows. *(Source: `intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md`)*
+2. **Mis-timed and mis-routed information:** Critical project specifications and field/inspection signals fail to reach the right decision-maker early enough (illustrated by Charlie Dunn's cleanroom piping high/low-point valve case study), causing avoidable change orders, rework, schedule risk, and wasted cost. *(Source: `Improving Project Information Flow_2.mp3`)*
+3. **Data overload without narrative clarity:** Raw engineering, BIM, and SNBI dataset records do not match how humans naturally make decisions, pulling practitioners out of flow state. *(Source: `Transitioning to the Imagination Age_2.mp3`, `Note_20261203_0722.mp3`)*
+4. **Rigid, slow-evolving tools:** Workers performing active work request beneficial new views or capabilities that could immediately improve visibility and decisions, yet legacy AEC platforms cannot deliver them in real time. *(Source: `Real-time Software Feature Needs_2.mp3`)*
 
 ### North Star Outcome
 Transition infrastructure/construction from the **Information Age** to the **Imagination Age** by unleashing a coordinated **Flight of Dragons** that keeps humans in **flow state** via the **Five Rights**:
@@ -34,47 +35,47 @@ Transition infrastructure/construction from the **Information Age** to the **Ima
 
 ## 2. MVP User Journey
 
-> *Note: Steps marked `(Proposed — Unconfirmed)` reflect active Pre-"Pencils Down" ideation and remain subject to graphic design/UX, bridge dataset, and stack decisions.*
+> *Note: Steps marked `(Proposed — Unconfirmed)` reflect active Pre-"Pencils Down" ideation centered on the 3-hour **Ideation-to-Programming Decision Simulator** vertical slice and remain subject to hero bridge selection, incoming Figma dragon diagram, and final team sign-off.*
 
 ```mermaid
 flowchart TD
-    source["Bridge Dataset & MicroStation 2026.2+ MCP\nCaptures bridge model/DGN & inspection/spec context at the source\n(Proposed — Unconfirmed)"] --> hub["Circular Flow Event Hub\n(Firebase Cloud Hub + Local Bridge OR Local Orchestrator)\nSeparates signal from noise across silos\n(Proposed — Unconfirmed)"]
-    hub --> narrative["Narrative Paradigm Dragon\nTransforms bridge data & early-design signals into a coherent story\nwith narrative fidelity"]
-    hub --> unreal["Unreal Engine 5.6 + Bentley iTwin Plugin\nStreams Bridge iModel & Saved Views in immersive 3D\n(Proposed — Unconfirmed)"]
-    narrative --> viz["Interactive Data Viz & Dragon Gamification UI\nPresents story, Five Rights insights, and dragon gameplay\n(Proposed — TBD Graphic Design/UX)"]
-    viz --> request{"Practitioner Requests\nBetter View or Action?"}
-    request -- "New insight / tool needed" --> toolsmith["Real-Time Toolsmith Dragon\nGenerates or adapts view/insight in real time\n(TBD Graphic Design/UX)"]
-    toolsmith --> viz
-    request -- "Design / model update" --> loop["Circular Feedback Loops Back\nto MicroStation MCP, Unreal Stage & All Roles"]
+    canvas["US Bridge Condition Dataset (SNBI + H.R. 8870)\nCanvasses Poor-rated bridges (B.C.12 = Poor, B.C.13 <= 4)\noverlooked by political prioritization -> hero-bridge-snbi.json"] --> mstn["Track 1: MicroStation 2026.2 + MCP (copilot mcpstart)\nAI checks H.R. 8870 eligibility & runs MicroStation Python\nto highlight CS3/CS4 corrosion & model conceptual rehab"]
+    canvas --> ue5["Track 2: Unreal Engine 5.6 + iTwin Plugin 0.1.28\nUMG HUD weighs Financing, Constructability, Utility, Need\nToggles Scenario A (Defer -> Failure) vs. Scenario B (H.R. 8870 Rehab)"]
+    canvas --> web["Track 3: Firebase Hosting (Spark Static Web Companion)\nFigma Dragon Connection Map + Narrative Paradigm Story\n& Interactive 4-KPI Decision Simulator"]
+    mstn --> decision{"Executive / Engineer\nIdeation -> Programming Decision"}
+    ue5 --> decision
+    web --> decision
+    decision -- "Needs custom view / query" --> toolsmith["Real-Time Toolsmith Dragon\nAdapts prompt, DGN view, or web KPI filter on demand\n(TBD Figma UX)"]
+    toolsmith --> decision
+    decision -- "Program H.R. 8870 Rehab" --> loop["Circular Flow Loop\nShared Funding, Constructability & Field Truth Across All Roles"]
 ```
 
 ---
 
 ## 3. Scope
 
-### Proposed MVP / Demo Outcome *(Expanding — Pre-"Pencils Down")*
-- **Architectural & Philosophical Anchor:** Charlie Dunn's **Cleanroom Piping High/Low-Point Valves** case study remains the canonical example of failure mode, circular information flow, Narrative Paradigm storytelling, and Real-Time Toolsmith adaptation.
-- **Expanded Primary Hackathon Demo *(User Input 2026-12-03)*:** Connect the **Flight of Dragons** end-to-end across:
-  1. **MicroStation MCP** (reading/driving live DGN context on Windows, with headless/sample fallback).
-  2. **Unreal Engine 5 + Bentley `itwin-unreal-plugin`** (immersive 3D Bridge iModel stage).
-  3. **Bridge Dataset Connectivity** (real bridge data driving dragon analysis and alerts).
-  4. **Interactive Data Visualization & Dragon Gamification** guided by **Graphic Design Conceptualization & UX**.
+### Proposed MVP / Demo Outcome *(3-Hour Hackathon Vertical Slice — Pre-"Pencils Down")*
+- **Architectural & Philosophical Anchor:** Charlie Dunn's **Flight of Dragons** (Circular Information Flow, Quality at the Source, Five Rights, Narrative Paradigm Dragon, Real-Time Toolsmith Dragon).
+- **Primary Hackathon Concept — Ideation-to-Programming Decision Simulator *(User Input 2026-12-03)*:** Anchor on **1 real Poor-rated US hero bridge** canvassed from the national bridge condition dataset under **[H.R. 8870 (119th Congress — BUILD America 250 Act)](https://www.congress.gov/bill/119th-congress/house-bill/8870)** and **FHWA SNBI** (`B.C.12`, `B.C.13`, `CS1`–`CS4`), delivered in **3 parallel tracks over 3 hours**:
+  1. **Track 1 — Data & MicroStation MCP (`2026.2`, `copilot mcpstart`):** Canonical `hero-bridge-snbi.json` driving repeatable AI-to-CAD prompts that verify H.R. 8870 eligibility, color-code `CS3`/`CS4` decaying elements via MicroStation Python, and generate conceptual rehab/reinforcement geometry (with recorded backup video).
+  2. **Track 2 — Executive Visualizer (`UE 5.6` + `itwin-unreal-plugin 0.1.28`):** Bridge iModel (or fallback glTF/Reality Data asset) with a UMG HUD presenting 4 KPIs (**Financing, Constructability, Utility, Need**) and toggling **Scenario A (Defer Maintenance → Critical Failure)** vs. **Scenario B (H.R. 8870 Funded Rehab)** (with recorded backup video).
+  3. **Track 3 — Pitch, Figma Dragon Network & Static Firebase Hosting Web Companion:** Incoming Figma concept showing how dragons connect to one another, paired with a zero-billing **Firebase Hosting (Spark static)** companion app and 3-minute demo deck.
 
 ### Later Ideas (Out of First Slice Unless Promoted)
+- Live cloud iModel syncing, Blaze-tier Firebase Cloud Functions (`client_credentials` token proxy), and a live Local Workstation WebSocket Bridge connecting Firestore ↔ UE5 ↔ MicroStation (post-hackathon upgrade path in `intake/research/stack-firebase-evaluation.md` §3).
 - Integration of additional dragons from the team's full **Master Dragon Roster** as new team inputs arrive in `intake/dragons/`.
-- Live bi-directional synchronization across multiple enterprise AEC platforms beyond the primary demo loop.
-- Production multi-project, multi-organization permissions, audit trails, and persistent enterprise storage.
+- Live bi-directional synchronization across multiple enterprise AEC platforms and multi-bridge portfolio analytics.
 - Inclusion of the exact **Marshall McLuhan** quote from Charlie Dunn's 2017 Oracle OpenWorld presentation in narrative/framing surfaces (`Charlie_Voice_Notes_Dragon_Analysis.md` §6, §7.1).
 
 ### Explicit Exclusions
 - Replacing existing legacy software frameworks with another rigid, siloed "Agentic AI" or "Wolf Pack Theory" workflow label that reinforces traditional company/role barriers *(Source: `Note_20261203_0723.mp3`)*.
-- `Not yet known`: Additional explicit hackathon out-of-scope boundaries (e.g., Pixel Streaming UE5 in cloud, production auth/RBAC, multi-bridge fleet analytics) — to be locked at "pencils down."
+- **3-Hour Demo Exclusions *(User Input 2026-12-03)*:** Live cloud iModel syncing during the 3-hour build, custom C++ Firebase/UE5 plugins, UE5 Pixel Streaming in the cloud, and Blaze-tier Firebase Cloud Functions on the demo critical path.
 
 ---
 
 ## 4. Requirements
 
-> **Traceability Rule:** Existing IDs `PRD-001` through `PRD-007` are preserved intact from the initial voice-note intake. New ideation items (`PRD-008` through `PRD-012`) are marked `Proposed (Ideation — Pre-Pencils-Down)` until confirmed at "pencils down."
+> **Traceability Rule:** Existing IDs `PRD-001` through `PRD-012` are preserved intact from prior intakes. New items (`PRD-013` through `PRD-016`) are appended sequentially as `Proposed (Ideation — Pre-Pencils-Down)` until confirmed at "pencils down."
 
 | ID | Priority | Requirement (Observable Behavior) | Testable Acceptance Criterion | Source Reference |
 | --- | --- | --- | --- | --- |
@@ -89,34 +90,38 @@ flowchart TD
 | **PRD-009** | `Proposed (Ideation — Pre-Pencils-Down)` | **Unreal Engine + Bentley iTwin Plugin Visualization:** Stream the project iModel and Saved Views inside Unreal Engine 5 (`itwin-unreal-plugin`) as an immersive 3D stage synchronized with Flight of Dragons events. | Launching the Unreal level authenticates via Native iTwin OAuth (`127.0.0.1:3000`), streams the Bridge iModel to `Completed` export status, and visibly reacts (e.g., Saved View focus or highlight) to a triggered dragon event. | User Input `2026-12-03` (Q2); `.github/skills/unreal-itwin-setup/SKILL.md` |
 | **PRD-010** | `Proposed (Ideation — Pre-Pencils-Down)` | **Bridge Dataset Connectivity:** Ingest and link the team's bridge dataset (structural, inspection, sensor, or BIM/iModel metadata — exact schema `Not yet known`) so dragon narratives, early-design routing, and 3D views reflect real bridge records. | Given the confirmed bridge dataset in `intake/datasets/` or iTwin APIs, queries return verified bridge elements/metrics and surface accurate provenance inside narrative and visualization views. | User Input `2026-12-03` (Q2) |
 | **PRD-011** | `Proposed (Ideation — Pre-Pencils-Down)` | **Interactive Data Visualization & Dragon Gamification:** Deliver an engaging data visualization and dragon gamification experience (mechanics, progression, and visual metaphors `TBD`) that keeps practitioners in flow state while resolving cross-silo decisions. | A user interacting with the data visualization sees live bridge metrics/events paired with dragon gamification feedback (e.g., dragon actions, flow-state progress, or silo-bridging rewards) tied to real project state changes. | User Input `2026-12-03` (Q2) |
-| **PRD-012** | `Proposed (Ideation — Pre-Pencils-Down)` | **Graphic Design Conceptualization & UX System:** Align dragon visual identity, narrative presentation, adaptive Toolsmith interactions (`PRD-005`), and dashboard/3D HUD layout with graphic design team concepts (`TBD`). | The demo UI implements the confirmed graphic design concept tokens, dragon iconography/personas, and UX flows staged in `intake/design/`. | User Input `2026-12-03` (Q2, Q4) |
+| **PRD-012** | `Proposed (Ideation — Pre-Pencils-Down)` | **Graphic Design Conceptualization & UX System:** Align dragon visual identity, narrative presentation, adaptive Toolsmith interactions (`PRD-005`), and dashboard/3D HUD layout with graphic design team concepts (`TBD` — incoming Figma dragon-connection file). | The demo UI implements the confirmed graphic design concept tokens, dragon connection topology, and UX flows staged in `intake/design/`. | User Input `2026-12-03` (Q2, Q4, Figma incoming) |
+| **PRD-013** | `Proposed (Ideation — Pre-Pencils-Down)` | **H.R. 8870 & SNBI Ideation-to-Programming Decision Simulator:** Unify **H.R. 8870 (119th Congress — BUILD America 250 Act)** bridge funding logic with **FHWA SNBI** ratings (`B.C.12`, `B.C.13`, `CS1`–`CS4`), displaying 4 live KPIs (**Financing, Constructability, Utility, Need**) and toggling **Scenario A (Defer Maintenance → Critical Failure)** vs. **Scenario B (H.R. 8870 Funded Rehab)**. | Toggling Scenario A vs. Scenario B updates all 4 KPIs and visual 3D/material states consistently from the same SNBI JSON source, clearly illustrating Year 0 vs. Year 5 decay vs. funded rehabilitation. | `intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md` |
+| **PRD-014** | `Proposed (Ideation — Pre-Pencils-Down)` | **US Bridge Dataset Canvassing & Hero Neglected Bridge Selection:** Canvas the US bridge condition dataset to identify 1 real Poor-condition bridge (`B.C.12 = Poor`, `B.C.13 <= 4`) overlooked by political prioritization processes despite H.R. 8870 eligibility, and publish a canonical `intake/datasets/hero-bridge-snbi.json`. | `intake/datasets/hero-bridge-snbi.json` contains a verified real US bridge record with SNBI ratings, `CS1`–`CS4` element decay, traffic/utility, cost estimates, and political deferral narrative shared across all 3 tracks. | User Input `2026-12-03`; `intake/datasets/README.md` |
+| **PRD-015** | `Proposed (Ideation — Pre-Pencils-Down)` | **Live AI-to-CAD MicroStation MCP Decay & Concept Modeling:** Connect an AI client to MicroStation `2026.2+` via `copilot mcpstart`, feed the hero bridge SNBI JSON, evaluate H.R. 8870 grant eligibility, and run MicroStation Python to color-code `CS3`/`CS4` decaying elements or model conceptual rehab/pier reinforcement geometry (with backup screen capture). | Running the repeatable MCP prompt sequence queries DGN elements, applies SNBI decay color coding or generates conceptual rehab geometry inside the active DGN, and has a clean backup recording ready for live demo fallback. | `intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md` |
+| **PRD-016** | `Proposed (Ideation — Pre-Pencils-Down)` | **Static Firebase Hosting Web Companion (Spark Free Tier):** Deploy a zero-billing static companion web app on Firebase Hosting showcasing the incoming Figma Dragon Connection concept, the hero US bridge story, and an interactive 4-KPI H.R. 8870 simulator decoupled from local MicroStation/UE5 runtime risk. | Visiting the live `https://<project>.web.app` URL loads the Figma-aligned dragon network and interactive 4-KPI simulator from `hero-bridge-snbi.json` without requiring Blaze billing, Cloud Functions, or live workstation connectivity. | `intake/research/stack-firebase-evaluation.md` §6 |
 
 ---
 
 ## 5. Demo Success
 
-> *Working draft — to be finalized at "pencils down" once Bridge Dataset, Graphic Design/UX, and Stack choices are locked.*
+> *Working draft aligned to the **3-Minute Demo Flow** — to be finalized at "pencils down."*
 
 A participant or hackathon judge can observe that the MVP succeeds when:
-1. **Live Bridge & CAD/BIM Connectivity:** Bridge dataset context and MicroStation MCP (or verified fallback) feed live project truth into the circular flow (`PRD-001`, `PRD-002`, `PRD-008`, `PRD-010`).
-2. **Immersive 3D + Story + Gamified Viz:** Unreal Engine 5 (`itwin-unreal-plugin`) renders the Bridge iModel alongside an engaging data visualization & dragon gamification UI shaped by the graphic design concept (`PRD-004`, `PRD-009`, `PRD-011`, `PRD-012`).
-3. **Early Catch & Real-Time Toolsmith:** The Flight catches an early specification/bridge decision before downstream rework and adapts a view/tool in real time upon user request (`PRD-003`, `PRD-005`, `PRD-006`).
+1. **The Hook (30s):** The team presents 1 real canvassed **Poor-rated US bridge** stuck in political deferral despite **$9.2B+ in H.R. 8870** bridge funding, framed through the *Flight of Dragons* circular flow (`PRD-001`, `PRD-002`, `PRD-013`, `PRD-014`).
+2. **The Live AI-to-CAD Moment (60s):** Live MicroStation `2026.2` MCP (`copilot mcpstart`) ingests `hero-bridge-snbi.json`, flags `CS4` steel corrosion/spalling, checks H.R. 8870 eligibility, and executes MicroStation Python to color-code decay or model conceptual rehab geometry (with recorded backup ready) (`PRD-003`, `PRD-008`, `PRD-015`).
+3. **The Decision Simulator (60s):** Unreal Engine `5.6` (`itwin-unreal-plugin 0.1.28`) + UMG HUD (and the static Firebase-hosted Dragon Web Companion built from the incoming Figma diagram) toggles **Scenario A (Defer → Critical Failure)** vs. **Scenario B (H.R. 8870 Funded Rehab)** across **Financing, Constructability, Utility, and Need** (`PRD-004`, `PRD-009`, `PRD-011`, `PRD-012`, `PRD-013`, `PRD-016`).
 
 ---
 
 ## 6. Constraints and Dependencies
 
-See the full technical evaluation in [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md).
+See the full technical evaluation and 3-hour demo verdict in [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md).
 
 | Area | Status / Verified Technical Constraints |
 | --- | --- |
-| **MicroStation MCP** | Requires **MicroStation 2026.2 or later** running interactively on a **local Windows desktop** (remote cloud servers cannot reach it directly). Python sandbox blocks external file/network access; tool names must be discovered at runtime. Fallback: `microstation-headless` or `no-microstation-fallback`. |
-| **Unreal Engine + iTwin Plugin** | Requires **Unreal Engine 5.6** on **Windows 11 with a dedicated GPU**, a level **without World Partition**, Native iTwin OAuth (`http://127.0.0.1:3000/signin-callback`), and a 90-day Bentley developer trial. Cannot coexist with the official `CesiumForUnreal` plugin (`CesiumRuntime` clash). |
-| **Firebase Hosting / Cloud Hub *(Under Evaluation)*** | Firebase **cannot** host MicroStation MCP or Unreal Engine natively; using Firebase requires a **Hybrid Architecture** (Firebase Cloud Hub + **Local Windows Workstation Bridge** communicating with UE5 over local WebSocket/HTTP). Cloud Functions calling Bentley/LLM APIs require the **Blaze** plan (no base fee, retains free tier, requires billing card + budget alert). |
-| **Bentley iTwin Auth & Proxy** | Browser requests directly to `ims.bentley.com/connect/token` fail CORS (`403`). Service tokens (`client_credentials`, `scope=itwin-platform`) must stay on a server/function proxy, and the service app email must be granted a participant role on the target iTwin. |
-| **Bridge Dataset** | `Not yet known` — awaiting schema, sample files, and `iTwinId` / `iModelId` in `intake/datasets/`. |
-| **Graphic Design & UX** | `TBD` — awaiting visual concept, dragon branding, gamification rules, and Toolsmith UX in `intake/design/`. |
-| **Additional Team Inputs** | Ongoing until team declares **"pencils down"**; stage incoming notes and dragon profiles in `intake/`. |
+| **Hackathon Timebox** | **3-Hour Execution Window** (`0:00–0:45` Setup, `0:45–1:45` Core Build, `1:45–2:30` Integration & Backup Videos, `2:30–3:00` Dry Run across 3 parallel tracks). |
+| **MicroStation MCP** | **MicroStation 2026.2** on Windows with Bentley Copilot (`copilot mcpstart` in Key-in; avoid closing/reopening Copilot panel during session). Python sandbox blocks external file/network access. Mandatory backup screen capture (`1:45–2:30`). |
+| **Unreal Engine + iTwin Plugin** | **Unreal Engine 5.6** on Windows 11 with dedicated GPU + **iTwin plugin `0.1.28`** (`0.1.19–0.1.22` requires UE 5.5), level **without World Partition**, Native iTwin OAuth (`127.0.0.1:3000`), and fallback glTF/Reality Data asset so cloud sync never blocks Track 2. Cannot coexist with `CesiumForUnreal`. |
+| **Firebase Hosting *(Recommended: Option A-Lite Spark Static)*** | For today's 3-hour demo, use **Firebase Hosting on the free Spark plan** (static client-side Web Companion importing `hero-bridge-snbi.json`, `$0`, no Blaze billing card, no Cloud Functions on critical path). Full Blaze Cloud Functions + Local Bridge deferred post-hackathon (`stack-firebase-evaluation.md` §6). |
+| **Policy & Open Data Backbone** | **[H.R. 8870 (119th Congress — BUILD America 250 Act)](https://www.congress.gov/bill/119th-congress/house-bill/8870)** + **FHWA SNBI** (`B.C.12`, `B.C.13`, `CS1`–`CS4`). Awaiting US bridge condition dataset drop & hero bridge selection in `intake/datasets/hero-bridge-snbi.json`. |
+| **Graphic Design & Dragon Connections** | **Figma file incoming** with the initial concept for how the dragons connect to one another — to be staged in `intake/design/`. |
+| **Additional Team Inputs** | Ongoing until team declares **"pencils down"**; stage incoming notes, dragon profiles, datasets, and Figma links in `intake/`. |
 
 ---
 
@@ -124,11 +129,11 @@ See the full technical evaluation in [`intake/research/stack-firebase-evaluation
 
 ### Active Pre-"Pencils Down" Workstreams (Blocking `PRD.md` → `Ready`)
 
-1. **W1 — Additional Team Inputs & Dragon Roster:** Collect remaining dragon profiles, mentors, and magical powers in `intake/dragons/` and `intake/notes/`.
-2. **W2 — Bridge Dataset Intake:** Drop bridge dataset schema/samples and Bentley iTwin / iModel IDs into `intake/datasets/` (`PRD-010`).
-3. **W3 — Environment Verification (MicroStation MCP & UE 5.6):** Confirm MicroStation `2026.2+` MCP availability, UE 5.6 + `itwin-unreal-plugin` setup, and whether a fallback dataset is needed (`PRD-008`, `PRD-009`).
-4. **W4 — Graphic Design Conceptualization & UX (includes Q4):** Define the visual system, dragon gamification loop, data visualization layout, and Real-Time Toolsmith execution model (`PRD-005`, `PRD-011`, `PRD-012`).
-5. **W5 — Stack Selection (Firebase Hybrid vs. Local-First):** Review [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md) and confirm whether to mount the Cloud Control Plane on Firebase (Blaze + Local Bridge) or run a Local-First Workstation Orchestrator.
+1. **W1 — Additional Team Inputs & Master Dragon Roster:** Collect remaining dragon profiles, mentors, and magical powers in `intake/dragons/` and `intake/notes/`, and confirm team headcount / track owners across Tracks 1–3.
+2. **W2 — US Bridge Dataset Canvassing & Hero Bridge Selection:** Drop the US bridge condition dataset into `intake/datasets/`, canvas for 1 Poor-rated politically overlooked H.R. 8870 candidate, and lock `intake/datasets/hero-bridge-snbi.json` (`PRD-010`, `PRD-014`).
+3. **W3 — Environment & Asset Verification (MicroStation MCP & UE 5.6):** Confirm MicroStation `2026.2` (`copilot mcpstart`), UE `5.6` + iTwin `0.1.28`, and whether a base bridge DGN / iModel (or fallback glTF/Reality Data asset) is already ready (`PRD-008`, `PRD-009`, `PRD-015`).
+4. **W4 — Incoming Figma Dragon Connection Concept & UX (includes Q4):** Ingest the upcoming Figma file into `intake/design/` to align dragon connections, gamification, UMG HUD KPIs, and Toolsmith interactions (`PRD-005`, `PRD-011`, `PRD-012`).
+5. **W5 — Confirm Today's Stack (`Option A-Lite` Recommended):** Confirm adopting **Firebase Hosting (Spark Static Web Companion) + Local Windows Workstation** (`intake/research/stack-firebase-evaluation.md` §6) so Track 3 can initialize hosting with zero billing friction (`PRD-016`).
 
 ### Explicitly Deferred / Non-Blocking Items
 
@@ -140,17 +145,14 @@ See the full technical evaluation in [`intake/research/stack-firebase-evaluation
 ## 8. Sources and Decisions
 
 ### Source Material Imported
-- [`Charlie_Voice_Notes_Dragon_Analysis.md`](Charlie_Voice_Notes_Dragon_Analysis.md) — Structured synthesis and verbatim transcripts of 6 voice notes by **Charlie Dunn** (captured/processed 2026-12-03):
-  - `Voice Notes/Transitioning to the Imagination Age_2.mp3`
-  - `Voice Notes/Note_20261203_0723.mp3`
-  - `Voice Notes/Note_20261203_0722.mp3`
-  - `Voice Notes/Real-time Software Feature Needs_2.mp3`
-  - `Voice Notes/Improving Project Information Flow_2.mp3`
-  - `Voice Notes/Note_20261203_0730.mp3`
-- [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md) — Stack & architecture feasibility research evaluating Firebase against MicroStation MCP, Unreal Engine 5 + `itwin-unreal-plugin`, and Bentley iTwin API constraints.
+- [`Charlie_Voice_Notes_Dragon_Analysis.md`](Charlie_Voice_Notes_Dragon_Analysis.md) — Structured synthesis and verbatim transcripts of 6 voice notes by **Charlie Dunn** (captured/processed 2026-12-03).
+- [`intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md`](intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md) — Initial 3-hour hackathon planning context: **H.R. 8870 (119th Congress)** + **FHWA SNBI** Ideation-to-Programming Decision Simulator, 4 live KPIs, 3 parallel tracks, and 3-minute demo script.
+- [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md) — Stack & architecture feasibility research including **§6: Today's 3-Hour Demo Decision (Option A-Lite: Spark Static Firebase Hosting + Local Workstation)**.
+- [`intake/datasets/README.md`](intake/datasets/README.md) & [`intake/design/README.md`](intake/design/README.md) — US bridge canvassing schema (`hero-bridge-snbi.json`) and incoming Figma dragon-connection intake protocol.
 
 ### Confirmed Decisions Log
 - **2026-12-03 — Adaptive Ideation Mode ("Pre-Pencils-Down"):** User confirmed many more updates are coming; repo prepared with `intake/` staging and `PRD.md` held in `Draft` until the team agrees to enter "pencils down."
-- **2026-12-03 — Expanded Primary Demo Direction:** User confirmed the primary demo expands beyond a standalone cleanroom prototype to connect **MicroStation MCP**, **Unreal Engine + Bentley iTwin plugin**, **graphic design conceptualization**, **bridge dataset connectivity**, and **data visualization + dragon gamification** (added as `PRD-008`–`PRD-012`, `Proposed` status).
-- **2026-12-03 — Stack Exploration (Firebase):** User requested evaluating Firebase as the project mount/runtime; technical evaluation completed in [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md), final stack choice pending team decision.
-- **2026-12-03 — Q4 Real-Time Toolsmith Execution Model:** Deferred (`TBD`) pending graphic design and UX team input (`PRD-005`, `PRD-012`).
+- **2026-12-03 — Expanded Primary Demo Direction:** User confirmed the primary demo connects **MicroStation MCP**, **Unreal Engine + Bentley iTwin plugin**, **graphic design conceptualization**, **bridge dataset connectivity**, and **data visualization + dragon gamification** (added as `PRD-008`–`PRD-012`, `Proposed` status).
+- **2026-12-03 — H.R. 8870 & SNBI 3-Hour Vertical Slice Context:** User provided the **Ideation-to-Programming Decision Simulator** framing anchored on **H.R. 8870 (119th Congress — BUILD America 250 Act)** and **FHWA SNBI** (`B.C.12`, `B.C.13`, `CS1`–`CS4`), canvassing the US bridge dataset for 1 Poor-rated politically neglected hero bridge, an incoming Figma dragon-connection file, and a 3-hour 3-track execution plan (staged in `intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md`, added as `PRD-013`–`PRD-016`, `Proposed` status).
+- **2026-12-03 — Firebase Hosting Review for Today's Demo:** Re-evaluated `stack-firebase-evaluation.md` for the 3-hour timebox and recommended **Option A-Lite (Firebase Hosting Free Spark Static Web Companion + 100% Local MicroStation/UE5 Workstation)** to eliminate Blaze billing and cloud-sync risk (pending team confirmation in Workstream W5).
+- **2026-12-03 — Q4 Real-Time Toolsmith Execution Model:** Deferred (`TBD`) pending incoming Figma graphic design and UX input (`PRD-005`, `PRD-012`).

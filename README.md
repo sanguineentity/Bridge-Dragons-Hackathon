@@ -14,12 +14,11 @@ Shared GitHub repository, **Spec-Driven Development (SDD)** workspace, and **mul
 ## Project Vision & Demo Direction
 
 - **North Star:** Transition construction and infrastructure from the **Information Age** to the **Imagination Age** by unleashing a coordinated **Flight of Dragons** that keeps humans in **flow state** via the **Five Rights** (Right Information, Right Decisions, Right Sequence, Right Level of Detail, Right Time), **Circular Information Flow**, and **Quality at the Source** (see [`Charlie_Voice_Notes_Dragon_Analysis.md`](Charlie_Voice_Notes_Dragon_Analysis.md)).
-- **Expanding Hackathon Demo Pillars:**
-  1. **MicroStation MCP (`2026.2+`):** Live Windows desktop DGN context & safe design sync (with `microstation-headless` / prepared dataset fallback).
-  2. **Unreal Engine 5.6 + Bentley `itwin-unreal-plugin`:** Immersive 3D Bridge iModel & Saved Views stage driven by dragon events.
-  3. **Bridge Dataset Connectivity:** Real bridge engineering/inspection data feeding dragon narratives and visualizations.
-  4. **Interactive Data Visualization & Dragon Gamification:** Flow-state visual interface and dragon gameplay reinforcing cross-silo collaboration.
-  5. **Graphic Design Conceptualization & UX:** Cohesive dragon personas, storytelling interface (`Narrative Paradigm Dragon`), and real-time adaptive tooling (`Real-Time Toolsmith Dragon`).
+- **Core Prototype Concept — Ideation-to-Programming Decision Simulator:** Unify **[H.R. 8870 (119th Congress — BUILD America 250 Act)](https://www.congress.gov/bill/119th-congress/house-bill/8870)** (~$9B+/yr federal bridge funding + 20% off-system bridge set-aside) with **FHWA SNBI** open data (`B.C.12` Condition Classification, `B.C.13` Lowest Rating, `CS1`–`CS4` element decay) around **1 real Poor-rated US hero bridge** overlooked by political prioritization, weighing 4 live variables: **Financing, Constructability, Utility, and Need**. See [`intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md`](intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md).
+- **3-Hour Hackathon Parallel Tracks:**
+  1. **Track 1 — Data & MicroStation MCP (`2026.2`, `copilot mcpstart`):** Canvas the US bridge dataset into `intake/datasets/hero-bridge-snbi.json`, evaluate H.R. 8870 eligibility, and execute MicroStation Python via MCP to highlight `CS3`/`CS4` decay or model conceptual rehab geometry.
+  2. **Track 2 — Executive Visualizer (`UE 5.6` + `itwin-unreal-plugin 0.1.28`):** Load the bridge iModel (or fallback glTF/Reality Data asset) with a lightweight UMG HUD toggling **Scenario A (Defer Maintenance → Critical Failure)** vs. **Scenario B (H.R. 8870 Funded Rehab)** across the 4 KPIs.
+  3. **Track 3 — Pitch, Incoming Figma Dragon Network & Static Firebase Hosting:** Deploy a **Spark Free-Tier Static Web Companion** on Firebase Hosting (`intake/research/stack-firebase-evaluation.md` §6) combining the incoming Figma dragon-connection concept, hero bridge story, and interactive 4-KPI simulator.
 
 ---
 
@@ -69,12 +68,15 @@ flowchart LR
 
 | Path | Role |
 | --- | --- |
-| [`PRD.md`](PRD.md) | Canonical Product Requirements Document (currently `Draft`, `PRD-001`–`PRD-012`, Workstreams `W1`–`W5`) |
+| [`PRD.md`](PRD.md) | Canonical Product Requirements Document (currently `Draft`, `PRD-001`–`PRD-016`, Workstreams `W1`–`W5`) |
 | [`AGENTS.md`](AGENTS.md) | Non-negotiable SDD & Pre-"Pencils Down" rules for all coding agents |
 | [`.github/copilot-instructions.md`](.github/copilot-instructions.md) | GitHub Copilot PRD-first and Spec Kit instructions |
 | [`ideation/README.md`](ideation/README.md) | Multi-agent posting board & [`_TEMPLATE.md`](ideation/_TEMPLATE.md) for conflict-free posts |
 | [`intake/README.md`](intake/README.md) | Structured staging folders (`notes/`, `dragons/`, `design/`, `datasets/`, `research/`) & Pencils Down checklist |
-| [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md) | Technical evaluation of Hybrid Firebase + Local Bridge vs. Local-First Orchestrator |
+| [`intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md`](intake/notes/2026-12-03-hr8870-snbi-3hr-hackathon-plan.md) | H.R. 8870 + SNBI Ideation-to-Programming concept, 3-hour 3-track plan & 3-minute demo flow |
+| [`intake/datasets/README.md`](intake/datasets/README.md) | US bridge canvassing criteria & shared `hero-bridge-snbi.json` schema across all 3 tracks |
+| [`intake/design/README.md`](intake/design/README.md) | Staging guide for incoming Figma Dragon Connection concept |
+| [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md) | Stack evaluation & **§6 3-Hour Demo Verdict (Firebase Spark Static Hosting + Local Workstation)** |
 | [`Charlie_Voice_Notes_Dragon_Analysis.md`](Charlie_Voice_Notes_Dragon_Analysis.md) | Structured analysis & verbatim transcripts of Charlie Dunn's voice notes |
 | [`Voice Notes/`](Voice%20Notes/) | Source audio recordings |
 | [`.specify/`](.specify/) | Spec Kit templates, PowerShell scripts, and workflow definitions |
@@ -96,7 +98,7 @@ Before modifying files or opening a PR, please follow these ground rules:
      ideation/YYYY-MM-DD-<teammate-or-agent>-<short-topic>.md
      ```
    - For structured source drops (voice notes, dragon profiles, graphic design exports, bridge datasets, architecture research), place them in `intake/notes/`, `intake/dragons/`, `intake/design/`, `intake/datasets/`, or `intake/research/`.
-3. **Preserve `PRD-###` traceability on refreshes:** When merging new inputs into [`PRD.md`](PRD.md) via `speckit-prd-intake`, keep existing requirement IDs (`PRD-001`–`PRD-012`) intact, append new sequential IDs, and log team answers in the **Confirmed Decisions Log**.
+3. **Preserve `PRD-###` traceability on refreshes:** When merging new inputs into [`PRD.md`](PRD.md) via `speckit-prd-intake`, keep existing requirement IDs (`PRD-001`–`PRD-016`) intact, append new sequential IDs, and log team answers in the **Confirmed Decisions Log**.
 4. **Use short-lived branches + Pull Requests:**
    - Ideation / research drops: `ideation/<name>-<topic>`
    - Spec / code slices (once `PRD.md` is `Ready`): `feat/<slice-name>`
@@ -109,8 +111,8 @@ Before modifying files or opening a PR, please follow these ground rules:
 
 Help resolve these 5 workstreams in [`PRD.md`](PRD.md) before the team agrees to mark `PRD.md` **`Ready`** and unlock `/speckit-constitution`:
 
-- **W1 — Additional Team Inputs & Master Dragon Roster:** Collect dragon profiles, mentors, and magical powers in [`intake/dragons/`](intake/dragons/) and [`ideation/`](ideation/README.md).
-- **W2 — Bridge Dataset Intake:** Stage bridge dataset schemas/samples and Bentley iTwin / iModel IDs in [`intake/datasets/`](intake/datasets/) (`PRD-010`).
-- **W3 — Environment Verification:** Verify local Windows **MicroStation `2026.2+` MCP** access and **Unreal Engine `5.6` + `itwin-unreal-plugin`** setup (or confirm fallback data) (`PRD-008`, `PRD-009`).
-- **W4 — Graphic Design Conceptualization & UX:** Define visual identity, dragon gamification loop, data visualization layout, and the `Real-Time Toolsmith Dragon` execution model in [`intake/design/`](intake/design/) (`PRD-005`, `PRD-011`, `PRD-012`).
-- **W5 — Stack Selection:** Decide between **Option A (Hybrid Firebase Cloud Hub + Local Windows Bridge)** and **Option B (Local-First Workstation Orchestrator)** using [`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md).
+- **W1 — Additional Team Inputs & Master Dragon Roster:** Collect dragon profiles, mentors, magical powers, and track assignments in [`intake/dragons/`](intake/dragons/) and [`ideation/`](ideation/README.md).
+- **W2 — US Bridge Dataset Canvassing & Hero Bridge Selection:** Canvas the US bridge dataset for 1 Poor-rated politically overlooked H.R. 8870 candidate and lock `intake/datasets/hero-bridge-snbi.json` ([`intake/datasets/README.md`](intake/datasets/README.md)) (`PRD-010`, `PRD-014`).
+- **W3 — Environment & Asset Verification:** Confirm local Windows **MicroStation `2026.2` (`copilot mcpstart`)** and **Unreal Engine `5.6` + `itwin-unreal-plugin 0.1.28`** (plus base bridge DGN/iModel or fallback glTF) (`PRD-008`, `PRD-009`, `PRD-015`).
+- **W4 — Incoming Figma Dragon Connection Concept & UX:** Stage the incoming Figma file in [`intake/design/`](intake/design/README.md) to align dragon connections, gamification, UMG HUD KPIs, and Toolsmith interactions (`PRD-005`, `PRD-011`, `PRD-012`).
+- **W5 — Confirm Today's Stack (`Option A-Lite` Recommended):** Confirm **Firebase Hosting (Spark Free Static Web Companion) + Local Windows Workstation** ([`intake/research/stack-firebase-evaluation.md`](intake/research/stack-firebase-evaluation.md) §6) (`PRD-016`).

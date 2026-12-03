@@ -8,6 +8,8 @@
 
 ## 1. Executive Verdict
 
+> **3-Hour Hackathon Update (`2026-12-03`):** For **today's 3-hour demo**, **DO NOT** build Cloud Functions (Blaze), a live cloud-to-UE5 bridge, or live cloud iModel syncing. Use **Option A-Lite — Firebase Hosting (Free Spark Static-Only) + Local Windows Hero Workstation** (see **§6** below). Deploy a zero-billing static Web Companion (`hero-bridge-snbi.json` + Figma Dragon Connection map + H.R. 8870 4-KPI Simulator) to Firebase Hosting in under 5 minutes, while running **MicroStation 2026.2 MCP (`copilot mcpstart`)** and **Unreal Engine 5.6 (`itwin-unreal-plugin 0.1.28`)** 100% locally off the same canonical JSON.
+
 **Firebase is a strong fit as the Cloud Control Plane, Circular Flow Event Bus, Web Visualization Host, and iTwin Backend Token Proxy — but it CANNOT host or directly drive MicroStation MCP or Unreal Engine 5.**
 
 Because both **MicroStation MCP** and **Unreal Engine 5 + `itwin-unreal-plugin`** are strictly bound to a **local Windows desktop workstation**, mounting the entire project "on Firebase" requires a **Hybrid Architecture**:
@@ -104,7 +106,54 @@ flowchart LR
 - Re-evaluate **Option C (Supabase/Postgres)** only once the **Bridge Dataset** drops into `intake/datasets/`—if it is a large relational/geospatial inspection database rather than moderate JSON/iModel metadata.
 
 ### Validation Checks Before Locking Stack at "Pencils Down"
-1. **Firebase Billing Check:** Confirm whether the team has a Firebase project on the **Blaze** plan (with a budget alert configured) if Option A is chosen.
-2. **MicroStation MCP Check:** Verify **MicroStation 2026.2+** is installed on the Windows demo machine and confirm Bentley Copilot MCP access works (or confirm `microstation-headless` / sample DGN fallback).
-3. **Unreal Engine 5.6 Check:** Confirm **UE 5.6 + Windows 11 + dedicated GPU + VS 2022 (`17.14` if building from source)** and verify `itwin-unreal-plugin` loads a sample iModel with redirect `http://127.0.0.1:3000/signin-callback`.
-4. **Bentley iTwin & Bridge Dataset Check:** Confirm the target Bridge `iTwinId`, `iModelId`, and dataset schema/size in `intake/datasets/`.
+1. **Firebase Billing Check:** Confirm whether the team has a Firebase project on the **Blaze** plan (with a budget alert configured) if full Option A (Cloud Functions) is chosen — **not required** for Option A-Lite (Spark static Hosting below).
+2. **MicroStation MCP Check:** Verify **MicroStation 2026.2+** is installed on the Windows demo machine and confirm Bentley Copilot MCP (`copilot mcpstart`) access works (or confirm `microstation-headless` / sample DGN fallback).
+3. **Unreal Engine 5.6 Check:** Confirm **UE 5.6 + Windows 11 + dedicated GPU + iTwin plugin `0.1.28`** (or `0.1.19–0.1.22` if on UE 5.5) and verify the base bridge iModel (or fallback glTF/Reality Data asset) loads cleanly.
+4. **Bentley iTwin & Bridge Dataset Check:** Confirm the canvassed US hero Poor-rated bridge in `intake/datasets/hero-bridge-snbi.json` plus any target `iTwinId` / `iModelId`.
+
+---
+
+## 6. Today's 3-Hour Hackathon Demo Decision: Option A-Lite (Spark Static Firebase Hosting + Local Workstation)
+
+With the confirmed **3-hour execution window** (`0:00–3:00` across Track 1 MicroStation MCP, Track 2 UE 5.6 + iTwin `0.1.28`, and Track 3 Pitch/Narrative/Figma), the full Blaze Cloud Functions + Local WebSocket Bridge architecture (§3) is **too heavy for a 3-hour sprint** and introduces avoidable billing, CORS, OAuth-proxy, and Wi-Fi failure risks.
+
+### Why Option A-Lite Wins Today
+
+| Layer | Today's 3-Hour Setup | Why It Wins |
+| --- | --- | --- |
+| **Web Companion & Dragon Hub** | **Firebase Hosting (Free Spark Plan — static deploy)** | **\$0, no billing card, deploys in <60s.** Gives judges/teammates a live public URL (`https://<project>.web.app`) showing the **US Bridge Canvas**, **H.R. 8870 / SNBI 4-KPI Decision Simulator**, and the incoming **Figma Dragon Connection diagram**, with zero backend failure modes. |
+| **Canonical Data Contract** | Single static JSON: `intake/datasets/hero-bridge-snbi.json` | Eliminates drift across all 3 tracks — MicroStation MCP prompts, Unreal 5.6 UMG KPIs, and the Firebase static app all cite the exact same bridge (`B.C.12`, `B.C.13`, `CS1–CS4`, costs, traffic). |
+| **CAD / AI Modeler (Track 1)** | **Local Windows MicroStation 2026.2 + `copilot mcpstart`** | Runs directly on the demo workstation with zero cloud round-trip; backed up by a recorded clean screen capture (`1:45–2:30`). |
+| **3D Executive Visualizer (Track 2)** | **Local Windows Unreal Engine 5.6 + iTwin `0.1.28` + UMG HUD** | Toggles **Scenario A (Defer Maintenance → Critical Failure)** vs. **Scenario B (H.R. 8870 Funded Rehab)** locally with sub-millisecond UI response; backed up by a recorded video (`1:45–2:30`). |
+| **Optional Stretch (Only If Ahead of Schedule)** | **Spark-tier Cloud Firestore (free, no Blaze card)** | Only if Track 3 finishes early: let judges click Scenario A/B on the hosted web app to update a live poll counter on screen. **Never put Firestore on the critical path for MicroStation or Unreal.** |
+
+### Today's 3-Hour Demo Architecture
+
+```mermaid
+flowchart LR
+    dataset["US Bridge Dataset\n(SNBI + H.R. 8870)"] --> hero["Canonical Hero Bridge\nintake/datasets/hero-bridge-snbi.json"]
+    figma["Incoming Figma File\nDragon Connection Concept"] --> web
+
+    subgraph firebase["Firebase Hosting (Free Spark Static — Track 3)"]
+        web["Public Web Companion\nhttps://<project>.web.app\nDragon Network + 4-KPI H.R. 8870 Simulator"]
+    end
+
+    subgraph workstation["Local Windows Demo Workstation (Zero Cloud Latency)"]
+        mstn["Track 1: MicroStation 2026.2\ncopilot mcpstart + Python MCP\nCS3/CS4 Highlight & Rehab Geometry"]
+        ue5["Track 2: Unreal Engine 5.6\niTwin Plugin 0.1.28 + UMG HUD\nScenario A (Defer) vs. Scenario B (Rehab)"]
+    end
+
+    hero --> web
+    hero --> mstn
+    hero --> ue5
+```
+
+### 5-Minute Firebase Hosting Setup Checklist (Track 3 — Today)
+1. **Create / select a Firebase project on the default free `Spark` plan** (skip Blaze upgrade and skip Cloud Functions).
+2. **Keep the web companion purely client-side** (e.g., Vite + React/TypeScript or single-page HTML/JS inside `web/` once `PRD.md` hits `Ready`), importing `hero-bridge-snbi.json` directly at build time.
+3. **Initialize Hosting only:** `firebase init hosting` → set public dir (`web/dist`), configure as SPA (`Yes`), skip GitHub auto-deploy if short on time.
+4. **Deploy cleanly:** `firebase deploy --only hosting` → verify live `https://<project>.web.app` URL and drop a QR code on the final pitch slide.
+5. **Security & Hygiene:** Commit `firebase.json` and `.firebaserc` (safe), **never** commit `.env`, service account JSONs, or Bentley secrets (already ignored by `.gitignore`).
+
+### Post-Hackathon Upgrade Path
+If the team continues past today's 3-hour demo, this Spark Static app upgrades seamlessly into the full **Option A Hybrid Architecture (§3)** by adding Cloud Functions (Blaze) for the Bentley iTwin token proxy + a Local Workstation Bridge for live bi-directional UE5/MicroStation sync — with zero wasted throwaway code.
