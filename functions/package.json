@@ -1,6 +1,6 @@
 {
   "name": "bridge-dragons-functions",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Firebase Cloud Functions (2nd Gen) for Bridge-Dragons-Hackathon: Bentley iTwin OAuth proxy, Mesh Export 3D Tiles SAS renewal, and Flight of Dragons orchestrator.",
   "private": true,
   "main": "lib/index.js",

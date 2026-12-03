@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "1.0.0",
-  "status": "Ready (Version 1.0 — Pencils Down Confirmed 2026-12-03)",
+  "version": "1.1.0",
+  "status": "Ready (Version 1.1 — 14-Dragon First-Pass Review Reconciled 2026-12-03)",
   "title": "Flight of Dragons — Two-Layer Dragon Model Topology",
   "subtitle": "A living map of how stakeholders share, act on, and return information.",
   "sourceReferences": [
@@ -410,7 +410,267 @@
         "badge": "Craft & Flow Restored",
         "summary": "H.R. 8870 80% federal share aligned, CCPM buffer protected at 34% burn, and Shenango River corridor preserved without cognitive overload."
       }
-    }
+    },
+    "ccpmByBridge": {
+      "000000000026334": {
+        "bridgeId": "000000000026334",
+        "scenarioA": {
+          "criticalChainCompletedPct": 28,
+          "bufferConsumedPct": 86,
+          "zone": "Red",
+          "statusLabel": "Buffer Exhausted — 17-Yr Closure & 2025 River Closure Shock",
+          "activeConstraint": "County capital match & PennDOT/TIP off-system bottleneck"
+        },
+        "scenarioB": {
+          "criticalChainCompletedPct": 68,
+          "bufferConsumedPct": 34,
+          "zone": "Green",
+          "statusLabel": "Protected Critical Chain — H.R. 8870 80% Federal Share",
+          "activeConstraint": "Shop steel fabrication lead time (8-mo rehab vs 24-mo replacement)"
+        },
+        "feedingChains": [
+          {
+            "name": "H.R. 8870 STAG / 20% Off-System Grant Obligation",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 22
+          },
+          {
+            "name": "DEP / Shenango Waterway Environmental Permits",
+            "bufferHealth": "Yellow",
+            "bufferPctUsed": 48
+          },
+          {
+            "name": "MicroStation DGN Steel Truss Shop Drawings",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 18
+          }
+        ]
+      },
+      "000000000002394": {
+        "bridgeId": "000000000002394",
+        "scenarioA": {
+          "criticalChainCompletedPct": 32,
+          "bufferConsumedPct": 82,
+          "zone": "Red",
+          "statusLabel": "Emergency Closure Shock — Reactive 2028 Completion Slip",
+          "activeConstraint": "2023 vehicle & 2024 pedestrian closures plus Wichert arch steel decay"
+        },
+        "scenarioB": {
+          "criticalChainCompletedPct": 62,
+          "bufferConsumedPct": 38,
+          "zone": "Green",
+          "statusLabel": "Protected Critical Chain — H.R. 8870 NHS Formula + STAG",
+          "activeConstraint": "CSX Railroad flagging windows & Wichert arch steel fabrication (24-mo rehab vs 48-mo replacement)"
+        },
+        "feedingChains": [
+          {
+            "name": "H.R. 8870 NHS Bridge Formula + STAG Obligation (80/20 Split)",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 26
+          },
+          {
+            "name": "CSX Railroad & Junction Hollow Trail Flagging Windows",
+            "bufferHealth": "Yellow",
+            "bufferPctUsed": 54
+          },
+          {
+            "name": "MicroStation DGN Wichert Arch & Joint #302 Shop Drawings",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 24
+          }
+        ]
+      },
+      "000000000022452": {
+        "bridgeId": "000000000022452",
+        "scenarioA": {
+          "criticalChainCompletedPct": 36,
+          "bufferConsumedPct": 74,
+          "zone": "Red",
+          "statusLabel": "Masked-Decay Deferral — PP-T Posting Since 2013 Over Active Rail",
+          "activeConstraint": "94% CS1 deck masking 37% CS4 girders & municipal match gap vs Route 2006"
+        },
+        "scenarioB": {
+          "criticalChainCompletedPct": 74,
+          "bufferConsumedPct": 28,
+          "zone": "Green",
+          "statusLabel": "Protected Critical Chain — 20% Off-System Set-Aside + STAG",
+          "activeConstraint": "NCIR / ISS Railroad under-deck work windows (6-mo rehab vs 18-mo replacement)"
+        },
+        "feedingChains": [
+          {
+            "name": "H.R. 8870 20% Off-System Set-Aside + STAG Match ($420K Local)",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 19
+          },
+          {
+            "name": "NCIR / ISS Railroad Under-Deck Clearance & Flagging",
+            "bufferHealth": "Yellow",
+            "bufferPctUsed": 42
+          },
+          {
+            "name": "MicroStation DGN Steel Girder #107 Flange Strengthening Model",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 16
+          }
+        ]
+      },
+      "000000000009967": {
+        "bridgeId": "000000000009967",
+        "scenarioA": {
+          "criticalChainCompletedPct": 30,
+          "bufferConsumedPct": 79,
+          "zone": "Red",
+          "statusLabel": "6-Month Special Inspection Trap — 2,744 Trucks/Day PO Risk",
+          "activeConstraint": "99% CS1 concrete deck/girders masking 44% CS4 columns & 7-mi bypass detour"
+        },
+        "scenarioB": {
+          "criticalChainCompletedPct": 70,
+          "bufferConsumedPct": 31,
+          "zone": "Green",
+          "statusLabel": "Protected Critical Chain — NHS Formula + STAG Freight Corridor",
+          "activeConstraint": "West Br. Brandywine Creek cofferdam & column jacketing (10-mo rehab vs 28-mo replacement)"
+        },
+        "feedingChains": [
+          {
+            "name": "H.R. 8870 NHS Formula + STAG Freight Accelerator ($1.28M Match)",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 21
+          },
+          {
+            "name": "West Br. Brandywine Creek Scour (MI-T) & DEP Permit Window",
+            "bufferHealth": "Yellow",
+            "bufferPctUsed": 45
+          },
+          {
+            "name": "MicroStation DGN Column #205 & Pier Cap #234 Jacket Model",
+            "bufferHealth": "Green",
+            "bufferPctUsed": 20
+          }
+        ]
+      }
+    },
+    "incentiveByBridge": {
+      "000000000026334": [
+        {
+          "party": "Mercer County (Owner L01)",
+          "siloedRisk": "20% local match gap pushes $500k–$1M demolition instead of $4.2M rehab",
+          "alignedMechanism": "H.R. 8870 20% off-system set-aside + STAG cuts local share to $840k"
+        },
+        {
+          "party": "PennDOT District 1 & Mercer RPO",
+          "siloedRisk": "NHS-first TIP scoring starves non-NHS local trusses until BC13=1",
+          "alignedMechanism": "Shared Safety & Shenango Waterway Reopening KPI unlocks regional corridor credit"
+        },
+        {
+          "party": "Design & Steel Fabrication Trades",
+          "siloedRisk": "Change-order friction on 1909 rivet/gusset field conditions",
+          "alignedMechanism": "Shared pain/gain-share contingency pool tied to 8-month rehab target"
+        }
+      ],
+      "000000000002394": [
+        {
+          "party": "City of Pittsburgh (Owner L03)",
+          "siloedRisk": "$5.30M municipal 20% match strain on $26.50M rehab preceded 2023 emergency closure",
+          "alignedMechanism": "H.R. 8870 FY2027–2031 NHS bridge formula + STAG urban grant stabilizes 80/20 match"
+        },
+        {
+          "party": "PennDOT District 11 & SPC MPO",
+          "siloedRisk": "Delayed Oakland arterial TIP prioritization compounded 21,211 ADT & pedestrian detours",
+          "alignedMechanism": "Shared Oakland / Schenley multimodal reopening KPI protects 24-month rehab target"
+        },
+        {
+          "party": "CSX Railroad & Arch Steel Erectors",
+          "siloedRisk": "Track-window & field-decay disputes risk 48-month replacement escalation ($68.0M)",
+          "alignedMechanism": "Joint CSX flagging & shared Wichert arch contingency pool keeps buffer at 38%"
+        }
+      ],
+      "000000000022452": [
+        {
+          "party": "New Castle City (Owner L03)",
+          "siloedRisk": "Municipal budget cannot absorb $2.10M rehab while state-owned E. Wash St got $7.28M",
+          "alignedMechanism": "H.R. 8870 20% off-system set-aside + STAG reduces local match to $420k"
+        },
+        {
+          "party": "PennDOT District 11 & Lawrence RPO",
+          "siloedRisk": "Deck-weighted summary masks 99% CS3/CS4 girders under PP-T posting since 2013-09-06",
+          "alignedMechanism": "Element-level HI=20.57 trigger unlocks off-system parity across 7,349 ADT corridor"
+        },
+        {
+          "party": "NCIR / ISS Railroad & Steel Trades",
+          "siloedRisk": "Unplanned under-deck rail outages inflate 18-month replacement risk ($5.90M)",
+          "alignedMechanism": "Pre-sequenced 6-month flange strengthening shifts work to scheduled rail windows"
+        }
+      ],
+      "000000000009967": [
+        {
+          "party": "PennDOT District 6 (Owner S01)",
+          "siloedRisk": "6-month special inspections & PO posting persist while 99% CS1 deck hides column failure",
+          "alignedMechanism": "H.R. 8870 NHS formula + STAG accelerates $6.40M substructure rehab vs $19.50M replacement"
+        },
+        {
+          "party": "DVRPC MPO & Freight Haulers",
+          "siloedRisk": "2,744 trucks/day face 7-mile detour if PO escalates to closure ($26.2M Yr-5 failure)",
+          "alignedMechanism": "Shared 30,490 ADT freight-corridor uptime metric aligns 10-month rehab priority"
+        },
+        {
+          "party": "Substructure & Cathodic Trades",
+          "siloedRisk": "In-creek pier access & MI-T scour uncertainty drive reactive change orders",
+          "alignedMechanism": "Shared Brandywine Creek cofferdam window & column #205/#234 collar package"
+        }
+      ]
+    },
+    "zenMilestonesByBridge": {
+      "000000000026334": {
+        "id": "zen-milestone-ohl-rehab",
+        "title": "Zen Flow Milestone Unlocked",
+        "badge": "Craft & Flow Restored",
+        "summary": "H.R. 8870 20% off-system + STAG 80% share aligned ($840K local match), CCPM buffer protected at 34% burn, and Shenango River corridor preserved without cognitive overload."
+      },
+      "000000000002394": {
+        "id": "zen-milestone-allies-rehab",
+        "title": "Zen Flow Milestone Unlocked",
+        "badge": "Craft & Flow Restored",
+        "summary": "H.R. 8870 NHS + STAG 80/20 share aligned ($5.30M local match), CCPM buffer protected at 38% burn, and 21,211 ADT + Junction Hollow bike trail corridor restored."
+      },
+      "000000000022452": {
+        "id": "zen-milestone-wwash-rehab",
+        "title": "Zen Flow Milestone Unlocked",
+        "badge": "Craft & Flow Restored",
+        "summary": "H.R. 8870 20% off-system share aligned ($420K local match), CCPM buffer protected at 28% burn, and 7,349 ADT freed from 4-mile detour over NCIR/ISS rail."
+      },
+      "000000000009967": {
+        "id": "zen-milestone-rt30-rehab",
+        "title": "Zen Flow Milestone Unlocked",
+        "badge": "Craft & Flow Restored",
+        "summary": "H.R. 8870 NHS + STAG freight priority aligned ($1.28M match), CCPM buffer protected at 31% burn, and 99% CS1 Route 30 By-Pass superstructure preserved over Brandywine Creek."
+      }
+    },
+    "zenQuestSteps": [
+      {
+        "stepNumber": 1,
+        "id": "signalVerified",
+        "label": "01 Verify Signal",
+        "summary": "Inspect bridge SNBI/NBE condition, +2.9°C channel/scour context, or open a non-blaming Metta Help Request."
+      },
+      {
+        "stepNumber": 2,
+        "id": "prioritySignedOff",
+        "label": "02 Sign Off Priority",
+        "summary": "Preview Scenario B and explicitly sign off the H.R. 8870 & Shared Scorecard priority gate."
+      },
+      {
+        "stepNumber": 3,
+        "id": "deliveryUnblocked",
+        "label": "03 Unblock Delivery",
+        "summary": "Run a Toolsmith filter or approve & dispatch a safe MicroStation 2026.2+ MCP job (AUTO_SAVE = False)."
+      },
+      {
+        "stepNumber": 4,
+        "id": "loopClosed",
+        "label": "04 Close Loop",
+        "summary": "Inspect DSM coupled Ring-of-Fire clusters / DMM pod alignment and confirm the cycle in The Ledger."
+      }
+    ]
   },
   "masterRoster": [
     {

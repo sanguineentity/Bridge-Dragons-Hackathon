@@ -2,9 +2,9 @@
 
 This project follows the **Spec-Driven Development (SDD)** framework from [Creative-Futures-Hackathon](https://github.com/Luiz-felm/Creative-Futures-Hackathon/tree/main#spec-driven-development-sdd) using Spec Kit (`.specify/` and `.github/skills/speckit-*`).
 
-## Current Project State: Post-"Pencils Down" (`PRD.md` = `Ready`)
+## Current Project State: Post-"Pencils Down" (`PRD.md` = `Ready`, Version `1.1`)
 
-- **"Pencils Down" Confirmed (`2026-12-03`):** Root [`PRD.md`](PRD.md) is **`Ready`** (`Version 1.0`), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) is ratified (`v1.0.0`), and active vertical slice `001-dragon-atlas-simulator` is tracked in [`.specify/feature.json`](.specify/feature.json) and [`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/).
+- **Version `1.1` Reconciled (`2026-12-03`):** Root [`PRD.md`](PRD.md) is **`Ready`** (`Version 1.1`), [`.specify/memory/constitution.md`](.specify/memory/constitution.md) is ratified (`v1.0.0`), baseline vertical slice `001-dragon-atlas-simulator` ([`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/)) is implemented, and Version `1.1` slice `002-dragon-flight-v1-1` ([`specs/002-dragon-flight-v1-1/`](specs/002-dragon-flight-v1-1/)) is tracked in [`.specify/feature.json`](.specify/feature.json).
 - **Confirmed Baseline Stack:** **StrataKit Viewer Shell + CesiumJS (`cesium@^1.148.1`)** in `web/`, **`bridge-dragons-hackathon` on Firebase Blaze** (`firebase.json`, `functions/`, Firestore `The Ledger` + `mcpJobs`, Firebase Storage), and the **Local Windows Workstation Bridge** (`local-mcp-bridge/`) driving **MicroStation `2026.2+` MCP (`copilot mcpstart`)**.
 - Any new materials arriving post-"pencils down" must still be staged in `intake/` first and reconciled into `PRD.md` and affected `specs/` artifacts before changing production code.
 

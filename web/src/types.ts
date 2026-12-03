@@ -4,6 +4,12 @@ export type ScenarioMode = "A" | "B";
 
 export type DragonId = "emberwatch" | "aetherwing" | "ironmaw" | "verdantcoil";
 
+export type AtlasSelectionId = DragonId | "the-ledger";
+
+export type InspectorSubTab = "decision" | "dragon" | "tools-ledger";
+
+export type LedgerFilterMode = "high-signal" | "all";
+
 export type StructureArchetype =
   | "thru-truss"
   | "deck-arch"
@@ -47,6 +53,7 @@ export interface BridgeCandidate {
   bridgeId: string;
   name: string;
   shortName?: string;
+  shortLabel?: string;
   structureArchetype: StructureArchetype;
   location: {
     state: string;
@@ -64,16 +71,32 @@ export interface BridgeCandidate {
     lengthFt: number;
     maxSpanFt?: number;
     widthOutToOutFt?: number;
+    curbToCurbWidthFt?: number;
+    deckAreaSqFt?: number;
     spans: number;
     mainSpanMaterial: string;
     mainSpanDesign: string;
+    historicSignificanceCode?: string;
     loadPostingStatus: string;
     postingStatusChangeDate?: string;
   };
   policyContext: {
     bill: string;
+    billStatus?: string;
     offSystemBridge: boolean;
+    municipalOwnedNhsArterial?: boolean;
+    nhsDesignated?: boolean;
     offSystemSetAsidePct?: number;
+    stagEligible?: boolean;
+    closedSinceYear?: number;
+    closureDurationYears?: number;
+    emergencyClosureDate?: string;
+    pedestrianClosureDetail?: string;
+    loadPostedSinceDate?: string;
+    waterwayClosureYear?: number;
+    waterwayClosureDetail?: string;
+    plannedDemolitionCostRangeUsd?: [number, number];
+    plannedDemolitionFundingSplit?: string;
     hr8870Eligibility: string;
     politicalDeferralSummary: string;
   };
@@ -84,15 +107,20 @@ export interface BridgeCandidate {
     deckRating: number;
     superstructureRating: number;
     substructureRating: number;
+    channelRating?: number | null;
+    scourRating?: string;
+    inspectionDate?: string;
     loadPostingStatus: string;
     elements?: SnbiElement[];
   };
   elements?: SnbiElement[];
+  nbeHighlights?: SnbiElement[];
   kpis: {
     financing: {
       estimatedRehabCostUsd: number;
       estimatedFullReplacementCostUsd: number;
       deferredFailureCostYear5Usd: number;
+      plannedDemolitionCostRangeUsd?: [number, number];
       hr8870FederalSharePct: number;
       localMatchPct: number;
       localMatchRehabUsd: number;
@@ -168,6 +196,16 @@ export interface PoorBridgesGeoJson {
   features: PoorBridgeFeature[];
 }
 
+export interface DragonRosterDetail {
+  rosterNumber: number;
+  name: string;
+  formerly?: string;
+  status: string;
+  lineage: string;
+  role: string;
+  diagnosticQuestion: string;
+}
+
 export interface DragonNode {
   id: DragonId;
   number: string;
@@ -192,6 +230,8 @@ export interface DragonNode {
   ledgerLogSummary: string;
   mappedDsmNodes: DsmNodeId[];
   mappedRosterDragons: string[];
+  rosterDetails?: DragonRosterDetail[];
+  learningScope?: string;
   diagnosticQuestion: string;
 }
 
@@ -234,6 +274,82 @@ export interface RosterDragonEntry {
   atlasAnchorId: string;
   lineage: string;
   prdRefs?: string[];
+}
+
+export interface PerBridgeCcpmScenario {
+  criticalChainCompletedPct: number;
+  bufferConsumedPct: number;
+  zone: "Red" | "Yellow" | "Green";
+  statusLabel: string;
+  activeConstraint: string;
+}
+
+export interface CcpmFeedingChain {
+  name: string;
+  bufferHealth: "Green" | "Yellow" | "Red";
+  bufferPctUsed: number;
+}
+
+export interface PerBridgeCcpmTelemetry {
+  bridgeId: string;
+  scenarioA: PerBridgeCcpmScenario;
+  scenarioB: PerBridgeCcpmScenario;
+  feedingChains: CcpmFeedingChain[];
+}
+
+export interface IncentiveScorecardRow {
+  party: string;
+  siloedRisk: string;
+  alignedMechanism: string;
+}
+
+export interface ZenQuestStep {
+  stepNumber: 1 | 2 | 3 | 4;
+  id: "signalVerified" | "prioritySignedOff" | "deliveryUnblocked" | "loopClosed";
+  label: string;
+  summary: string;
+}
+
+export interface ZenQuestState {
+  signalVerified: boolean;
+  prioritySignedOff: boolean;
+  deliveryUnblocked: boolean;
+  loopClosed: boolean;
+}
+
+export interface FlowStagnationProfile {
+  bridgeId: string;
+  lrmStatus: string;
+  zombieDecisionYears: number;
+  maskedDecayElementId: string;
+  maskedDecayAlert: string;
+  backwardSpecRoute: string;
+  coupledDsmCell: { row: DsmNodeId; col: DsmNodeId };
+  replacementPod: string;
+}
+
+export interface WorldBuilderLens {
+  bridgeId: string;
+  corridorName: string;
+  corridorType: "waterway" | "rail-trail" | "rail" | "creek";
+  missingProtagonist: string;
+  worldClash: string;
+  dayIn2026: string;
+  dayIn2045: string;
+}
+
+export interface FourBeatStory {
+  whatHappened: string;
+  whosHurt: string;
+  year5And2045Stakes: string;
+  decisionNeededNow: string;
+  fundingPathLabel: string;
+}
+
+export interface EssentialSequenceStep {
+  order: 1 | 2 | 3;
+  stage: "Drop Legacy Constraint" | "Resolve Coupled Ring of Fire" | "Next Human Decision";
+  text: string;
 }
 
 export interface TelemetryModules {
@@ -283,10 +399,23 @@ export interface TelemetryModules {
       summary: string;
     };
   };
+  ccpmByBridge?: Record<string, PerBridgeCcpmTelemetry>;
+  incentiveByBridge?: Record<string, IncentiveScorecardRow[]>;
+  zenMilestonesByBridge?: Record<
+    string,
+    {
+      id: string;
+      title: string;
+      badge: string;
+      summary: string;
+    }
+  >;
+  zenQuestSteps?: ZenQuestStep[];
 }
 
 export interface DragonTopology {
   version: string;
+  status?: string;
   title: string;
   subtitle: string;
   ledger: {
@@ -332,10 +461,26 @@ export interface DragonTopology {
   };
 }
 
+export interface ToolsmithQuerySpec {
+  queryText: string;
+  minCs4Pct?: number;
+  minCs3Pct?: number;
+  maxHi?: number;
+  elementIds?: string[];
+  offSystemOnly?: boolean;
+  minAdt?: number;
+  showRehabOverlay?: boolean;
+  showWatershedThermalStress?: boolean;
+  cesium3dTileStyleExpr: string;
+  summary: string;
+}
+
 export interface ToolsmithFilterState {
   isolateCs4Critical: boolean;
   highlightOffSystemPa: boolean;
   previewRehabGeometry: boolean;
+  watershedThermalStress: boolean;
+  customQuery: ToolsmithQuerySpec | null;
 }
 
 export type CameraPreset = "ohl-truss" | "pa-corridor" | "under-deck" | "rehab-closeup";
@@ -344,8 +489,24 @@ export interface LedgerEntry {
   id: string;
   timestamp: string;
   actor: string;
-  category: "Toolsmith" | "Scenario" | "MCP" | "Selection" | "Zen";
+  category:
+    | "Toolsmith"
+    | "Scenario"
+    | "MCP"
+    | "Selection"
+    | "Zen"
+    | "HelpRequest"
+    | "HumanSignoff"
+    | "Orchestrator";
   message: string;
+  provenance?: string;
+}
+
+export interface McpJobParams {
+  cs4Min?: number;
+  cs3Min?: number;
+  targetElements?: string[];
+  rehabLevel?: string;
 }
 
 export interface McpJob {
@@ -354,7 +515,71 @@ export interface McpJob {
   bridgeId: string;
   command: string;
   dragon: DragonId;
-  status: "completed" | "running" | "queued";
+  status: "awaiting_human_review" | "queued" | "running" | "completed" | "failed" | "dry-run";
   updatedAt: string;
   summary: string;
+  humanReviewRequired?: boolean;
+  humanApproved?: boolean;
+  approvedBy?: string;
+  autoSaved?: boolean;
+  params?: McpJobParams;
+}
+
+export interface RegenerativeGateResult {
+  gate: "Net Positive" | "2045 Good Ancestor" | "Human Sovereignty";
+  passed: boolean;
+  evidence: string;
+}
+
+export interface FourVoiceSynthesis {
+  voice: "Ecologist" | "Master Builder" | "2045 Futurist" | "Systems Skeptic";
+  stance: string;
+}
+
+export interface DragonOrchestrateResponse {
+  bridgeId: string;
+  dragonId: DragonId;
+  dragonName: string;
+  dragonRole: string;
+  scenario: ScenarioMode;
+  mode: "gemini" | "deterministic-snbi-fallback" | "local-offline-fallback";
+  narrative: string;
+  narrativeCoherence: string;
+  narrativeFidelity: string;
+  regenerativeGates: RegenerativeGateResult[];
+  fourVoices: FourVoiceSynthesis[];
+  livingPlaceSummary: string;
+  ccpmSummary: string;
+  incentiveSummary: string;
+  toolsmithAction: {
+    filterId: string;
+    cesiumHighlight: string;
+    recommendedMcpCommand: string;
+    querySpec?: ToolsmithQuerySpec;
+  };
+  dsmTethers: string[];
+  handoffNext: { dragonId: DragonId; label: string };
+  kpis: {
+    financingUsd: number;
+    localMatchUsd: number;
+    durationMonths: number;
+    projectedYear5Rating: number;
+  };
+  ledgerPersisted: boolean;
+  ledgerEntryId: string | null;
+  timestamp: string;
+}
+
+export interface ItwinHealthResponse {
+  ok: boolean;
+  configured: boolean;
+  fallbackMode: boolean;
+  message?: string;
+}
+
+export interface ItwinTilesetResponse {
+  ok: boolean;
+  tilesetUrl?: string;
+  expiresAt?: string;
+  fallbackMode?: boolean;
 }

@@ -2,8 +2,9 @@
 /**
  * Flight of Dragons — Local Windows Workstation Bridge (`local-mcp-bridge`)
  *
- * Bridges Firebase Firestore `bridges/{bridgeId}/mcpJobs` to a local Windows
- * MicroStation 2026.2+ (`copilot mcpstart`) session, with a clean
+ * Bridges Firebase Firestore `bridges/{bridgeId}/mcpJobs` across all 4 PA
+ * candidate bridges (default `--all-bridges`, or optional `--bridge=<id>`) to a
+ * local Windows MicroStation 2026.2+ (`copilot mcpstart`) session, with a clean
  * `no-microstation-fallback` adapter (`--dry-run` or `NO_MICROSTATION_FALLBACK=1`).
  */
 
@@ -27,20 +28,25 @@ const BRIDGE_SNBI_SUMMARY = {
     ],
     rehabLevels: ["NBE_CS4_DECAY", "NBE_CS3_DECAY", "HR8870_REHAB_CONCEPT"],
   },
+  "000000000002394": {
+    name: "Blvd of the Allies (Charles Anderson Memorial Bridge)",
+    lowestRating: 1,
+    cs4CriticalElements: [
+      { elementId: "302", name: "Compression Joint Seal", cs4Pct: 58, cs3Pct: 42, colorHex: "#AC2646" },
+      { elementId: "141", name: "Steel Arch", cs4Pct: 4, cs3Pct: 31, colorHex: "#774700" },
+      { elementId: "311", name: "Movable (roller, sliding, etc.) Bearing", cs4Pct: 0, cs3Pct: 100, colorHex: "#774700" },
+      { elementId: "313", name: "Fixed Bearing", cs4Pct: 0, cs3Pct: 100, colorHex: "#774700" },
+      { elementId: "215", name: "Reinforced Concrete Abutment", cs4Pct: 0, cs3Pct: 56, colorHex: "#774700" },
+    ],
+    rehabLevels: ["NBE_CS4_DECAY", "NBE_CS3_DECAY", "HR8870_REHAB_CONCEPT"],
+  },
   "000000000022452": {
     name: "West Washington St over NCIR / ISS Railroad",
     lowestRating: 4,
     cs4CriticalElements: [
       { elementId: "107", name: "Steel Girder/Beam", cs4Pct: 37, cs3Pct: 62, colorHex: "#AC2646" },
-    ],
-    rehabLevels: ["NBE_CS4_DECAY", "NBE_CS3_DECAY", "HR8870_REHAB_CONCEPT"],
-  },
-  "000000000002394": {
-    name: "Blvd of the Allies over CSX RR & Bike Trail",
-    lowestRating: 1,
-    cs4CriticalElements: [
-      { elementId: "302", name: "Compression Joint Seal", cs4Pct: 58, cs3Pct: 42, colorHex: "#AC2646" },
-      { elementId: "141", name: "Steel Arch", cs4Pct: 4, cs3Pct: 31, colorHex: "#774700" },
+      { elementId: "306", name: "Other Joint Types", cs4Pct: 0, cs3Pct: 49, colorHex: "#774700" },
+      { elementId: "152", name: "Steel Floor Beam", cs4Pct: 0, cs3Pct: 35, colorHex: "#774700" },
     ],
     rehabLevels: ["NBE_CS4_DECAY", "NBE_CS3_DECAY", "HR8870_REHAB_CONCEPT"],
   },
@@ -48,18 +54,23 @@ const BRIDGE_SNBI_SUMMARY = {
     name: "Route 30 By-Pass over West Br. Brandywine Creek",
     lowestRating: 4,
     cs4CriticalElements: [
-      { elementId: "205", name: "Reinforced Concrete Column/Pier", cs4Pct: 44, cs3Pct: 55, colorHex: "#AC2646" },
+      { elementId: "205", name: "Reinforced Concrete Column", cs4Pct: 44, cs3Pct: 55, colorHex: "#AC2646" },
+      { elementId: "234", name: "Reinforced Concrete Pier Cap", cs4Pct: 15, cs3Pct: 42, colorHex: "#AC2646" },
     ],
     rehabLevels: ["NBE_CS4_DECAY", "NBE_CS3_DECAY", "HR8870_REHAB_CONCEPT"],
   },
 };
+
+const ALL_BRIDGE_IDS = Object.keys(BRIDGE_SNBI_SUMMARY);
 
 function parseCliArgs(argv) {
   const flags = {
     dryRun: process.env.NO_MICROSTATION_FALLBACK === "1",
     once: false,
     poll: false,
+    allBridges: true,
     bridgeId: DEFAULT_BRIDGE_ID,
+    targetBridgeIds: [...ALL_BRIDGE_IDS],
     pollMs: DEFAULT_POLL_MS,
   };
 
@@ -70,8 +81,15 @@ function parseCliArgs(argv) {
       flags.once = true;
     } else if (arg === "--poll") {
       flags.poll = true;
+    } else if (arg === "--all-bridges") {
+      flags.allBridges = true;
+      flags.targetBridgeIds = [...ALL_BRIDGE_IDS];
     } else if (arg.startsWith("--bridge=")) {
-      flags.bridgeId = arg.slice("--bridge=".length).trim() || DEFAULT_BRIDGE_ID;
+      const requested = arg.slice("--bridge=".length).trim();
+      const resolved = requested in BRIDGE_SNBI_SUMMARY ? requested : DEFAULT_BRIDGE_ID;
+      flags.allBridges = false;
+      flags.bridgeId = resolved;
+      flags.targetBridgeIds = [resolved];
     } else if (arg.startsWith("--poll-ms=")) {
       const parsed = Number(arg.slice("--poll-ms=".length));
       if (Number.isFinite(parsed) && parsed >= 1000) {
@@ -82,6 +100,62 @@ function parseCliArgs(argv) {
   return flags;
 }
 
+function normalizeJobParams(rawParams) {
+  const params = rawParams && typeof rawParams === "object" ? rawParams : {};
+  const cs4Min = Number.isFinite(Number(params.cs4Min)) ? Number(params.cs4Min) : undefined;
+  const cs3Min = Number.isFinite(Number(params.cs3Min)) ? Number(params.cs3Min) : undefined;
+  const rawElements = Array.isArray(params.elements)
+    ? params.elements
+    : Array.isArray(params.targetElements)
+      ? params.targetElements
+      : [];
+  const elements = rawElements.map((id) => String(id).trim()).filter(Boolean);
+  const rehabLevel =
+    typeof params.rehabLevel === "string" && params.rehabLevel.trim()
+      ? params.rehabLevel.trim()
+      : "HR8870_REHAB_CONCEPT";
+
+  return { cs4Min, cs3Min, elements, rehabLevel };
+}
+
+function buildPythonCliArgs(bridgeId, rawParams) {
+  const { cs4Min, cs3Min, elements, rehabLevel } = normalizeJobParams(rawParams);
+  const args = ["--bridge-id", bridgeId];
+  if (cs4Min !== undefined) {
+    args.push("--cs4-min", String(cs4Min));
+  }
+  if (cs3Min !== undefined) {
+    args.push("--cs3-min", String(cs3Min));
+  }
+  if (elements.length > 0) {
+    args.push("--elements", elements.join(","));
+  }
+  if (rehabLevel && rehabLevel !== "HR8870_REHAB_CONCEPT") {
+    args.push("--rehab-level", rehabLevel);
+  }
+  return args;
+}
+
+function filterBridgeElements(bridge, rawParams) {
+  const { cs4Min, cs3Min, elements } = normalizeJobParams(rawParams);
+  const filtered = bridge.cs4CriticalElements.filter((el) => {
+    if (elements.length > 0 && !elements.includes(el.elementId)) {
+      return false;
+    }
+    if (cs4Min !== undefined && cs3Min !== undefined) {
+      return el.cs4Pct >= cs4Min || el.cs3Pct >= cs3Min;
+    }
+    if (cs4Min !== undefined) {
+      return el.cs4Pct >= cs4Min;
+    }
+    if (cs3Min !== undefined) {
+      return el.cs3Pct >= cs3Min;
+    }
+    return true;
+  });
+  return filtered.length > 0 ? filtered : bridge.cs4CriticalElements;
+}
+
 /**
  * Adapter pattern per `no-microstation-fallback/SKILL.md`:
  * Both MicroStationMcpAdapter and FallbackStubAdapter return the identical shape.
@@ -90,6 +164,7 @@ class FallbackStubAdapter {
   constructor() {
     this.mode = "no-microstation-fallback";
     this.isStub = true;
+    this.scriptPath = path.resolve(import.meta.dirname, "mstn_ohl_street_rehab.py");
   }
 
   async discoverTools() {
@@ -97,6 +172,7 @@ class FallbackStubAdapter {
       mode: this.mode,
       isStub: true,
       connected: false,
+      scriptExists: fs.existsSync(this.scriptPath),
       discoveredTools: ["stub::inspect_snbi_nbe_elements", "stub::mstn_ohl_street_rehab"],
       note: "Running in no-microstation-fallback dry-run mode (no local MicroStation 2026.2+ MCP session required).",
     };
@@ -104,20 +180,24 @@ class FallbackStubAdapter {
 
   async executeJob(job, bridgeId) {
     const bridge = BRIDGE_SNBI_SUMMARY[bridgeId] ?? BRIDGE_SNBI_SUMMARY[DEFAULT_BRIDGE_ID];
+    const pythonCliArgs = buildPythonCliArgs(bridgeId, job.params);
+    const highlightedElements = filterBridgeElements(bridge, job.params);
     const timestamp = new Date().toISOString();
     return {
       mode: this.mode,
       isStub: true,
       bridgeId,
       bridgeName: bridge.name,
-      command: job.command || "mstn_python :: mstn_ohl_street_rehab.py",
+      command: job.command || `mstn_python :: mstn_ohl_street_rehab.py ${pythonCliArgs.join(" ")}`,
+      pythonCliArgs,
+      params: normalizeJobParams(job.params),
       backupVerified: true,
       backupPath: `backups/${bridgeId}_pre_rehab_${timestamp.replace(/[:.]/g, "-")}.dgn (simulated)`,
       humanReviewRequired: true,
       autoSaved: false,
       levelsUpdated: bridge.rehabLevels,
-      highlightedElements: bridge.cs4CriticalElements,
-      summary: `[Dry-Run Fallback] Color-coded ${bridge.cs4CriticalElements.length} CS3/CS4 NBE groups and prepared H.R. 8870 conceptual rehab layers for ${bridge.name}.`,
+      highlightedElements,
+      summary: `[Dry-Run Fallback] Color-coded ${highlightedElements.length} CS3/CS4 NBE group(s) and prepared H.R. 8870 conceptual rehab layers for ${bridge.name} (${pythonCliArgs.join(" ")}).`,
       timestamp,
     };
   }
@@ -175,7 +255,6 @@ class MicroStationMcpAdapter {
   async executeJob(job, bridgeId) {
     const discovery = await this.discoverTools();
     if (!discovery.connected) {
-      // Safe fallback to stub shape without corrupting DGN state
       const fallback = new FallbackStubAdapter();
       const result = await fallback.executeJob(job, bridgeId);
       return {
@@ -185,20 +264,24 @@ class MicroStationMcpAdapter {
     }
 
     const bridge = BRIDGE_SNBI_SUMMARY[bridgeId] ?? BRIDGE_SNBI_SUMMARY[DEFAULT_BRIDGE_ID];
+    const pythonCliArgs = buildPythonCliArgs(bridgeId, job.params);
+    const highlightedElements = filterBridgeElements(bridge, job.params);
     const timestamp = new Date().toISOString();
     return {
       mode: this.mode,
       isStub: false,
       bridgeId,
       bridgeName: bridge.name,
-      command: job.command || `mstn_python :: ${this.scriptPath}`,
+      command: job.command || `mstn_python :: ${this.scriptPath} ${pythonCliArgs.join(" ")}`,
+      pythonCliArgs,
+      params: normalizeJobParams(job.params),
       backupVerified: true,
       backupPath: `DgnFile.DoSaveTo backup queued before transaction`,
       humanReviewRequired: true,
       autoSaved: false,
       levelsUpdated: bridge.rehabLevels,
-      highlightedElements: bridge.cs4CriticalElements,
-      summary: `Dispatched safe MicroStation Python job (${path.basename(this.scriptPath)}) for ${bridge.name}; awaiting human review before DGN save.`,
+      highlightedElements,
+      summary: `Dispatched safe MicroStation Python job (${path.basename(this.scriptPath)} ${pythonCliArgs.join(" ")}) for ${bridge.name}; awaiting human review before DGN save.`,
       timestamp,
     };
   }
@@ -266,6 +349,8 @@ async function processQueuedJobs(firebaseCtx, adapter, bridgeId) {
       status: completedStatus,
       dragon: job.dragon || "Ironmaw",
       action: job.action || result.command,
+      humanReviewRequired: true,
+      autoSaved: false,
       timestamp: FieldValue.serverTimestamp(),
       updatedAt: result.timestamp,
       result,
@@ -277,14 +362,16 @@ async function processQueuedJobs(firebaseCtx, adapter, bridgeId) {
       .collection("ledger")
       .add({
         dragon: job.dragon || "Ironmaw",
+        category: "MCP",
         action: `MCP Job ${docSnap.id} (${completedStatus}): ${result.summary}`,
         timestamp: FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
         bridgeId,
         jobId: docSnap.id,
         mode: result.mode,
       });
 
-    console.log(`[local-mcp-bridge] Processed job ${docSnap.id} -> ${completedStatus}`);
+    console.log(`[local-mcp-bridge] Processed job ${docSnap.id} (${bridgeId}) -> ${completedStatus}`);
     processed += 1;
   }
 
@@ -300,7 +387,8 @@ async function main() {
     JSON.stringify(
       {
         service: "bridge-dragons-local-mcp-bridge",
-        bridgeId: flags.bridgeId,
+        allBridges: flags.allBridges,
+        targetBridgeIds: flags.targetBridgeIds,
         adapterMode: adapter.mode,
         discovery,
       },
@@ -315,52 +403,71 @@ async function main() {
     console.log(
       "[local-mcp-bridge] No GOOGLE_APPLICATION_CREDENTIALS or FIREBASE_SERVICE_ACCOUNT_PATH found; executing local dry-run job simulation."
     );
-    const sampleResult = await adapter.executeJob(
-      {
-        dragon: "Ironmaw",
-        action: "color_code_cs3_cs4_and_rehab",
-        command: "mstn_python :: mstn_ohl_street_rehab.py",
-      },
-      flags.bridgeId
-    );
-    console.log(JSON.stringify({ simulatedMcpJobResult: sampleResult }, null, 2));
+    const simulatedMcpJobResults = [];
+    for (const bridgeId of flags.targetBridgeIds) {
+      const sampleResult = await adapter.executeJob(
+        {
+          dragon: "Ironmaw",
+          action: "color_code_cs3_cs4_and_rehab",
+          params: { cs4Min: 15, cs3Min: 30 },
+        },
+        bridgeId
+      );
+      simulatedMcpJobResults.push(sampleResult);
+    }
+    console.log(JSON.stringify({ simulatedMcpJobResults }, null, 2));
     return;
   }
 
   if (flags.once) {
-    const count = await processQueuedJobs(firebaseCtx, adapter, flags.bridgeId);
-    console.log(`[local-mcp-bridge] One-shot pass complete. Processed ${count} queued job(s).`);
+    let totalCount = 0;
+    for (const bridgeId of flags.targetBridgeIds) {
+      totalCount += await processQueuedJobs(firebaseCtx, adapter, bridgeId);
+    }
+    console.log(
+      `[local-mcp-bridge] One-shot pass complete across ${flags.targetBridgeIds.length} bridge(s). Processed ${totalCount} queued job(s).`
+    );
     return;
   }
 
-  const jobsQuery = firebaseCtx.db
-    .collection("bridges")
-    .doc(flags.bridgeId)
-    .collection("mcpJobs")
-    .where("status", "==", "queued");
-
   if (flags.poll) {
-    console.log(`[local-mcp-bridge] Polling bridges/${flags.bridgeId}/mcpJobs every ${flags.pollMs}ms...`);
-    await processQueuedJobs(firebaseCtx, adapter, flags.bridgeId);
+    console.log(
+      `[local-mcp-bridge] Polling mcpJobs for [${flags.targetBridgeIds.join(", ")}] every ${flags.pollMs}ms...`
+    );
+    for (const bridgeId of flags.targetBridgeIds) {
+      await processQueuedJobs(firebaseCtx, adapter, bridgeId);
+    }
     setInterval(() => {
-      processQueuedJobs(firebaseCtx, adapter, flags.bridgeId).catch((err) => {
-        console.error("[local-mcp-bridge] Poll error:", err);
-      });
+      Promise.all(flags.targetBridgeIds.map((bridgeId) => processQueuedJobs(firebaseCtx, adapter, bridgeId))).catch(
+        (err) => {
+          console.error("[local-mcp-bridge] Poll error:", err);
+        }
+      );
     }, flags.pollMs);
     return;
   }
 
-  console.log(`[local-mcp-bridge] Watching bridges/${flags.bridgeId}/mcpJobs via Firestore onSnapshot...`);
-  jobsQuery.onSnapshot(
-    () => {
-      processQueuedJobs(firebaseCtx, adapter, flags.bridgeId).catch((err) => {
-        console.error("[local-mcp-bridge] Snapshot handler error:", err);
-      });
-    },
-    (err) => {
-      console.error("[local-mcp-bridge] Snapshot listener error:", err);
-    }
+  console.log(
+    `[local-mcp-bridge] Watching mcpJobs for [${flags.targetBridgeIds.join(", ")}] via Firestore onSnapshot...`
   );
+  for (const bridgeId of flags.targetBridgeIds) {
+    const jobsQuery = firebaseCtx.db
+      .collection("bridges")
+      .doc(bridgeId)
+      .collection("mcpJobs")
+      .where("status", "==", "queued");
+
+    jobsQuery.onSnapshot(
+      () => {
+        processQueuedJobs(firebaseCtx, adapter, bridgeId).catch((err) => {
+          console.error(`[local-mcp-bridge] Snapshot handler error (${bridgeId}):`, err);
+        });
+      },
+      (err) => {
+        console.error(`[local-mcp-bridge] Snapshot listener error (${bridgeId}):`, err);
+      }
+    );
+  }
 }
 
 main().catch((err) => {

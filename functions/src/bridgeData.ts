@@ -13,6 +13,11 @@ export interface BridgeRecord {
   offSystemBridge: boolean;
   lowestRating: number;
   superstructureRating: number;
+  channelRating: number | null;
+  scourRating: string;
+  featureIntersected: string;
+  waterwayClosureYear?: number | null;
+  waterwayClosureDetail?: string;
   loadPostingStatus: string;
   topDefects: string[];
   rehabCostUsd: number;
@@ -37,6 +42,12 @@ export const PA_BRIDGES: Record<string, BridgeRecord> = {
     offSystemBridge: true,
     lowestRating: 1,
     superstructureRating: 1,
+    channelRating: 8,
+    scourRating: "MO-T",
+    featureIntersected: "Shenango River",
+    waterwayClosureYear: 2025,
+    waterwayClosureDetail:
+      "Shenango River beneath the bridge was closed to public boating and recreation in 2025 due to ongoing debris/safety risk from the decaying idle truss.",
     loadPostingStatus: "C (Closed/restricted since 2009-06-01)",
     topDefects: [
       "[313] Fixed Bearing (50% CS4, HI=33.5)",
@@ -65,6 +76,10 @@ export const PA_BRIDGES: Record<string, BridgeRecord> = {
     offSystemBridge: true,
     lowestRating: 4,
     superstructureRating: 4,
+    channelRating: null,
+    scourRating: "N",
+    featureIntersected: "NCIR / ISS RAILROAD",
+    waterwayClosureYear: null,
     loadPostingStatus: "PP-T (Weight Posted)",
     topDefects: [
       "[107] Steel Girder/Beam (37% CS4 / 62% CS3, HI=20.57)",
@@ -90,6 +105,10 @@ export const PA_BRIDGES: Record<string, BridgeRecord> = {
     offSystemBridge: false,
     lowestRating: 1,
     superstructureRating: 1,
+    channelRating: null,
+    scourRating: "N",
+    featureIntersected: "CSX RR & BIKE TRAIL",
+    waterwayClosureYear: null,
     loadPostingStatus: "C (Closed/restricted since 2023-02-01)",
     topDefects: [
       "[302] Compression Joint Seal (58% CS4 / 42% CS3, HI=13.86)",
@@ -117,6 +136,10 @@ export const PA_BRIDGES: Record<string, BridgeRecord> = {
     offSystemBridge: false,
     lowestRating: 4,
     superstructureRating: 6,
+    channelRating: 6,
+    scourRating: "MI-T",
+    featureIntersected: "WEST BR BRANDYWINE CREEK",
+    waterwayClosureYear: null,
     loadPostingStatus: "PO (Posted)",
     topDefects: [
       "[205] Reinforced Concrete Column/Pier (44% CS4 / 55% CS3, HI=18.33)",
@@ -152,7 +175,7 @@ export const DRAGON_META: Record<DragonId, DragonPersonaMeta> = {
     role: "Community / Signals",
     handoffLabel: "01 Signals",
     nextDragon: "aetherwing",
-    rosterDragons: ["Bioregional (+2.9°C)", "The Metta Dragon", "Enlightenment"],
+    rosterDragons: ["Regenerative Future (+2.9°C)", "The Metta Dragon", "The Zen Dragon"],
     dsmNodes: ["schedule_weather"],
     defaultToolsmithFilter: "CS4_CRITICAL",
   },
@@ -163,7 +186,12 @@ export const DRAGON_META: Record<DragonId, DragonPersonaMeta> = {
     role: "Strategy / Decision Owners",
     handoffLabel: "02 Priorities",
     nextDragon: "ironmaw",
-    rosterDragons: ["Storytelling / Narrative Paradigm", "Ignis-Terra", "Incentive Alignment"],
+    rosterDragons: [
+      "Storytelling / Narrative Paradigm",
+      "The Enlightenment Dragon",
+      "The Incentive Alignment Dragon",
+      "Ignis-Terra",
+    ],
     dsmNodes: ["funding", "permits"],
     defaultToolsmithFilter: "HR8870_ELIGIBLE",
   },
@@ -174,7 +202,7 @@ export const DRAGON_META: Record<DragonId, DragonPersonaMeta> = {
     role: "Delivery / Outcomes",
     handoffLabel: "03 Outcomes",
     nextDragon: "verdantcoil",
-    rosterDragons: ["Real-Time Toolsmith", "Ignis-Flow", "The WorldBuilder Dragon", "Critical Chain CCPM"],
+    rosterDragons: ["Real-Time Toolsmith", "Ignis-Flow", "The WorldBuilder Dragon", "Critical Chain (CCPM)"],
     dsmNodes: ["design", "materials", "labor"],
     defaultToolsmithFilter: "REHAB_COLLARS",
   },
@@ -185,7 +213,7 @@ export const DRAGON_META: Record<DragonId, DragonPersonaMeta> = {
     role: "Learning / Lessons",
     handoffLabel: "04 Lessons",
     nextDragon: "emberwatch",
-    rosterDragons: ["DSM Dragon", "Cognitive Bandwidth", "Zen", "Shepherd"],
+    rosterDragons: ["DSM Dragon", "Cognitive Bandwidth", "The Shepherd Dragon"],
     dsmNodes: ["funding", "permits", "design", "materials", "labor", "schedule_weather"],
     defaultToolsmithFilter: "ALL_ELEMENTS",
   },

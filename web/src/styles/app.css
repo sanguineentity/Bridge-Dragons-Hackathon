@@ -589,6 +589,11 @@ body,
   box-shadow: 0 0 18px rgba(153, 216, 235, 0.25);
 }
 
+.dragon-card.is-tether-coupled {
+  border-color: var(--atlas-cyan);
+  box-shadow: 0 0 14px rgba(109, 191, 217, 0.25);
+}
+
 .dragon-card-top {
   display: flex;
   align-items: center;
@@ -718,11 +723,23 @@ body,
   text-align: center;
   padding: var(--stratakit-space-100);
   z-index: 3;
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ledger-hub:hover {
+  border-color: var(--atlas-gold);
+}
+
+.ledger-hub.is-selected {
+  border-color: var(--atlas-cyan-light);
+  box-shadow: 0 0 26px rgba(153, 216, 235, 0.34);
 }
 
 .atlas-tabletop.is-compact .ledger-hub {
-  width: 104px;
-  height: 104px;
+  width: 108px;
+  height: 108px;
 }
 
 .ledger-hub-star {
@@ -767,6 +784,9 @@ body,
   font-weight: 700;
   letter-spacing: 0.04em;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Handoff Pill Badges */
@@ -779,7 +799,19 @@ body,
   padding: 4px 10px;
   text-align: center;
   z-index: 4;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: inherit;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.handoff-pill:hover,
+.handoff-pill.is-active {
+  border-color: var(--atlas-cyan-light);
+  box-shadow: 0 0 12px rgba(109, 191, 217, 0.28);
 }
 
 .atlas-tabletop.is-compact .handoff-pill {
@@ -863,9 +895,9 @@ body,
 /* DSM Matrix, CCPM Fever Chart & MicroStation MCP Queue (Tab 3) */
 .dsm-mcp-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-  gap: var(--stratakit-space-200);
-  padding: var(--stratakit-space-200);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 10px;
+  padding: 10px 12px;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -875,7 +907,7 @@ body,
 .dsm-col-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--stratakit-space-200);
+  gap: 10px;
   min-width: 0;
 }
 
@@ -883,10 +915,10 @@ body,
   background-color: var(--atlas-bg-inspector);
   border: 1px solid var(--atlas-keyline);
   border-radius: 8px;
-  padding: var(--stratakit-space-200);
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--stratakit-space-150);
+  gap: 8px;
   min-width: 0;
 }
 
@@ -998,14 +1030,14 @@ body,
 
 .ccpm-scorecard-grid {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: var(--stratakit-space-150);
-  align-items: center;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
 }
 
 .fever-svg {
   width: 100%;
-  height: 112px;
+  height: 98px;
   border-radius: 6px;
   border: 1px solid var(--atlas-keyline);
   background-color: #0e0b0a;
@@ -1014,15 +1046,17 @@ body,
 .incentive-grid {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .incentive-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  padding: 4px 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  padding: 5px 8px;
   border-radius: 4px;
   background-color: var(--atlas-bg-card);
   border: 1px solid rgba(106, 73, 50, 0.6);
@@ -1062,11 +1096,11 @@ body,
 .shell-aside {
   background-color: var(--atlas-bg-inspector);
   border-left: 1px solid var(--atlas-keyline);
-  padding: var(--stratakit-space-200);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: var(--stratakit-space-150);
-  overflow-y: auto;
+  gap: 8px;
+  overflow: hidden;
   min-width: 0;
   min-height: 0;
 }
@@ -1075,10 +1109,10 @@ body,
   background-color: var(--atlas-bg-card);
   border: 1px solid var(--atlas-keyline);
   border-radius: 8px;
-  padding: var(--stratakit-space-150);
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: var(--stratakit-space-100);
+  gap: 7px;
 }
 
 .kpi-grid {
@@ -1293,4 +1327,490 @@ body,
 .relay-status-info {
   background-color: var(--relay-selected-surface);
   color: var(--relay-action);
+}
+
+
+/* Flight of Dragons v1.1: Tab 3 Sub-Switcher, Feeding Chains, DMM Alignment & Human Sovereignty */
+.dsm-subview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dsm-subview-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-masthead);
+}
+
+.dsm-subview-btn {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--atlas-text-body);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.dsm-subview-btn:hover {
+  color: var(--atlas-text-heading);
+}
+
+.dsm-subview-btn.is-active {
+  background-color: var(--atlas-ledger-fill);
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.dsm-compact-panel {
+  padding: 10px 12px;
+  gap: 7px;
+}
+
+.dsm-compact-panel .panel-serif-title {
+  font-size: 16px;
+}
+
+.dsm-compact-panel .dsm-table th,
+.dsm-compact-panel .dsm-table td {
+  padding: 3px 4px;
+}
+
+.dsm-compact-panel .dsm-cell-btn {
+  min-height: 21px;
+  font-size: 9.5px;
+}
+
+.dsm-cell-btn.is-selected-cell {
+  outline: 2px solid var(--atlas-cyan-light);
+  outline-offset: -1px;
+}
+
+.dsm-constraint-line {
+  font-size: 11px;
+  color: var(--atlas-text-body);
+  line-height: 1.3;
+}
+
+.ccpm-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.feeding-chains-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feeding-chain-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feeding-chain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+}
+
+.feeding-chain-name {
+  color: var(--atlas-text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feeding-bar-track {
+  height: 4px;
+  border-radius: 999px;
+  background-color: var(--atlas-bg-masthead);
+  overflow: hidden;
+}
+
+.feeding-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.incentive-party {
+  font-weight: 700;
+  color: var(--atlas-gold);
+  font-size: 10px;
+}
+
+.incentive-mechanism {
+  font-weight: 500;
+  color: var(--atlas-text-heading);
+  line-height: 1.28;
+}
+
+.dsm-cluster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dmm-table {
+  table-layout: auto;
+}
+
+.dmm-cell-left {
+  text-align: left !important;
+  line-height: 1.28;
+}
+
+.mcp-job-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.mcp-approve-btn,
+.mcp-signoff-btn {
+  text-transform: none;
+  font-size: 10.5px;
+  padding: 2px 9px;
+}
+
+/* Flight of Dragons v1.1: Chunked InspectorAside (1280x800 Flow State) */
+.calm-step-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline-muted);
+  background-color: var(--atlas-bg-masthead);
+  font-size: 11px;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.calm-step-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--dragon-verdantcoil);
+  background-color: rgba(20, 97, 71, 0.24);
+  color: var(--relay-success-surface);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.calm-step-text {
+  color: var(--atlas-text-heading);
+  min-width: 0;
+}
+
+.aside-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-page);
+  flex-shrink: 0;
+}
+
+.aside-subtab-btn {
+  padding: 5px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--atlas-text-body);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.aside-subtab-btn:hover {
+  color: var(--atlas-text-heading);
+  background-color: var(--atlas-bg-card);
+}
+
+.aside-subtab-btn.is-active {
+  background-color: var(--atlas-ledger-fill);
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.aside-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.living-place-strip {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.75);
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.living-place-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.living-place-text {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--atlas-text-body);
+}
+
+.selected-element-note {
+  background-color: rgba(109, 191, 217, 0.12);
+  border: 1px solid var(--atlas-cyan);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--atlas-text-heading);
+}
+
+.sovereignty-gate-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sovereignty-action-btn {
+  text-transform: none;
+  font-weight: 600;
+  align-self: flex-start;
+}
+
+.lrm-alert-box {
+  background-color: var(--atlas-bg-masthead);
+  border-left: 2px solid var(--dragon-emberwatch);
+  padding: 5px 8px;
+  border-radius: 0 5px 5px 0;
+  font-size: 10.5px;
+  line-height: 1.32;
+  color: var(--atlas-text-heading);
+}
+
+.roster-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.roster-detail-item {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.55);
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+.roster-detail-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--atlas-cyan-light);
+}
+
+.roster-detail-meta {
+  font-size: 10px;
+  color: var(--atlas-text-body);
+  line-height: 1.25;
+}
+
+.shepherd-health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(106, 73, 50, 0.45);
+}
+
+.orchestration-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gate-pill-list,
+.voices-list,
+.story-beats,
+.worldbuilder-compare,
+.scorecard-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.gate-row,
+.scorecard-mini-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid rgba(106, 73, 50, 0.55);
+  border-radius: 5px;
+  padding: 5px 7px;
+}
+
+.voice-row {
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--atlas-text-body);
+  padding-left: 6px;
+  border-left: 2px solid var(--atlas-cyan);
+}
+
+.coherence-box {
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid var(--atlas-keyline);
+  border-radius: 5px;
+  padding: 6px 8px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: var(--atlas-text-body);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.aside-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aside-text-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background-color: var(--atlas-bg-masthead);
+  border: 1px solid var(--atlas-keyline-muted);
+  border-radius: 5px;
+  padding: 6px 8px;
+  color: var(--atlas-text-heading);
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+
+.aside-text-input:focus {
+  outline: 1px solid var(--atlas-cyan);
+  border-color: var(--atlas-cyan);
+}
+
+.custom-query-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: rgba(109, 191, 217, 0.14);
+  border: 1px solid var(--atlas-cyan);
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+.mini-link-btn {
+  border: 1px solid var(--atlas-keyline-muted);
+  background: var(--atlas-bg-masthead);
+  color: var(--atlas-cyan-light);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ledger-filter-group {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 5px;
+  border: 1px solid var(--atlas-keyline);
+  background-color: var(--atlas-bg-masthead);
+}
+
+.ledger-filter-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--atlas-text-body);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ledger-filter-btn.is-active {
+  background-color: var(--atlas-ledger-fill);
+  border-color: var(--atlas-gold);
+  color: var(--atlas-text-heading);
+}
+
+.aside-tab-panel .ledger-feed {
+  max-height: 220px;
+}
+
+.ledger-entry-btn {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid transparent;
+  border-right: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ledger-entry-btn:hover,
+.ledger-entry-btn.is-selected {
+  border-top-color: var(--atlas-cyan);
+  border-right-color: var(--atlas-cyan);
+  border-bottom-color: var(--atlas-cyan);
+  background-color: rgba(109, 191, 217, 0.12);
+}
+
+.ledger-entry-msg {
+  color: var(--atlas-text-heading);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

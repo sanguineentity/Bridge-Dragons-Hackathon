@@ -13,6 +13,7 @@ import type {
   ScenarioMode,
   SnbiElement,
   ToolsmithFilterState,
+  WorldBuilderLens,
 } from "../types";
 
 interface CesiumBridgeStageProps {
@@ -26,6 +27,8 @@ interface CesiumBridgeStageProps {
   onChangeCameraPreset: (preset: CameraPreset) => void;
   onSelectRemoteBridge: (bridge: PoorBridgeFeatureProperties) => void;
   onLoadingChange?: (loading: boolean) => void;
+  itwinTilesetUrl?: string | null;
+  worldBuilderLens?: WorldBuilderLens;
 }
 
 interface TaggedBridgeEntity {
@@ -33,45 +36,300 @@ interface TaggedBridgeEntity {
   elementId: string;
   cs4Pct: number;
   cs3Pct: number;
+  healthIndex: number;
   isRehabOnly?: boolean;
+}
+
+type CorridorRibbonRole = "primary" | "secondary" | "edge";
+
+interface TaggedCorridorEntity {
+  entity: Cesium.Entity;
+  role: CorridorRibbonRole;
+  corridorType: WorldBuilderLens["corridorType"];
 }
 
 interface TaggedRemoteEntity {
   entity: Cesium.Entity;
   props: PoorBridgeFeatureProperties;
+  lon: number;
+  lat: number;
+}
+
+interface CorridorDescriptor {
+  corridorName: string;
+  corridorType: WorldBuilderLens["corridorType"];
+  status2026: string;
+  status2045: string;
+}
+
+const SCOUR_ELEMENT_IDS = new Set(["213", "205", "234"]);
+const THERMAL_ELEMENT_IDS = new Set(["313", "302", "306"]);
+const WATERWAY_CORRIDOR_REGEX =
+  /\b(river|creek|run|trib|reservoir|branch|shenango r|montour r)\b/i;
+
+function resolveCorridorDescriptor(
+  bridge: BridgeCandidate,
+  lens?: WorldBuilderLens
+): CorridorDescriptor {
+  const fallbackById: Record<string, CorridorDescriptor> = {
+    "000000000026334": {
+      corridorName: "Shenango River",
+      corridorType: "waterway",
+      status2026: "Boating closed (2025); Scour MO-T",
+      status2045: "+2.9°C river & truss spine open",
+    },
+    "000000000002394": {
+      corridorName: "CSX RR & Bike Trail",
+      corridorType: "rail-trail",
+      status2026: "Vehicle & ped closed; rail conflict",
+      status2045: "Multimodal arch, trail & rail open",
+    },
+    "000000000022452": {
+      corridorName: "NCIR / ISS Railroad",
+      corridorType: "rail",
+      status2026: "PP-T posted over active rail",
+      status2045: "Off-system & rail parity restored",
+    },
+    "000000000009967": {
+      corridorName: "West Br. Brandywine Creek",
+      corridorType: "creek",
+      status2026: "PO posted; Scour MI-T & #205 decay",
+      status2045: "+2.9°C creek & freight corridor safe",
+    },
+  };
+
+  const base = fallbackById[bridge.bridgeId] ?? {
+    corridorName:
+      bridge.kpis.utility.featureIntersected ?? bridge.location.corridor ?? "Corridor",
+    corridorType:
+      bridge.snbi.channelRating !== null && bridge.snbi.channelRating !== undefined
+        ? "waterway"
+        : "rail",
+    status2026: `Posted '${bridge.snbi.loadPostingStatus}'`,
+    status2045: `Restored Rating ${bridge.kpis.need.projectedYear5RatingIfRehabbed}`,
+  };
+
+  if (!lens) return base;
+  return {
+    corridorName: lens.corridorName || base.corridorName,
+    corridorType: lens.corridorType || base.corridorType,
+    status2026: base.status2026,
+    status2045: base.status2045,
+  };
+}
+
+function getCorridorStyle(
+  role: CorridorRibbonRole,
+  corridorType: WorldBuilderLens["corridorType"],
+  scenario: ScenarioMode,
+  watershedThermalActive: boolean
+): { fill: Cesium.Color; outline: Cesium.Color } {
+  const isWater = corridorType === "waterway" || corridorType === "creek";
+
+  if (scenario === "B") {
+    const fillHex =
+      role === "secondary"
+        ? "#ACC88C"
+        : role === "edge"
+          ? "#92D4E8"
+          : isWater
+            ? "#6DBFD9"
+            : "#146147";
+    const outlineHex = isWater ? "#A7E2F4" : "#ACC88C";
+    return {
+      fill: Cesium.Color.fromCssColorString(fillHex).withAlpha(
+        role === "primary" ? 0.56 : 0.72
+      ),
+      outline: Cesium.Color.fromCssColorString(outlineHex).withAlpha(0.75),
+    };
+  }
+
+  // Scenario A: 2026 hazard / closure / thermal stress
+  const fillHex =
+    role === "secondary"
+      ? "#AC2646"
+      : role === "edge"
+        ? watershedThermalActive
+          ? "#AC2646"
+          : "#E0B978"
+        : isWater
+          ? "#AC2646"
+          : "#E5A16F";
+  const outlineHex = watershedThermalActive && isWater ? "#FFF2D3" : "#E5A16F";
+  return {
+    fill: Cesium.Color.fromCssColorString(fillHex).withAlpha(
+      role === "primary" ? (watershedThermalActive ? 0.58 : 0.46) : 0.68
+    ),
+    outline: Cesium.Color.fromCssColorString(outlineHex).withAlpha(0.75),
+  };
+}
+
+function computeOrientedBoxPlacement(
+  enuMatrix4: Cesium.Matrix4,
+  enuMatrix3: Cesium.Matrix3,
+  toLocalEnu: (x: number, y: number, z: number) => Cesium.Cartesian3,
+  a: [number, number, number],
+  b: [number, number, number]
+): { position: Cesium.Cartesian3; orientation: Cesium.Quaternion; length: number } | null {
+  const p1 = toLocalEnu(a[0], a[1], a[2]);
+  const p2 = toLocalEnu(b[0], b[1], b[2]);
+  const diff = Cesium.Cartesian3.subtract(p2, p1, new Cesium.Cartesian3());
+  const length = Cesium.Cartesian3.magnitude(diff);
+  if (length < 0.01) return null;
+
+  const midLocal = Cesium.Cartesian3.midpoint(p1, p2, new Cesium.Cartesian3());
+  const position = Cesium.Matrix4.multiplyByPoint(
+    enuMatrix4,
+    midLocal,
+    new Cesium.Cartesian3()
+  );
+
+  const xAxis = Cesium.Cartesian3.normalize(diff, new Cesium.Cartesian3());
+  const refUp =
+    Math.abs(Cesium.Cartesian3.dot(xAxis, Cesium.Cartesian3.UNIT_Z)) > 0.94
+      ? Cesium.Cartesian3.UNIT_Y
+      : Cesium.Cartesian3.UNIT_Z;
+  const yAxis = Cesium.Cartesian3.normalize(
+    Cesium.Cartesian3.cross(refUp, xAxis, new Cesium.Cartesian3()),
+    new Cesium.Cartesian3()
+  );
+  const zAxis = Cesium.Cartesian3.normalize(
+    Cesium.Cartesian3.cross(xAxis, yAxis, new Cesium.Cartesian3()),
+    new Cesium.Cartesian3()
+  );
+
+  const localRot = new Cesium.Matrix3(
+    xAxis.x,
+    yAxis.x,
+    zAxis.x,
+    xAxis.y,
+    yAxis.y,
+    zAxis.y,
+    xAxis.z,
+    yAxis.z,
+    zAxis.z
+  );
+  const worldRot = Cesium.Matrix3.multiply(enuMatrix3, localRot, new Cesium.Matrix3());
+  const orientation = Cesium.Quaternion.fromRotationMatrix(worldRot);
+
+  return { position, orientation, length };
+}
+
+function matchesCustomQueryElement(
+  item: Pick<TaggedBridgeEntity, "elementId" | "cs4Pct" | "cs3Pct" | "healthIndex">,
+  toolsmith: ToolsmithFilterState
+): { hasFilter: boolean; matched: boolean; isScour: boolean; isThermal: boolean } {
+  const q = toolsmith.customQuery;
+  const thermalActive = Boolean(
+    toolsmith.watershedThermalStress || q?.showWatershedThermalStress
+  );
+  const isScour = SCOUR_ELEMENT_IDS.has(item.elementId);
+  const isThermal = THERMAL_ELEMENT_IDS.has(item.elementId);
+
+  const hasCustomThresholds = Boolean(
+    q &&
+      (q.minCs4Pct !== undefined ||
+        q.minCs3Pct !== undefined ||
+        q.maxHi !== undefined ||
+        (q.elementIds && q.elementIds.length > 0))
+  );
+  const hasFilter = Boolean(
+    toolsmith.isolateCs4Critical || thermalActive || hasCustomThresholds
+  );
+
+  if (!hasFilter) {
+    return { hasFilter: false, matched: true, isScour, isThermal };
+  }
+
+  let matched = false;
+
+  if (toolsmith.isolateCs4Critical) {
+    if (
+      item.cs4Pct >= 20 ||
+      (item.cs4Pct === 0 && item.cs3Pct >= 95 && item.elementId === "313")
+    ) {
+      matched = true;
+    }
+  }
+
+  if (thermalActive && (isScour || isThermal)) {
+    matched = true;
+  }
+
+  if (q && hasCustomThresholds) {
+    if (q.elementIds && q.elementIds.length > 0) {
+      if (q.elementIds.includes(item.elementId)) {
+        matched = true;
+      }
+    } else {
+      if (q.minCs4Pct !== undefined && item.cs4Pct >= q.minCs4Pct) matched = true;
+      if (q.minCs3Pct !== undefined && item.cs3Pct >= q.minCs3Pct) matched = true;
+      if (q.maxHi !== undefined && item.healthIndex <= q.maxHi) matched = true;
+    }
+  }
+
+  return { hasFilter: true, matched, isScour, isThermal };
 }
 
 function getElementColor(
-  item: { elementId: string; cs4Pct: number; cs3Pct: number; isRehabOnly?: boolean },
+  item: {
+    elementId: string;
+    cs4Pct: number;
+    cs3Pct: number;
+    healthIndex: number;
+    isRehabOnly?: boolean;
+  },
   scenario: ScenarioMode,
   isSelected: boolean,
-  toolsmith: ToolsmithFilterState
+  toolsmith: ToolsmithFilterState,
+  tilesetActive: boolean
 ): { fill: Cesium.Color; outline: Cesium.Color; visible: boolean } {
-  if (item.isRehabOnly) {
-    const showRehab = scenario === "B" || toolsmith.previewRehabGeometry;
+  if (tilesetActive) {
     return {
-      fill: Cesium.Color.fromCssColorString("#6DBFD9").withAlpha(0.92),
+      fill: Cesium.Color.TRANSPARENT,
+      outline: Cesium.Color.TRANSPARENT,
+      visible: false,
+    };
+  }
+
+  if (item.isRehabOnly) {
+    const showRehab =
+      scenario === "B" ||
+      toolsmith.previewRehabGeometry ||
+      Boolean(toolsmith.customQuery?.showRehabOverlay);
+    return {
+      fill: Cesium.Color.fromCssColorString(isSelected ? "#A7E2F4" : "#6DBFD9").withAlpha(
+        0.92
+      ),
       outline: Cesium.Color.fromCssColorString("#FFF0D4"),
       visible: showRehab,
     };
   }
 
-  const isCriticalCs4 = item.cs4Pct >= 20 || (item.cs4Pct === 0 && item.cs3Pct >= 95 && item.elementId === "313");
-  const dimmedByFilter = toolsmith.isolateCs4Critical && item.cs4Pct < 20;
+  const evalResult = matchesCustomQueryElement(item, toolsmith);
+  const thermalActive = Boolean(
+    toolsmith.watershedThermalStress || toolsmith.customQuery?.showWatershedThermalStress
+  );
+  const isCriticalCs4 =
+    item.cs4Pct >= 20 ||
+    (item.cs4Pct === 0 && item.cs3Pct >= 95 && item.elementId === "313");
+  const dimmedByFilter = evalResult.hasFilter && !evalResult.matched;
 
   let baseHex = "#8A6546";
-  if (scenario === "B") {
+  if (thermalActive && evalResult.isThermal) {
+    baseHex = scenario === "B" ? "#E5A16F" : "#AC2646";
+  } else if (thermalActive && evalResult.isScour) {
+    baseHex = scenario === "B" ? "#6DBFD9" : "#E0B978";
+  } else if (scenario === "B") {
     baseHex = item.cs4Pct >= 10 || item.cs3Pct >= 50 ? "#6DBFD9" : "#ACC88C";
+  } else if (item.cs4Pct >= 20) {
+    baseHex = "#AC2646";
+  } else if (item.cs4Pct > 0 || item.cs3Pct >= 40) {
+    baseHex = "#E5A16F";
+  } else if (item.cs3Pct > 0) {
+    baseHex = "#E0B978";
   } else {
-    if (item.cs4Pct >= 20) {
-      baseHex = "#AC2646";
-    } else if (item.cs4Pct > 0 || item.cs3Pct >= 40) {
-      baseHex = "#E5A16F";
-    } else if (item.cs3Pct > 0) {
-      baseHex = "#E0B978";
-    } else {
-      baseHex = "#8CA884"; // Healthy CS1/CS2 surface (e.g. Wash St / Rt 30 deck)
-    }
+    baseHex = "#8CA884";
   }
 
   if (isSelected) {
@@ -83,17 +341,150 @@ function getElementColor(
     ? "#FFF0D4"
     : dimmedByFilter
       ? "#392819"
-      : scenario === "B"
-        ? "#146147"
-        : isCriticalCs4
-          ? "#211813"
-          : "#17100E";
+      : thermalActive && evalResult.isScour
+        ? "#6DBFD9"
+        : thermalActive && evalResult.isThermal
+          ? "#FFF0D4"
+          : scenario === "B"
+            ? "#146147"
+            : isCriticalCs4
+              ? "#211813"
+              : "#17100E";
 
   return {
     fill: Cesium.Color.fromCssColorString(baseHex).withAlpha(alpha),
-    outline: Cesium.Color.fromCssColorString(outlineHex).withAlpha(dimmedByFilter ? 0.2 : 0.9),
+    outline: Cesium.Color.fromCssColorString(outlineHex).withAlpha(
+      dimmedByFilter ? 0.2 : 0.92
+    ),
     visible: true,
   };
+}
+
+function getRemoteMarkerStyle(
+  props: PoorBridgeFeatureProperties,
+  scenario: ScenarioMode,
+  toolsmith: ToolsmithFilterState,
+  isSelectedRemote: boolean
+): { pixelSize: number; fill: Cesium.Color; outline: Cesium.Color } {
+  const q = toolsmith.customQuery;
+  const filterOffSystem = toolsmith.highlightOffSystemPa || Boolean(q?.offSystemOnly);
+  const filterMinAdt = q?.minAdt;
+  const filterThermal = Boolean(
+    toolsmith.watershedThermalStress || q?.showWatershedThermalStress
+  );
+  const filterSevere = Boolean(
+    toolsmith.isolateCs4Critical ||
+      q?.minCs4Pct !== undefined ||
+      q?.maxHi !== undefined
+  );
+  const showRehabAccent = Boolean(
+    scenario === "B" || toolsmith.previewRehabGeometry || q?.showRehabOverlay
+  );
+
+  const hasPortfolioFilter =
+    filterOffSystem || filterMinAdt !== undefined || filterThermal || filterSevere;
+
+  const isOff = props.offSystem;
+  const isShort = props.isShortlisted;
+  const isWaterway = WATERWAY_CORRIDOR_REGEX.test(props.name);
+  const isSevere =
+    props.lowestRating <= 2 ||
+    (props.substructureRating !== null && props.substructureRating <= 4);
+
+  if (!hasPortfolioFilter) {
+    const baseHex = isShort
+      ? showRehabAccent
+        ? "#6DBFD9"
+        : "#99D8EB"
+      : isOff
+        ? "#E0B978"
+        : "#8A6546";
+    return {
+      pixelSize: isSelectedRemote ? 16 : isShort ? 13 : 8,
+      fill: Cesium.Color.fromCssColorString(baseHex),
+      outline: Cesium.Color.fromCssColorString(
+        isSelectedRemote ? "#FFF0D4" : "#0E0B0A"
+      ),
+    };
+  }
+
+  const matchesOff = !filterOffSystem || isOff;
+  const matchesAdt = filterMinAdt === undefined || props.adt >= filterMinAdt;
+  const matchesThermal =
+    !filterThermal ||
+    (isWaterway &&
+      (props.substructureRating === null || props.substructureRating <= 5)) ||
+    props.lowestRating <= 2;
+  const matchesSevere = !filterSevere || isSevere;
+  const matchesAll = matchesOff && matchesAdt && matchesThermal && matchesSevere;
+
+  if (matchesAll) {
+    const matchHex = filterThermal
+      ? "#E5A16F"
+      : filterSevere && !filterOffSystem && filterMinAdt === undefined
+        ? "#AC2646"
+        : isShort && showRehabAccent
+          ? "#6DBFD9"
+          : "#E0B978";
+    return {
+      pixelSize: isSelectedRemote ? 17 : isShort ? 16 : 13,
+      fill: Cesium.Color.fromCssColorString(matchHex).withAlpha(0.98),
+      outline: Cesium.Color.fromCssColorString("#FFF0D4"),
+    };
+  }
+
+  return {
+    pixelSize: isSelectedRemote ? 15 : 6,
+    fill: Cesium.Color.fromCssColorString("#515D75").withAlpha(0.4),
+    outline: Cesium.Color.fromCssColorString(
+      isSelectedRemote ? "#FFF0D4" : "#0E0B0A"
+    ),
+  };
+}
+
+function buildSafeTilesetStyle(
+  tileset: Cesium.Cesium3DTileset,
+  scenario: ScenarioMode,
+  toolsmith: ToolsmithFilterState
+): Cesium.Cesium3DTileStyle {
+  const expr = toolsmith.customQuery?.cesium3dTileStyleExpr?.trim();
+  const props = (tileset as unknown as { properties?: Record<string, unknown> })
+    .properties;
+
+  if (expr) {
+    const referencedProps = Array.from(expr.matchAll(/feature\['([^']+)'\]/g)).map(
+      (m) => m[1]
+    );
+    const missingProp =
+      props && referencedProps.length > 0
+        ? referencedProps.some((key) => !(key in props))
+        : false;
+
+    if (!missingProp) {
+      try {
+        return new Cesium.Cesium3DTileStyle({
+          color: expr,
+        });
+      } catch {
+        // Fall through to safe Scenario A/B constant color
+      }
+    }
+  }
+
+  const fallbackColor =
+    toolsmith.watershedThermalStress || toolsmith.customQuery?.showWatershedThermalStress
+      ? "color('#E5A16F', 0.92)"
+      : scenario === "B" ||
+          toolsmith.previewRehabGeometry ||
+          toolsmith.customQuery?.showRehabOverlay
+        ? "color('#6DBFD9', 0.92)"
+        : "color('#AC2646', 0.88)";
+
+  return new Cesium.Cesium3DTileStyle({
+    color: {
+      conditions: [["true", fallbackColor]],
+    },
+  });
 }
 
 export function CesiumBridgeStage({
@@ -107,18 +498,38 @@ export function CesiumBridgeStage({
   onChangeCameraPreset,
   onSelectRemoteBridge,
   onLoadingChange,
+  itwinTilesetUrl,
+  worldBuilderLens,
 }: CesiumBridgeStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
   const bridgeEntitiesRef = useRef<TaggedBridgeEntity[]>([]);
+  const corridorEntitiesRef = useRef<TaggedCorridorEntity[]>([]);
+  const corridorLabelEntityRef = useRef<Cesium.Entity | null>(null);
   const remoteEntitiesRef = useRef<TaggedRemoteEntity[]>([]);
+  const tilesetRef = useRef<Cesium.Cesium3DTileset | null>(null);
+
   const [isLoading, setIsLoading] = useState(true);
   const [viewerError, setViewerError] = useState<string | null>(null);
+  const [tilesetState, setTilesetState] = useState<
+    "none" | "loading" | "active" | "fallback"
+  >("none");
+  const [selectedRemoteBridge, setSelectedRemoteBridge] =
+    useState<PoorBridgeFeatureProperties | null>(null);
 
   const onSelectElementRef = useRef(onSelectElement);
   const onSelectRemoteBridgeRef = useRef(onSelectRemoteBridge);
+  const scenarioRef = useRef(scenario);
+  const toolsmithRef = useRef(toolsmith);
+  const activeBridgeRef = useRef(activeBridge);
+  const worldBuilderLensRef = useRef(worldBuilderLens);
+
   onSelectElementRef.current = onSelectElement;
   onSelectRemoteBridgeRef.current = onSelectRemoteBridge;
+  scenarioRef.current = scenario;
+  toolsmithRef.current = toolsmith;
+  activeBridgeRef.current = activeBridge;
+  worldBuilderLensRef.current = worldBuilderLens;
 
   useEffect(() => {
     onLoadingChange?.(isLoading);
@@ -182,6 +593,8 @@ export function CesiumBridgeStage({
           properties: {
             kind: "pa-bridge",
             bridgeProps: props,
+            lon: fLon,
+            lat: fLat,
           },
           point: {
             pixelSize: isShortlisted ? 13 : 8,
@@ -198,49 +611,84 @@ export function CesiumBridgeStage({
                 font: '600 11px "Inter", sans-serif',
                 fillColor: Cesium.Color.fromCssColorString("#FFF0D4"),
                 showBackground: true,
-                backgroundColor: Cesium.Color.fromCssColorString("#17100E").withAlpha(0.85),
+                backgroundColor: Cesium.Color.fromCssColorString("#17100E").withAlpha(
+                  0.85
+                ),
                 pixelOffset: new Cesium.Cartesian2(0, -18),
                 disableDepthTestDistance: Number.POSITIVE_INFINITY,
               }
             : undefined,
         });
-        remoteList.push({ entity, props });
+        remoteList.push({ entity, props, lon: fLon, lat: fLat });
       }
       remoteEntitiesRef.current = remoteList;
 
       // Click & hover picking
       handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
-      handler.setInputAction((movement: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
-        if (!viewer) return;
-        const picked = viewer.scene.pick(movement.position);
-        if (Cesium.defined(picked) && picked.id instanceof Cesium.Entity) {
-          const props = picked.id.properties;
-          const kind = props?.kind?.getValue(Cesium.JulianDate.now());
-          if (kind === "bridge-member") {
-            const elId = props?.elementId?.getValue(Cesium.JulianDate.now()) as string;
-            onSelectElementRef.current(elId);
-            return;
-          }
-          if (kind === "pa-bridge") {
-            const bProps = props?.bridgeProps?.getValue(
-              Cesium.JulianDate.now()
-            ) as PoorBridgeFeatureProperties;
-            if (bProps) {
-              onSelectRemoteBridgeRef.current(bProps);
+      handler.setInputAction(
+        (movement: Cesium.ScreenSpaceEventHandler.PositionedEvent) => {
+          if (!viewer || viewer.isDestroyed()) return;
+          const picked = viewer.scene.pick(movement.position);
+          if (Cesium.defined(picked) && picked.id instanceof Cesium.Entity) {
+            const props = picked.id.properties;
+            const now = Cesium.JulianDate.now();
+            const kind = props?.kind?.getValue(now);
+            if (kind === "bridge-member") {
+              const elId = props?.elementId?.getValue(now) as string;
+              setSelectedRemoteBridge(null);
+              onSelectElementRef.current(elId);
+              return;
+            }
+            if (kind === "pa-bridge") {
+              const bProps = props?.bridgeProps?.getValue(
+                now
+              ) as PoorBridgeFeatureProperties;
+              const fLon = props?.lon?.getValue(now) as number | undefined;
+              const fLat = props?.lat?.getValue(now) as number | undefined;
+              if (bProps) {
+                if (typeof fLon === "number" && typeof fLat === "number") {
+                  viewer.camera.flyTo({
+                    destination: Cesium.Cartesian3.fromDegrees(
+                      fLon - 0.0014,
+                      fLat - 0.0017,
+                      185
+                    ),
+                    orientation: {
+                      heading: Cesium.Math.toRadians(30),
+                      pitch: Cesium.Math.toRadians(-30),
+                      roll: 0,
+                    },
+                    duration: 0.95,
+                  });
+                }
+                setSelectedRemoteBridge(
+                  bProps.isShortlisted ? null : bProps
+                );
+                if (!bProps.isShortlisted) {
+                  onSelectElementRef.current(null);
+                }
+                onSelectRemoteBridgeRef.current(bProps);
+              }
             }
           }
-        }
-      }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+        },
+        Cesium.ScreenSpaceEventType.LEFT_CLICK
+      );
 
-      handler.setInputAction((movement: Cesium.ScreenSpaceEventHandler.MotionEvent) => {
-        if (!viewer) return;
-        const picked = viewer.scene.pick(movement.endPosition);
-        const isPickable =
-          Cesium.defined(picked) &&
-          picked.id instanceof Cesium.Entity &&
-          Boolean(picked.id.properties?.kind);
-        viewer.scene.canvas.style.cursor = isPickable ? "pointer" : "grab";
-      }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+      handler.setInputAction(
+        (movement: Cesium.ScreenSpaceEventHandler.MotionEvent) => {
+          if (!viewer || viewer.isDestroyed()) return;
+          const picked = viewer.scene.pick(movement.endPosition);
+          const now = Cesium.JulianDate.now();
+          const kind =
+            Cesium.defined(picked) && picked.id instanceof Cesium.Entity
+              ? picked.id.properties?.kind?.getValue(now)
+              : undefined;
+          const isPickable = kind === "bridge-member" || kind === "pa-bridge";
+          viewer.scene.canvas.style.cursor = isPickable ? "pointer" : "grab";
+        },
+        Cesium.ScreenSpaceEventType.MOUSE_MOVE
+      );
 
       const removePostRender = viewer.scene.postRender.addEventListener(() => {
         if (!destroyed) {
@@ -249,7 +697,9 @@ export function CesiumBridgeStage({
         }
       });
     } catch (err) {
-      setViewerError(err instanceof Error ? err.message : "Failed to initialize CesiumJS viewer.");
+      setViewerError(
+        err instanceof Error ? err.message : "Failed to initialize CesiumJS viewer."
+      );
       setIsLoading(false);
     }
 
@@ -258,33 +708,126 @@ export function CesiumBridgeStage({
       window.clearTimeout(fallbackTimer);
       handler?.destroy();
       if (viewer && !viewer.isDestroyed()) {
+        if (tilesetRef.current && !tilesetRef.current.isDestroyed()) {
+          viewer.scene.primitives.remove(tilesetRef.current);
+        }
         viewer.destroy();
       }
+      tilesetRef.current = null;
       viewerRef.current = null;
       bridgeEntitiesRef.current = [];
+      corridorEntitiesRef.current = [];
+      corridorLabelEntityRef.current = null;
       remoteEntitiesRef.current = [];
     };
   }, [poorBridges]);
 
-  // Rebuild tailored 3D procedural bridge geometry whenever activeBridge changes
+  // Optional iTwin Mesh Export Cesium3DTileset loader with safe procedural fallback
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!viewer || viewer.isDestroyed()) return;
 
-    // Remove previous bridge member entities
+    const url = itwinTilesetUrl?.trim();
+    if (!url) {
+      if (tilesetRef.current && !tilesetRef.current.isDestroyed()) {
+        viewer.scene.primitives.remove(tilesetRef.current);
+      }
+      tilesetRef.current = null;
+      setTilesetState("none");
+      return;
+    }
+
+    let cancelled = false;
+    setTilesetState("loading");
+
+    (async () => {
+      try {
+        const tileset = await Cesium.Cesium3DTileset.fromUrl(url, {
+          maximumScreenSpaceError: 16,
+        });
+        if (cancelled || viewer.isDestroyed()) {
+          if (!tileset.isDestroyed()) {
+            tileset.destroy();
+          }
+          return;
+        }
+        if (tilesetRef.current && !tilesetRef.current.isDestroyed()) {
+          viewer.scene.primitives.remove(tilesetRef.current);
+        }
+        tileset.style = buildSafeTilesetStyle(
+          tileset,
+          scenarioRef.current,
+          toolsmithRef.current
+        );
+        tileset.initialTilesLoaded.addEventListener(() => {
+          if (!cancelled && !tileset.isDestroyed()) {
+            tileset.style = buildSafeTilesetStyle(
+              tileset,
+              scenarioRef.current,
+              toolsmithRef.current
+            );
+          }
+        });
+        tileset.tileFailed.addEventListener(() => {
+          if (!cancelled) {
+            setTilesetState("fallback");
+          }
+        });
+        viewer.scene.primitives.add(tileset);
+        tilesetRef.current = tileset;
+        setTilesetState("active");
+      } catch {
+        if (!cancelled) {
+          setTilesetState("fallback");
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (
+        tilesetRef.current &&
+        !viewer.isDestroyed() &&
+        !tilesetRef.current.isDestroyed()
+      ) {
+        viewer.scene.primitives.remove(tilesetRef.current);
+      }
+      tilesetRef.current = null;
+    };
+  }, [itwinTilesetUrl]);
+
+  // Rebuild tailored 3D procedural bridge geometry + 2026-vs-2045 corridor ribbons when activeBridge changes
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || viewer.isDestroyed()) return;
+
+    setSelectedRemoteBridge(null);
+
     for (const prev of bridgeEntitiesRef.current) {
       viewer.entities.remove(prev.entity);
+    }
+    for (const prevCorridor of corridorEntitiesRef.current) {
+      viewer.entities.remove(prevCorridor.entity);
+    }
+    if (corridorLabelEntityRef.current) {
+      viewer.entities.remove(corridorLabelEntityRef.current);
+      corridorLabelEntityRef.current = null;
     }
     const pinEntity = viewer.entities.getById("active-bridge-pin");
     if (pinEntity) viewer.entities.remove(pinEntity);
     bridgeEntitiesRef.current = [];
+    corridorEntitiesRef.current = [];
 
     const elementsList: SnbiElement[] =
       activeBridge.elements ?? activeBridge.snbi.elements ?? [];
-    const statsById = new Map<string, { cs4: number; cs3: number }>();
+    const statsById = new Map<string, { cs4: number; cs3: number; hi: number }>();
     for (const el of elementsList) {
       if (el.parentElementId === null) {
-        statsById.set(el.elementId, { cs4: el.cs4_pct, cs3: el.cs3_pct });
+        statsById.set(el.elementId, {
+          cs4: el.cs4_pct,
+          cs3: el.cs3_pct,
+          hi: el.healthIndex,
+        });
       }
     }
 
@@ -298,7 +841,9 @@ export function CesiumBridgeStage({
       "000000000022452": 85,
       "000000000009967": 12,
     };
-    const bridgeAzimuthRad = Cesium.Math.toRadians(azimuthMap[activeBridge.bridgeId] ?? 25);
+    const bridgeAzimuthRad = Cesium.Math.toRadians(
+      azimuthMap[activeBridge.bridgeId] ?? 25
+    );
     const cosA = Math.cos(bridgeAzimuthRad);
     const sinA = Math.sin(bridgeAzimuthRad);
 
@@ -306,9 +851,26 @@ export function CesiumBridgeStage({
       new Cesium.Cartesian3(x * cosA - y * sinA, x * sinA + y * cosA, z);
 
     const toWorld = (x: number, y: number, z: number) =>
-      Cesium.Matrix4.multiplyByPoint(enuMatrix4, toLocalEnu(x, y, z), new Cesium.Cartesian3());
+      Cesium.Matrix4.multiplyByPoint(
+        enuMatrix4,
+        toLocalEnu(x, y, z),
+        new Cesium.Cartesian3()
+      );
+
+    const currentScenario = scenarioRef.current;
+    const currentToolsmith = toolsmithRef.current;
+    const corridorDesc = resolveCorridorDescriptor(
+      activeBridge,
+      worldBuilderLensRef.current
+    );
+    const thermalActive = Boolean(
+      currentToolsmith.watershedThermalStress ||
+        currentToolsmith.customQuery?.showWatershedThermalStress
+    );
+    const isTilesetActive = tilesetState === "active";
 
     const taggedBridge: TaggedBridgeEntity[] = [];
+    const taggedCorridor: TaggedCorridorEntity[] = [];
 
     const addBeam = (
       id: string,
@@ -319,60 +881,35 @@ export function CesiumBridgeStage({
       depth: number,
       isRehabOnly = false
     ) => {
-      const p1 = toLocalEnu(a[0], a[1], a[2]);
-      const p2 = toLocalEnu(b[0], b[1], b[2]);
-      const diff = Cesium.Cartesian3.subtract(p2, p1, new Cesium.Cartesian3());
-      const length = Cesium.Cartesian3.magnitude(diff);
-      if (length < 0.01) return;
-
-      const midLocal = Cesium.Cartesian3.midpoint(p1, p2, new Cesium.Cartesian3());
-      const midWorld = Cesium.Matrix4.multiplyByPoint(
+      const placed = computeOrientedBoxPlacement(
         enuMatrix4,
-        midLocal,
-        new Cesium.Cartesian3()
+        enuMatrix3,
+        toLocalEnu,
+        a,
+        b
       );
+      if (!placed) return;
 
-      const xAxis = Cesium.Cartesian3.normalize(diff, new Cesium.Cartesian3());
-      const refUp =
-        Math.abs(Cesium.Cartesian3.dot(xAxis, Cesium.Cartesian3.UNIT_Z)) > 0.94
-          ? Cesium.Cartesian3.UNIT_Y
-          : Cesium.Cartesian3.UNIT_Z;
-      const yAxis = Cesium.Cartesian3.normalize(
-        Cesium.Cartesian3.cross(refUp, xAxis, new Cesium.Cartesian3()),
-        new Cesium.Cartesian3()
-      );
-      const zAxis = Cesium.Cartesian3.normalize(
-        Cesium.Cartesian3.cross(xAxis, yAxis, new Cesium.Cartesian3()),
-        new Cesium.Cartesian3()
-      );
-
-      const localRot = new Cesium.Matrix3(
-        xAxis.x,
-        yAxis.x,
-        zAxis.x,
-        xAxis.y,
-        yAxis.y,
-        zAxis.y,
-        xAxis.z,
-        yAxis.z,
-        zAxis.z
-      );
-      const worldRot = Cesium.Matrix3.multiply(enuMatrix3, localRot, new Cesium.Matrix3());
-      const orientation = Cesium.Quaternion.fromRotationMatrix(worldRot);
-
-      const st = statsById.get(elementId) ?? { cs4: 0, cs3: 0 };
+      const st = statsById.get(elementId) ?? { cs4: 0, cs3: 0, hi: 100 };
       const initStyle = getElementColor(
-        { elementId, cs4Pct: st.cs4, cs3Pct: st.cs3, isRehabOnly },
-        scenario,
+        {
+          elementId,
+          cs4Pct: st.cs4,
+          cs3Pct: st.cs3,
+          healthIndex: st.hi,
+          isRehabOnly,
+        },
+        currentScenario,
         selectedElementId === elementId,
-        toolsmith
+        currentToolsmith,
+        isTilesetActive
       );
 
       const entity = viewer.entities.add({
         id: `m-${activeBridge.bridgeId}-${id}`,
         name: `NBE [${elementId}]`,
-        position: midWorld,
-        orientation,
+        position: placed.position,
+        orientation: placed.orientation,
         show: initStyle.visible,
         properties: {
           kind: "bridge-member",
@@ -380,7 +917,7 @@ export function CesiumBridgeStage({
           isRehabOnly,
         },
         box: {
-          dimensions: new Cesium.Cartesian3(length, width, depth),
+          dimensions: new Cesium.Cartesian3(placed.length, width, depth),
           material: new Cesium.ColorMaterialProperty(initStyle.fill),
           outline: true,
           outlineColor: new Cesium.ConstantProperty(initStyle.outline),
@@ -392,18 +929,71 @@ export function CesiumBridgeStage({
         elementId,
         cs4Pct: st.cs4,
         cs3Pct: st.cs3,
+        healthIndex: st.hi,
         isRehabOnly,
+      });
+    };
+
+    const addCorridorRibbon = (
+      id: string,
+      role: CorridorRibbonRole,
+      a: [number, number, number],
+      b: [number, number, number],
+      width: number,
+      depth: number
+    ) => {
+      const placed = computeOrientedBoxPlacement(
+        enuMatrix4,
+        enuMatrix3,
+        toLocalEnu,
+        a,
+        b
+      );
+      if (!placed) return;
+
+      const style = getCorridorStyle(
+        role,
+        corridorDesc.corridorType,
+        currentScenario,
+        thermalActive
+      );
+
+      const entity = viewer.entities.add({
+        id: `corridor-${activeBridge.bridgeId}-${id}`,
+        name: `${corridorDesc.corridorName} (${role})`,
+        position: placed.position,
+        orientation: placed.orientation,
+        properties: {
+          kind: "corridor-ribbon",
+          corridorName: corridorDesc.corridorName,
+        },
+        box: {
+          dimensions: new Cesium.Cartesian3(placed.length, width, depth),
+          material: new Cesium.ColorMaterialProperty(style.fill),
+          outline: true,
+          outlineColor: new Cesium.ConstantProperty(style.outline),
+        },
+      });
+
+      taggedCorridor.push({
+        entity,
+        role,
+        corridorType: corridorDesc.corridorType,
       });
     };
 
     const arch = activeBridge.structureArchetype;
 
     if (arch === "thru-truss") {
-      // Ohl Street: 2-span Steel Thru Truss (78m)
+      // Ohl Street: 2-span Steel Thru Truss (78m) over Shenango River
       const halfLen = 39;
       const trussY = 5.2;
       const deckZ = 4.6;
       const topZ = 11.0;
+
+      addCorridorRibbon("river-main", "primary", [0, -76, 0.22], [0, 76, 0.22], 56, 0.24);
+      addCorridorRibbon("river-bank-w", "edge", [-27, -76, 0.34], [-27, 76, 0.34], 3.2, 0.26);
+      addCorridorRibbon("river-bank-e", "edge", [27, -76, 0.34], [27, 76, 0.34], 3.2, 0.26);
 
       addBeam("abut-w", "217", [-halfLen - 1.2, -6.2, 1.8], [-halfLen - 1.2, 6.2, 1.8], 2.6, 5.2);
       addBeam("abut-e", "217", [halfLen + 1.2, -6.2, 1.8], [halfLen + 1.2, 6.2, 1.8], 2.6, 5.2);
@@ -464,10 +1054,14 @@ export function CesiumBridgeStage({
         addBeam(`rehab-g2-${ry}`, "120", [13, ry, deckZ + 0.5], [26, ry, deckZ + 0.5], 0.72, 0.72, true);
       }
     } else if (arch === "deck-arch") {
-      // Blvd of the Allies / Charles Anderson: 3-span Steel Deck Arch (156m visual span)
+      // Blvd of the Allies / Charles Anderson: 3-span Steel Deck Arch over CSX RR & Bike Trail
       const halfLen = 78;
       const deckZ = 18.5;
       const archY = 5.6;
+
+      addCorridorRibbon("csx-rail", "primary", [-10, -96, 0.26], [-10, 96, 0.26], 18, 0.24);
+      addCorridorRibbon("bike-trail", "secondary", [16, -96, 0.38], [16, 96, 0.38], 6.5, 0.28);
+      addCorridorRibbon("csx-edge", "edge", [-21, -96, 0.34], [-21, 96, 0.34], 1.8, 0.26);
 
       addBeam("abut-w", "215", [-halfLen - 2, -7.2, 8], [-halfLen - 2, 7.2, 8], 3.8, 16);
       addBeam("abut-e", "215", [halfLen + 2, -7.2, 8], [halfLen + 2, 7.2, 8], 3.8, 16);
@@ -478,7 +1072,6 @@ export function CesiumBridgeStage({
         addBeam(`brg-m-${px}`, "311", [px, -archY, 15], [px, archY, 15], 1.1, 0.9);
       }
 
-      // Parabolic main center arch span (-36 to +36) + side arches
       const segments = 12;
       for (let i = 0; i < segments; i++) {
         const x1 = -36 + (72 * i) / segments;
@@ -491,7 +1084,6 @@ export function CesiumBridgeStage({
         }
         addBeam(`arch-fb-${i}`, "152", [x1, -archY, deckZ - 0.4], [x1, archY, deckZ - 0.4], 0.5, 0.65);
       }
-      // Side approach girder spans
       for (const ay of [-archY, archY]) {
         addBeam(`side-w-${ay}`, "141", [-halfLen, ay, deckZ - 0.8], [-36, ay, deckZ - 0.8], 0.7, 1.1);
         addBeam(`side-e-${ay}`, "141", [36, ay, deckZ - 0.8], [halfLen, ay, deckZ - 0.8], 0.7, 1.1);
@@ -499,15 +1091,18 @@ export function CesiumBridgeStage({
       addBeam("deck-main", "302", [-halfLen, 0, deckZ + 0.3], [halfLen, 0, deckZ + 0.3], 12.4, 0.5);
       addBeam("brg-fix-w", "313", [-halfLen + 1, -archY, 16.5], [-halfLen + 1, archY, 16.5], 1.1, 0.9);
 
-      // Conceptual Rehab: Arch rib strengthening collars & new bearing blocks
       for (const ay of [-archY, archY]) {
         addBeam(`rehab-arch-${ay}`, "141", [-18, ay, 14.5], [18, ay, 14.5], 1.0, 1.2, true);
       }
       addBeam("rehab-joint", "302", [-36, -6.5, deckZ + 0.5], [-36, 6.5, deckZ + 0.5], 1.2, 0.6, true);
     } else if (arch === "steel-girder") {
-      // West Washington St: 1-span Steel Girder & Floorbeam over Railroad (26m)
+      // West Washington St: 1-span Steel Girder over NCIR / ISS Railroad
       const halfLen = 15;
       const deckZ = 6.2;
+
+      addCorridorRibbon("ncir-bed", "primary", [0, -68, 0.24], [0, 68, 0.24], 20, 0.24);
+      addCorridorRibbon("ncir-rail-w", "edge", [-3.2, -68, 0.42], [-3.2, 68, 0.42], 0.95, 0.22);
+      addCorridorRibbon("ncir-rail-e", "edge", [3.2, -68, 0.42], [3.2, 68, 0.42], 0.95, 0.22);
 
       addBeam("abut-w", "107", [-halfLen - 1.2, -6.6, 2.5], [-halfLen - 1.2, 6.6, 2.5], 2.4, 6.2);
       addBeam("abut-e", "107", [halfLen + 1.2, -6.6, 2.5], [halfLen + 1.2, 6.6, 2.5], 2.4, 6.2);
@@ -521,14 +1116,17 @@ export function CesiumBridgeStage({
       addBeam("joint-w", "306", [-halfLen + 0.4, -5.8, deckZ + 0.15], [-halfLen + 0.4, 5.8, deckZ + 0.15], 0.6, 0.35);
       addBeam("deck-rc", "12", [-halfLen, 0, deckZ + 0.25], [halfLen, 0, deckZ + 0.25], 11.8, 0.38);
 
-      // Conceptual Rehab: Sistered web plates on Steel Girders [107]
       for (const gy of [-4.5, 4.5]) {
         addBeam(`rehab-web-${gy}`, "107", [-halfLen + 2, gy, deckZ - 1.1], [halfLen - 2, gy, deckZ - 1.1], 0.72, 1.65, true);
       }
     } else {
-      // Route 30 By-Pass: 4-span Prestressed Concrete Girder on Failing Columns & Pier Caps (77.4m)
+      // Route 30 By-Pass: 4-span Prestressed Concrete Girder over West Br. Brandywine Creek
       const halfLen = 39;
       const deckZ = 10.2;
+
+      addCorridorRibbon("creek-main", "primary", [0, -86, 0.22], [0, 86, 0.22], 32, 0.24);
+      addCorridorRibbon("creek-flood-w", "edge", [-24, -86, 0.32], [-24, 86, 0.32], 5.5, 0.24);
+      addCorridorRibbon("creek-flood-e", "edge", [24, -86, 0.32], [24, 86, 0.32], 5.5, 0.24);
 
       for (const px of [-20, 0, 20]) {
         for (const cy of [-4.6, 0, 4.6]) {
@@ -543,6 +1141,29 @@ export function CesiumBridgeStage({
       }
       addBeam("deck-rt30", "12", [-halfLen, 0, deckZ + 0.22], [halfLen, 0, deckZ + 0.22], 12.6, 0.38);
     }
+
+    corridorLabelEntityRef.current = viewer.entities.add({
+      id: `corridor-label-${activeBridge.bridgeId}`,
+      position: toWorld(0, -34, 1.6),
+      label: {
+        text: `${corridorDesc.corridorName} • ${
+          currentScenario === "A" ? "2026 Deferral" : "2045 Regenerative"
+        }`,
+        font: '600 10.5px "Inter", sans-serif',
+        fillColor: Cesium.Color.fromCssColorString(
+          currentScenario === "A" ? "#FDEDF0" : "#E3F6EE"
+        ),
+        outlineColor: Cesium.Color.fromCssColorString("#0E0B0A"),
+        outlineWidth: 2,
+        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+        showBackground: true,
+        backgroundColor: Cesium.Color.fromCssColorString(
+          currentScenario === "A" ? "#AC2646" : "#146147"
+        ).withAlpha(0.86),
+        backgroundPadding: new Cesium.Cartesian2(6, 4),
+        disableDepthTestDistance: Number.POSITIVE_INFINITY,
+      },
+    });
 
     viewer.entities.add({
       id: "active-bridge-pin",
@@ -562,11 +1183,16 @@ export function CesiumBridgeStage({
     });
 
     bridgeEntitiesRef.current = taggedBridge;
+    corridorEntitiesRef.current = taggedCorridor;
 
     // Fly smoothly to activeBridge coordinates
     const camAlt = arch === "deck-arch" ? 135 : arch === "steel-girder" ? 56 : 82;
     viewer.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(lon - 0.00095, lat - 0.00105, camAlt),
+      destination: Cesium.Cartesian3.fromDegrees(
+        lon - 0.00095,
+        lat - 0.00105,
+        camAlt
+      ),
       orientation: {
         heading: Cesium.Math.toRadians(activeBridge.cesium?.camera?.headingDeg ?? 35),
         pitch: Cesium.Math.toRadians(activeBridge.cesium?.camera?.pitchDeg ?? -26),
@@ -576,10 +1202,22 @@ export function CesiumBridgeStage({
     });
   }, [activeBridge]);
 
-  // Restyle bridge members & PA markers dynamically on Scenario / Toolsmith / Element Selection changes
+  // Restyle bridge members, corridor ribbons, PA markers, and iTwin 3D Tileset dynamically
   useEffect(() => {
+    const isTilesetActive = tilesetState === "active";
+    const thermalActive = Boolean(
+      toolsmith.watershedThermalStress || toolsmith.customQuery?.showWatershedThermalStress
+    );
+    const corridorDesc = resolveCorridorDescriptor(activeBridge, worldBuilderLens);
+
     for (const item of bridgeEntitiesRef.current) {
-      const style = getElementColor(item, scenario, selectedElementId === item.elementId, toolsmith);
+      const style = getElementColor(
+        item,
+        scenario,
+        selectedElementId === item.elementId,
+        toolsmith,
+        isTilesetActive
+      );
       item.entity.show = style.visible;
       if (item.entity.box) {
         item.entity.box.material = new Cesium.ColorMaterialProperty(style.fill);
@@ -587,33 +1225,69 @@ export function CesiumBridgeStage({
       }
     }
 
-    for (const remote of remoteEntitiesRef.current) {
-      const isOff = remote.props.offSystem;
-      const isShort = remote.props.isShortlisted;
-      if (remote.entity.point) {
-        if (toolsmith.highlightOffSystemPa) {
-          remote.entity.point.pixelSize = new Cesium.ConstantProperty(
-            isOff ? (isShort ? 17 : 13) : 6
-          );
-          remote.entity.point.color = new Cesium.ConstantProperty(
-            Cesium.Color.fromCssColorString(isOff ? "#E0B978" : "#515D75").withAlpha(
-              isOff ? 0.98 : 0.45
-            )
-          );
-          remote.entity.point.outlineColor = new Cesium.ConstantProperty(
-            Cesium.Color.fromCssColorString(isOff ? "#FFF0D4" : "#0E0B0A")
-          );
-        } else {
-          remote.entity.point.pixelSize = new Cesium.ConstantProperty(isShort ? 13 : 8);
-          remote.entity.point.color = new Cesium.ConstantProperty(
-            Cesium.Color.fromCssColorString(
-              isShort ? "#99D8EB" : isOff ? "#E0B978" : "#8A6546"
-            )
-          );
-        }
+    for (const corridor of corridorEntitiesRef.current) {
+      const cStyle = getCorridorStyle(
+        corridor.role,
+        corridor.corridorType,
+        scenario,
+        thermalActive
+      );
+      if (corridor.entity.box) {
+        corridor.entity.box.material = new Cesium.ColorMaterialProperty(cStyle.fill);
+        corridor.entity.box.outlineColor = new Cesium.ConstantProperty(cStyle.outline);
       }
     }
-  }, [scenario, selectedElementId, toolsmith]);
+
+    if (corridorLabelEntityRef.current?.label) {
+      corridorLabelEntityRef.current.label.text = new Cesium.ConstantProperty(
+        `${corridorDesc.corridorName} • ${
+          scenario === "A" ? "2026 Deferral" : "2045 Regenerative"
+        }`
+      );
+      corridorLabelEntityRef.current.label.fillColor = new Cesium.ConstantProperty(
+        Cesium.Color.fromCssColorString(scenario === "A" ? "#FDEDF0" : "#E3F6EE")
+      );
+      corridorLabelEntityRef.current.label.backgroundColor = new Cesium.ConstantProperty(
+        Cesium.Color.fromCssColorString(
+          scenario === "A" ? "#AC2646" : "#146147"
+        ).withAlpha(0.86)
+      );
+    }
+
+    for (const remote of remoteEntitiesRef.current) {
+      const isSelectedRemote =
+        selectedRemoteBridge?.bridgeId === remote.props.bridgeId;
+      const mStyle = getRemoteMarkerStyle(
+        remote.props,
+        scenario,
+        toolsmith,
+        isSelectedRemote
+      );
+      if (remote.entity.point) {
+        remote.entity.point.pixelSize = new Cesium.ConstantProperty(mStyle.pixelSize);
+        remote.entity.point.color = new Cesium.ConstantProperty(mStyle.fill);
+        remote.entity.point.outlineColor = new Cesium.ConstantProperty(
+          mStyle.outline
+        );
+      }
+    }
+
+    if (tilesetRef.current && !tilesetRef.current.isDestroyed()) {
+      tilesetRef.current.style = buildSafeTilesetStyle(
+        tilesetRef.current,
+        scenario,
+        toolsmith
+      );
+    }
+  }, [
+    scenario,
+    selectedElementId,
+    toolsmith,
+    tilesetState,
+    selectedRemoteBridge,
+    activeBridge,
+    worldBuilderLens,
+  ]);
 
   // Fly camera when preset changes
   useEffect(() => {
@@ -624,7 +1298,11 @@ export function CesiumBridgeStage({
     if (cameraPreset === "ohl-truss") {
       const alt = activeBridge.structureArchetype === "deck-arch" ? 135 : 74;
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(lon - 0.00085, lat - 0.00095, alt),
+        destination: Cesium.Cartesian3.fromDegrees(
+          lon - 0.00085,
+          lat - 0.00095,
+          alt
+        ),
         orientation: {
           heading: Cesium.Math.toRadians(36),
           pitch: Cesium.Math.toRadians(-24),
@@ -671,6 +1349,19 @@ export function CesiumBridgeStage({
     (el) => el.parentElementId === null && el.elementId === selectedElementId
   );
 
+  const corridorDesc = resolveCorridorDescriptor(activeBridge, worldBuilderLens);
+  const thermalStressActive = Boolean(
+    toolsmith.watershedThermalStress || toolsmith.customQuery?.showWatershedThermalStress
+  );
+  const activeElementThermalTag =
+    activeElement && thermalStressActive
+      ? THERMAL_ELEMENT_IDS.has(activeElement.elementId)
+        ? "Thermal Locked"
+        : SCOUR_ELEMENT_IDS.has(activeElement.elementId)
+          ? "Scour Exposed"
+          : null
+      : null;
+
   return (
     <section className="cesium-pane" aria-label="CesiumJS 3D Bridge Stage">
       <div className="cesium-host">
@@ -685,6 +1376,26 @@ export function CesiumBridgeStage({
             <div className="cesium-stage-title">
               {activeBridge.name.split(" over ")[0]} ({activeBridge.location.lat.toFixed(4)},{" "}
               {activeBridge.location.lon.toFixed(4)})
+            </div>
+            <div
+              className="element-hud-defect"
+              title={
+                scenario === "A"
+                  ? worldBuilderLens?.dayIn2026 ?? corridorDesc.status2026
+                  : worldBuilderLens?.dayIn2045 ?? corridorDesc.status2045
+              }
+            >
+              <span
+                className={`relay-chip-status ${
+                  scenario === "A" ? "relay-status-error" : "relay-status-success"
+                }`}
+              >
+                {scenario === "A" ? "2026 Deferral" : "2045 Regenerative"}
+              </span>{" "}
+              <span>
+                {corridorDesc.corridorName} •{" "}
+                {scenario === "A" ? corridorDesc.status2026 : corridorDesc.status2045}
+              </span>
             </div>
           </div>
 
@@ -728,6 +1439,11 @@ export function CesiumBridgeStage({
                 <span>
                   [{activeElement.elementId}] {activeElement.name}
                 </span>
+                {activeElementThermalTag && (
+                  <span className="relay-chip-status relay-status-warning">
+                    {activeElementThermalTag}
+                  </span>
+                )}
               </div>
               <div className="element-hud-meta">
                 HI {activeElement.healthIndex} • CS4 {activeElement.cs4_pct}% • CS3{" "}
@@ -735,14 +1451,35 @@ export function CesiumBridgeStage({
               </div>
               <div className="element-hud-defect">{activeElement.primaryDefect}</div>
             </div>
+          ) : selectedRemoteBridge ? (
+            <div className="element-hud">
+              <div className="element-hud-title">
+                <Icon href={svgWarning} />
+                <span>
+                  [{selectedRemoteBridge.bridgeId.slice(-5)}] {selectedRemoteBridge.name}
+                </span>
+              </div>
+              <div className="element-hud-meta">
+                {selectedRemoteBridge.county} • Rating {selectedRemoteBridge.lowestRating} •{" "}
+                {selectedRemoteBridge.adt.toLocaleString()} ADT • Built{" "}
+                {selectedRemoteBridge.yearBuilt}
+              </div>
+              <div className="element-hud-defect">
+                {selectedRemoteBridge.offSystem
+                  ? "Off-System H.R. 8870 20% Set-Aside Candidate"
+                  : "State / NHS Corridor Marker"}{" "}
+                • {selectedRemoteBridge.ownerAgency}
+              </div>
+            </div>
           ) : (
             <div className="element-hud">
               <div className="element-hud-title">
                 Click 3D {activeBridge.specs.mainSpanDesign} members or PA markers
               </div>
               <div className="element-hud-defect">
-                {activeBridge.specs.lengthFt} ft • {activeBridge.specs.spans} span(s) •{" "}
-                {activeBridge.location.county}, PA
+                {toolsmith.customQuery
+                  ? toolsmith.customQuery.summary
+                  : `${activeBridge.specs.lengthFt} ft • ${activeBridge.specs.spans} span(s) • ${activeBridge.location.county}, PA`}
               </div>
             </div>
           )}
@@ -758,7 +1495,7 @@ export function CesiumBridgeStage({
             </span>
             <span className="legend-swatch">
               <span className="swatch-dot swatch-rehab" />
-              Rehab / MCP
+              {tilesetState === "active" ? "iTwin 3D Tiles" : "Rehab / MCP"}
             </span>
           </div>
         </div>

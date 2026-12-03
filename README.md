@@ -2,20 +2,50 @@
 
 Shared GitHub repository, **Spec-Driven Development (SDD)** workspace, and full-stack prototype for the **Flight of Dragons** hackathon team (**`bridge-dragons-hackathon`**).
 
+- **Live App:** https://bridge-dragons-hackathon.web.app/
 - **Repository:** https://github.com/sanguineentity/Bridge-Dragons-Hackathon
 - **Framework:** Spec-Driven Development via Spec Kit ([`.specify/`](.specify/), [`.github/skills/speckit-*`](.github/skills/), and [`AGENTS.md`](AGENTS.md))
-- **Status (`2026-12-03`):** **Post-"Pencils Down"** — [`PRD.md`](PRD.md) is **`Ready` (Version 1.0)**, [`.specify/memory/constitution.md`](.specify/memory/constitution.md) is ratified (`v1.0.0`), and vertical slice `001-dragon-atlas-simulator` is tracked in [`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/).
+- **Status (`2026-12-03`):** **`PRD.md` `Ready` (Version `1.1`)** — active vertical slice `002-dragon-flight-v1-1` ([`specs/002-dragon-flight-v1-1/`](specs/002-dragon-flight-v1-1/)) building on baseline MVP `001-dragon-atlas-simulator` ([`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/)), with [`.specify/memory/constitution.md`](.specify/memory/constitution.md) ratified (`v1.0.0`).
 
 ---
 
-## Project Vision & Confirmed v1.0 Architecture
+## Project Vision & Confirmed v1.1 Architecture
 
 - **North Star:** Transition construction and infrastructure from the **Information Age** to the **Imagination Age** by unleashing a coordinated **Flight of Dragons** that keeps humans in **flow state** via the **Five Rights** (Right Information, Right Decisions, Right Sequence, Right Level of Detail, Right Time), **Circular Information Flow**, and **Quality at the Source** (see [`Charlie_Voice_Notes_Dragon_Analysis.md`](Charlie_Voice_Notes_Dragon_Analysis.md)).
-- **Core Prototype — Ideation-to-Programming Decision Simulator:** Unifies **[H.R. 8870 (119th Congress — BUILD America 250 Act)](https://www.congress.gov/bill/119th-congress/house-bill/8870)** (introduced `05/19/2026`, reported `62–2`, ~$9.2B/yr FY2027–2031 bridge formula + STAG discretionary grants + **20% off-system bridge set-aside**) with **FHWA SNBI / NBE** condition data (`B.C.12`, `B.C.13`, `CS1`–`CS4`) across 4 real Pennsylvania bridges, weighing **Financing, Constructability, Utility, and Need**.
-- **Confirmed v1.0 Stack (`web/` + `functions/` + `local-mcp-bridge/` + `firebase.json`):**
-  1. **Web Command Stage (`web/` — StrataKit Viewer Shell + `CesiumJS cesium@^1.148.1`):** Semantic StrataKit shell (`<header>`, `<nav>`, `<main>`, `<aside>`) styled with Figma **Atlas Dark + Relay** tokens (`intake/design/figma-tokens.css`), 4-bridge CesiumJS 3D fly-to & tailored structural archetypes (plus iTwin Mesh Export 3D Tiles & 44 PA Poor markers), dynamic `Cesium3DTileStyle` Scenario A/B & Toolsmith filtering, Two-Layer Figma Dragon Atlas + 6 DSM tethers, **CCPM Fever Chart**, **Incentive Alignment Shared Scorecard**, and **Zen Flow Milestones**.
-  2. **Cloud Control Plane (`functions/`, `firebase.json`, `firestore.rules`, `storage.rules` — `bridge-dragons-hackathon` Blaze):** Firebase Hosting (`web/dist`), Cloud Firestore (`bridges/{bridgeId}`, `ledger`, `mcpJobs`, with `"Local Seeded Ledger"` offline fallback), Cloud Functions 2nd Gen (`itwinProxy` for Bentley `client_credentials` + Mesh Export 1-hr SAS renewal, `dragonOrchestrate` on `nodejs22`), and Firebase Storage (`assets/**`, `models/**`).
-  3. **CAD / AI Modeler (`local-mcp-bridge/` → `MicroStation 2026.2+` MCP):** Local Windows Workstation Bridge listening to Firestore `mcpJobs` and driving **MicroStation `2026.2+` (`copilot mcpstart`)** via `mstn_ohl_street_rehab.py` (with `--dry-run --once` fallback).
+- **Core Prototype — Ideation-to-Programming Decision Simulator:** Unifies **[H.R. 8870 (119th Congress — BUILD America 250 Act)](https://www.congress.gov/bill/119th-congress/house-bill/8870)** (introduced `05/19/2026`, reported `62–2`, ~$9.2B/yr FY2027–2031 bridge formula + STAG discretionary grants + **20% off-system bridge set-aside**) with **FHWA SNBI / NBE** condition data (`B.C.12`, `B.C.13`, `channelRating`, `scourRating`, `CS1`–`CS4`) across 4 real Pennsylvania bridges, weighing **Financing, Constructability, Utility, and Need**.
+- **Confirmed v1.1 Stack (`web/` + `functions/` + `local-mcp-bridge/` + `firebase.json`):**
+  1. **Web Command Stage (`web/` — StrataKit Viewer Shell + `CesiumJS cesium@^1.148.1`):** Semantic StrataKit shell (`<header>`, `<nav>`, `<main>`, `<aside>`) styled with Figma **Atlas Dark + Relay** tokens (`intake/design/figma-tokens.css`), 4-bridge CesiumJS 3D fly-to & tailored structural archetypes, 2026-vs-2045 living-place corridor ribbons, flyable 44 PA Poor markers, optional iTwin Mesh Export `Cesium3DTileset`, live *"Ask Toolsmith"* `ToolsmithQuerySpec` + `Cesium3DTileStyle` filtering, Two-Layer Figma Dragon Atlas + 6 non-overlapping orbital DSM tethers + Tarjan SCC/DMM analysis, per-bridge **CCPM Fever Chart**, full-text **Incentive Alignment Shared Scorecard**, **Zen 4-Step Flow Quest (`Flow X/4`)**, and calm 3-chunk `InspectorAside` (`Decision` | `Dragon` | `Tools & Ledger`).
+  2. **Cloud Control Plane (`functions/`, `firebase.json`, `firestore.rules`, `storage.rules` — `bridge-dragons-hackathon` Blaze):** Firebase Hosting (`web/dist`), Cloud Firestore (`bridges/{bridgeId}`, `ledger` with `timestamp` + `createdAt`, `mcpJobs` via `enqueueMcpJob`, with `"Local Seeded Ledger"` offline fallback), Cloud Functions 2nd Gen (`itwinProxy` for Bentley `client_credentials` + Mesh Export 1-hr SAS renewal, `dragonOrchestrate` on `nodejs22` covering all 14 Master Roster lenses, 3 Regenerative Gates, and 4-Voice Debate), and Firebase Storage (`assets/**`, `models/**`).
+  3. **CAD / AI Modeler (`local-mcp-bridge/` → `MicroStation 2026.2+` MCP):** Local Windows Workstation Bridge listening to Firestore `mcpJobs` across all 4 PA bridges (`--all-bridges` + `--bridge=<id>`) and driving bridge-parameterized **MicroStation `2026.2+` (`copilot mcpstart`)** via `mstn_ohl_street_rehab.py` (`AUTO_SAVE = False`, `DgnFile.DoSaveTo` backup, `humanReviewRequired: true`, with `--dry-run --once` fallback).
+
+---
+
+## Summary of Changes by Release
+
+> *Newest release appears first. Append future release blocks directly above the previous release.*
+
+### Version 1.1 — 2026-12-03 (14-Dragon Swarm Review & Upgrade — Slice `002-dragon-flight-v1-1`)
+
+Synthesized from the **14-Dragon `/swarm` review** (`#1`–`#14` from `Dragon_List_v1.md`) and **`1280x800` live site audit** staged in [`intake/reviews/2026-12-03-dragon-flight-v1-1-review.md`](intake/reviews/2026-12-03-dragon-flight-v1-1-review.md) and traced through [`specs/002-dragon-flight-v1-1/`](specs/002-dragon-flight-v1-1/):
+
+1. **Multi-Bridge Telemetry, Zen Quest & SNBI Watershed/Scour Provenance:**
+   - Bound **#9 CCPM Fever Chart**, **3 per-bridge `feedingChains`**, **`activeConstraint`**, full-text **#8 Incentive Alignment Shared Scorecard** (removing 32-char `.slice()` truncation), and **#11 Zen 4-Step Circular Flow Quest (`Flow X/4`)** dynamically across all 4 PA bridges in `intake/design/dragon-topology-v1.json`, `web/src/data/mockData.ts`, and `DsmMatrixAndMcpView.tsx`.
+   - Hydrated SNBI watershed and scour fields (`channelRating`, `scourRating`, `waterwayClosureYear`, `waterwayClosureDetail`, and `featureIntersected`) across `web/src/types.ts`, `functions/src/bridgeData.ts`, `InspectorAside.tsx`, and `dragonOrchestrate.ts`.
+2. **`1280x800` StrataKit Shell Polish, Chunked Inspector & Interactive Atlas Controls:**
+   - Refactored `InspectorAside.tsx` into 3 calm sub-tabs (**`Decision` | `Dragon` | `Tools & Ledger`**) under a 1-line **Next Calm Step** prompt (`App.tsx`, `app.css`), eliminating `1280x800` scroll overload and mid-word `.slice()` truncation while preserving the active view tab on bridge switches.
+   - Repositioned the 6 Layer-2 orbital **DSM Tethers** outside `.atlas-card-*` bounds and sized `.ledger-shepherd-tag` cleanly inside `.ledger-hub` (`DragonAtlasTopology.tsx`), fitted Tab 3 `.dsm-mcp-grid` cleanly at `1280x800`, and made **`Shepherd #10` (`.ledger-hub`)** and clockwise handoffs **`01`–`04`** interactive `<button>` controls.
+3. **CesiumJS 2026-vs-2045 Corridors, Flyable PA Markers, iTwin 3D Tiles & Live Toolsmith:**
+   - Added azimuth-aligned **2026-vs-2045 living-place corridor ribbons** (`Shenango River`, `CSX RR & Bike Trail`, `NCIR / ISS Railroad`, `West Br. Brandywine Creek`), clickable/flyable **44 PA Poor markers** (`onSelectRemoteBridge`), and optional `/api/itwin/mesh-export/tileset` **`Cesium3DTileset`** streaming in `CesiumBridgeStage.tsx`.
+   - Built a live ***"Ask Toolsmith"*** natural-language query engine (`ToolsmithQuerySpec` + dynamic **`Cesium3DTileStyle`** expression builder) in `dragonClient.ts`, `InspectorAside.tsx`, and `CesiumBridgeStage.tsx`, including a `+2.9°C Watershed & Thermal Stress` filter.
+4. **Closed-Loop `/api/dragon/orchestrate`, Tarjan SCC/DMM, Metta Trust, Human Sovereignty & Multi-Bridge MCP:**
+   - Wired `web/src/services/dragonClient.ts` to `POST /api/dragon/orchestrate` and `GET /api/itwin/health` (with `content-type: application/json` guarding and zero-error offline fallback) and expanded `functions/src/dragonOrchestrate.ts` across **all 14 Master Roster lenses** (`normalizeDragonId`), truthful **`offSystemBridge` vs. NHS+STAG** funding branching, **Ignis-Terra 3 Regenerative Gates + 4-Voice Debate**, and **Storytelling Coherence/Fidelity** checks.
+   - Added pure deterministic **Tarjan SCC clusters**, 1-hop sequence impact, and **DMM Work-vs-Org Alignment Table** in `web/src/utils/dsmAnalysis.ts`, **Metta non-blaming `"HelpRequest"`** Ledger composer + `High Signal` | `All` filtering, explicit **Human Sovereignty Sign-Off Gates** (Scenario B sign-off & `mcpJobs` `awaiting_human_review` → human approve), Firestore `timestamp`/`createdAt` & `enqueueMcpJob` alignment (`firebaseLedger.ts`), and 4-bridge parameterized `local-mcp-bridge/` (`bridge-daemon.mjs --all-bridges`, `mstn_ohl_street_rehab.py`).
+
+### Version 1.0 — 2026-12-03 ("Pencils Down" Baseline MVP — Slice `001-dragon-atlas-simulator`)
+
+- **SDD Governance Baseline:** Ratified canonical [`PRD.md`](PRD.md) v1.0 (`PRD-001`–`PRD-006`, `PRD-008`–`PRD-018`; `PRD-007` `Later`) and [`.specify/memory/constitution.md`](.specify/memory/constitution.md) (`v1.0.0`), establishing slice [`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/).
+- **Web Stage (`web/`):** Built the StrataKit Viewer Shell + **CesiumJS `1.148.1`** web command stage (superseding UE5), integrating 4 PA SNBI/NBE candidate bridges + 44 PA Poor markers (`hero-bridge-snbi.json`, `pa-poor-bridges-sample.geojson`), the Two-Layer Figma Dragon Atlas (`dragon-topology-v1.json`), and the 6x6 DSM matrix.
+- **Cloud Control Plane & Local CAD Bridge:** Provisioned **Firebase Blaze (`bridge-dragons-hackathon`)** Hosting, Firestore (`The Ledger` + `mcpJobs`), Storage, and 2nd Gen Cloud Functions (`itwinProxy`, `dragonOrchestrate`), paired with the Windows **MicroStation `2026.2+` MCP** bridge (`local-mcp-bridge/`).
 
 ---
 
@@ -91,12 +121,13 @@ cd ..
 
 | Path | Role |
 | --- | --- |
-| [`PRD.md`](PRD.md) | Canonical Product Requirements Document (`Ready`, Version 1.0, `PRD-001`–`PRD-018`) |
+| [`PRD.md`](PRD.md) | Canonical Product Requirements Document (`Ready`, Version 1.1, `PRD-001`–`PRD-018`) |
 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Ratified Flight of Dragons Constitution (`v1.0.0`) |
-| [`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/) | Feature specification (`spec.md`), plan (`plan.md`), and task breakdown (`tasks.md`) |
+| [`specs/002-dragon-flight-v1-1/`](specs/002-dragon-flight-v1-1/) | Version 1.1 feature specification (`spec.md`), plan (`plan.md`), and task breakdown (`tasks.md`) |
+| [`specs/001-dragon-atlas-simulator/`](specs/001-dragon-atlas-simulator/) | Baseline v1.0 feature specification (`spec.md`), plan (`plan.md`), and task breakdown (`tasks.md`) |
 | [`web/`](web/) | Production StrataKit Viewer Shell + CesiumJS (`cesium@^1.148.1`) web app |
 | [`functions/`](functions/) | Firebase Cloud Functions 2nd Gen (`itwinProxy`, `dragonOrchestrate`) |
 | [`local-mcp-bridge/`](local-mcp-bridge/) | Local Windows Workstation Bridge for MicroStation `2026.2+` MCP (`copilot mcpstart`) |
 | [`firebase.json`](firebase.json) & [`.firebaserc`](.firebaserc) | `bridge-dragons-hackathon` Hosting, Firestore, Storage, and Functions configuration |
-| [`intake/`](intake/) | Staged PA datasets (`hero-bridge-snbi.json`, `pa-poor-bridges-sample.geojson`), Figma tokens/assets, Master Dragon Roster, and stack research |
+| [`intake/`](intake/) | Staged PA datasets (`hero-bridge-snbi.json`, `pa-poor-bridges-sample.geojson`), Figma tokens/assets, Master Dragon Roster, stack research, and [`intake/reviews/2026-12-03-dragon-flight-v1-1-review.md`](intake/reviews/2026-12-03-dragon-flight-v1-1-review.md) |
 | [`AGENTS.md`](AGENTS.md) | SDD governance & traceability rules |
