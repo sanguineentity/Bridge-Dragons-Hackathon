@@ -41,6 +41,24 @@ The six bridge-repair dragons come from `dragon-dsm-flow.json`. That file define
 3. The flow forbids self-dependency and allows feedback loops, so every ring of fire above is valid.
 4. **Roster mismatch:** `PRD.md` defines the Narrative Paradigm and Real-Time Toolsmith dragons (PRD-004, PRD-005), while the DSM flow uses six project-domain dragons (Funding, Permits, Design, Materials, Labor, Schedule and Weather). These are two different sets. The team should decide whether they coexist, for example project dragons as the data layer and PRD dragons as the interface layer, before pencils down.
 
+## Relationship colors (proposed)
+
+Sampled from the "Relay" style guide swatches in the Figma thumbnail. The thumbnail is low resolution, so hex values are approximate; confirm them in Figma before use. The assignment below is a proposal, not something the file defines.
+
+| Relationship type | Color | Hex | Links |
+| --- | --- | --- | --- |
+| Hard gate (B cannot start until A is done) | Primary blue | `#3949D8` | Funding -> Materials, Funding -> Labor, Permits -> Labor, Permits -> Schedule |
+| Ring of fire (two-way dependency) | Crimson | `#AA254A` | Funding <-> Permits, Design <-> Permits, Design <-> Materials, Labor <-> Schedule |
+| Lead-time influence (A shifts B's timing) | Bright blue | `#5F72FE` | Materials -> Schedule |
+| Feedback loop (delay raises cost) | Deep blue (dashed) | `#2836A7` | Schedule -> Funding |
+| External input (site conditions) | Slate | `#545C71` | Weather -> Labor, Weather -> Materials delivery |
+
+Supporting palette (not assigned to links): navy `#1B1E32` for backgrounds and labels, light gray `#E3E3EE` for inactive tethers, pale slate `#A1ACC1` for read-only past-phase tethers.
+
+The pale mint `#E6F7F1`, amber `#FFF2D8` and pink `#FBEDF2` swatches are tints meant for status backgrounds, so they are too faint for tether lines. They fit the DSM `status` enum instead (`done`/`ready`, `at_risk`, `blocked`), but that mapping is still to be decided.
+
+Caution: blue, bright blue and deep blue are close together. Differentiate them by line style (solid, dotted, dashed) as well as color for accessibility.
+
 ## Open questions
 
 - Which dragon set is canonical for the demo?
