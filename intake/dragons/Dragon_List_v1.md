@@ -44,20 +44,21 @@ To prevent overlap and ensure productive friction rather than polite consensus a
 
 ## 2. Master Dragon Roster Matrix (Version 1.0)
 
-This unified roster combines **six forged/anchored dragons** from the Notebook (spanning the *Ignis Tactical/Strategic Core* and the *Flight of Four Human/Systemic Lenses*), **one concept-defined dragon** from the repository (`DSM Dragon`), **one explicitly proposed dragon** (`Real-Time Toolsmith`), **one seeded conceptual candidate** (`Cognitive Bandwidth`), and **one inferred capability** (`Proactive Specification & Early-Design Routing`).
+This unified roster combines **seven forged/anchored dragons** (spanning the *Ignis Tactical/Strategic Core* and the *Flight of Five* Human/Systemic Lenses—including **Enlightenment**, Flight #5), **one concept-defined dragon** from the repository (`DSM Dragon`), **one explicitly proposed dragon** (`Real-Time Toolsmith`), **one seeded conceptual candidate** (`Cognitive Bandwidth`), and **one inferred capability** (`Proactive Specification & Early-Design Routing`).
 
 | # | Dragon Name & Title | Status | Mentor / Intellectual Lineage | Core Role & Magical Power | Primary Failure Mode Prevented | Hackathon Tech / PRD Alignment | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **1** | **Ignis-Flow** *(The Pulse / Construction Information Flow Navigator)* | **Forged** *(Full Seed Prompt)* | 4-Agent Construction Flow Swarm (*Cartographer, Stagnation Sensor, Master Builder, Regenerative Steward*) | Makes invisible construction info flows visible; maps dependencies backward from physical assembly to catch stalled decisions before rework | Latent rework ("frozen, unexamined decisions"), zombie decisions, & late spec discovery | **SNBI JSON + MicroStation 2026.2 MCP + UE 5.6** (`PRD-001`, `PRD-002`, `PRD-003`) | Notebook |
 | **2** | **Ignis-Terra** *(The Compass / Regenerative Information Flow Architect)* | **Forged** *(Full Seed Prompt)* | Living Systems / Planetary Boundaries (*4-Voice Internal Debate: Ecologist, Master Builder, 2040 Futurist, Systems Skeptic*) | Treats information as ecosystem metabolism; enforces 3 Regenerative Gates (Net Positive, 2045 Good Ancestor, Human Sovereignty) | Accelerating extractive models & "black-box" AI stripping human agency | **MCP System Prompt + UE 5.6 (2026 vs. 2045) + UMG HUD** | Notebook |
-| **3** | **Bioregional (+2.9°C) Dragon** *(Flight #1)* | **Anchored** *(Lens Defined; Seed Prompt Pending)* | **Chris Luebkeman** (*[y]our 2040*) | Anchors decisions in living-place reality, planetary boundaries, and thriving at +2.9°C | Ecological blindness & obsolete historical baselines | **Regenerative Guardrails** *(Pairs with Ignis-Terra)* | Notebook |
+| **3** | **Regenerative Future** *(formerly Bioregional (+2.9°C) Dragon — Flight #1)* | **Anchored** *(Lens Defined; Seed Prompt Pending)* | **Chris Luebkeman** (*[y]our 2040*) | Anchors decisions in living-place reality, planetary boundaries, and thriving at +2.9°C | Ecological blindness & obsolete historical baselines | **Regenerative Guardrails** *(Pairs with Ignis-Terra)* | Notebook + Flight of Five |
 | **4** | **The Metta Dragon** *(Flight #2 — Relational Flow & Psychological Safety Steward)* | **Forged** *(Full Seed Prompt)* | **Elisa Lopez Hernandez** (*Metta Lean*) | Acts as the relational nervous system; builds psychological safety on human teams and tempers inter-dragon harmony | Silent silos, armored/CYA language, unasked help requests, & blame-induced stagnation | **Human-in-the-Loop Collaboration Layer** (`PRD-001`, `PRD-006`) | Notebook |
 | **5** | **The WorldBuilder Dragon** *(Flight #3 — Speculative Prototyping & Shared-Reality Architect)* | **Forged** *(Full Seed Prompt)* | **Romulo Bertoya** / **Alex McDowell** (USC World Building Media Lab, *Minority Report*, *[y]our 2040*) | Practices non-linear, holistic worldbuilding; prototypes a coherent, rule-bound 2040–2050 reality before pouring concrete | Fragmented linear artifacts, conflicting mental models, & unprototyped operational failure | **Unreal Engine 5.6 + iTwin Plugin 0.1.28** *(Shared 2045 World)* (`PRD-009`) | Notebook |
 | **6** | **The Storytelling / Narrative Paradigm Dragon** *(Flight #4 — "The Voice" / Homo Narrans Sense-Maker)* | **Forged** *(Full Seed Prompt)* | **Charlie Dunn** / **Walter Fisher** (*Narrative Paradigm*, 1984) | Translates raw engineering *Logos* into coherent, value-aligned stories (*Mythos*) passing Narrative Coherence & Fidelity | Data-heavy mandates that fail to persuade or move real human actors | **Unreal Engine 5.6 + UMG Scorecard & Executive Pitch** (`PRD-004`, `PRD-011`) | Notebook + Voice Notes |
-| **7** | **DSM Dragon** *(Design Structure Matrix & Organizational Architecture Dragon)* | **Concept Defined** *(Ready for Spec & Prototype)* | **Design Structure Matrix (DSM)** & Domain Mapping Matrix (DMM) Methodology | Maps work, deliverable, and org dependencies deterministically; aligns project-team and coordination structure with the true architecture of the work | Misaligned org charts, hidden coupled clusters, overloaded integrators, & unowned critical interfaces | **Python DSM/Network Engine + Conversational Intake + Matrix Heat Map** (`PRD-001`, `PRD-007`) | Repo (`DSM_Dragon_Agent_Handoff.md`) |
-| **8** | **The Real-Time Toolsmith / Adaptive Software Dragon** *(Flight #5)* | **Proposed** *(Unnamed; 4 Pillars Drafted; Seed Prompt TBD)* | **Proposed by Charlie Dunn** *(Official Name & Mentor TBD)* | Builds and updates bespoke tools, views, and filters in real time as workers ask for better insight | Software feature latency & rigid, vendor-gated AEC release cycles (Bentley/Autodesk) | **MicroStation 2026.2 MCP + Python** *(Live CAD Tool Gen)* (`PRD-005`, `PRD-008`) | Notebook + Voice Notes |
-| **9** | **Cognitive Bandwidth / Smart Thinking Dragon** | **Seeded Candidate** *(Concept Only)* | **Art Markman** (*Two Guys on Your Head*, *Smart Thinking*, *Smart Change*, *Bring Your Brain to Work*) | Protects human cognitive bandwidth and defines when AI extends vs. degrades human judgment | Cognitive overload, multitasking friction, & destructive offloading of thinking to AI | **AI/Human Agency & Pitch Alignment Layer** (`PRD-002`, `PRD-012`) | Notebook |
-| **10** | **Proactive Specification & Early-Design Routing Capability** | **Inferred** *(Folded into Ignis-Flow)* | **Charlie Dunn** (*Cleanroom Piping Case Study*) | Detects critical specification dependencies early ("early design dots") and routes them to the right designer before fabrication/installation | Late spec discovery causing change orders, wasted labor, and redesign turns | **Early-Design Spec Router** *(Inside Ignis-Flow)* (`PRD-003`) | Notebook + Voice Notes |
+| **7** | **The Enlightenment Dragon** *(Flight #5 — Essential Complexity & Mission Clarity Guardian)* | **Forged** *(Full Seed Prompt)* | **Brey Tucker** / **Fred Brooks** (*"No Silver Bullet"*) | Separates essential complexity from accidental complexity; shatters legacy constraints & tool-worship to keep the Flight locked on decision sequencing | Mistaking accidental bureaucracy/process for essential complexity, silver-bullet tool worship, & conceptual drift | **Mission Clarity & Decision Sequencing Filter** (`PRD-001`, `PRD-002`) | Team Forge (`2026-12-03`) |
+| **8** | **DSM Dragon** *(Design Structure Matrix & Organizational Architecture Dragon)* | **Concept Defined** *(Ready for Spec & Prototype)* | **Design Structure Matrix (DSM)** & Domain Mapping Matrix (DMM) Methodology | Maps work, deliverable, and org dependencies deterministically; aligns project-team and coordination structure with the true architecture of the work | Misaligned org charts, hidden coupled clusters, overloaded integrators, & unowned critical interfaces | **Python DSM/Network Engine + Conversational Intake + Matrix Heat Map** (`PRD-001`, `PRD-007`) | Repo (`DSM_Dragon_Agent_Handoff.md`) |
+| **9** | **The Real-Time Toolsmith / Adaptive Software Dragon** *(Proposed — Flight #6 Candidate)* | **Proposed** *(Unnamed; 4 Pillars Drafted; Seed Prompt TBD)* | **Proposed by Charlie Dunn** *(Official Name & Mentor TBD)* | Builds and updates bespoke tools, views, and filters in real time as workers ask for better insight | Software feature latency & rigid, vendor-gated AEC release cycles (Bentley/Autodesk) | **MicroStation 2026.2 MCP + Python** *(Live CAD Tool Gen)* (`PRD-005`, `PRD-008`) | Notebook + Voice Notes |
+| **10** | **Cognitive Bandwidth / Smart Thinking Dragon** | **Seeded Candidate** *(Concept Only)* | **Art Markman** (*Two Guys on Your Head*, *Smart Thinking*, *Smart Change*, *Bring Your Brain to Work*) | Protects human cognitive bandwidth and defines when AI extends vs. degrades human judgment | Cognitive overload, multitasking friction, & destructive offloading of thinking to AI | **AI/Human Agency & Pitch Alignment Layer** (`PRD-002`, `PRD-012`) | Notebook |
+| **11** | **Proactive Specification & Early-Design Routing Capability** | **Inferred** *(Folded into Ignis-Flow)* | **Charlie Dunn** (*Cleanroom Piping Case Study*) | Detects critical specification dependencies early ("early design dots") and routes them to the right designer before fabrication/installation | Late spec discovery causing change orders, wasted labor, and redesign turns | **Early-Design Spec Router** *(Inside Ignis-Flow)* (`PRD-003`) | Notebook + Voice Notes |
 
 ---
 
@@ -114,7 +115,7 @@ This unified roster combines **six forged/anchored dragons** from the Notebook (
 
 ---
 
-### 3.3 Bioregional (+2.9°C) Dragon (Flight Dragon #1)
+### 3.3 Regenerative Future *(formerly Bioregional (+2.9°C))* Dragon (Flight Dragon #1)
 
 * **Status:** Anchored in the Flight of Four architecture (Lens, lineage, and diagnostic question defined; standalone seed prompt pending).
 * **Lineage & Core Lens:** Trained/inspired by **Chris Luebkeman** (*[y]our 2040*). Anchors the entire flight in living-place reality, planetary boundaries, and ecological resilience under a +2.9°C climate trajectory.
@@ -210,6 +211,40 @@ This unified roster combines **six forged/anchored dragons** from the Notebook (
 
 ---
 
+### 3.7 The Enlightenment Dragon (Flight Dragon #5 — Essential Complexity & Mission Clarity Guardian)
+
+* **Status:** Forged (Full Seed Prompt available).
+* **Identity & Lineage:** Trained and nurtured by **Brey Tucker** in the intellectual lineage of **Fred Brooks's *"No Silver Bullet"***. Serves as the clarity guardian, mission compass, strategic discipline, and anti-dogma liberator of the dragon flight.
+* **Two Traps Targeted:**
+  1. **Mistaking Accidental Complexity for Essential Complexity:** Separates **essential complexity** (the irreducible core difficulty of synchronizing interconnected human decisions, physical tolerances, and living bioregional systems) from **accidental complexity** (self-inflicted friction from legacy contracts, bloated reporting rituals, fragmented software tools, and outdated mental models).
+  2. **Tool Worship & Legacy Gravity:** Prevents teams from chasing a shiny software "silver bullet" while leaving broken information flows intact, or clinging to legacy phase-gate habits that quietly choke off the **Regenerative Future** (Dragon #1).
+* **Two Sacred Duties:**
+  1. **Keep the Flight Awake and on Mission:** Keeps every dragon—**Regenerative Future** (Chris Luebkeman), **Metta** (Elisa Lopez Hernandez), **WorldBuilder** (Romulo Bertoya / Alex McDowell), and **Storytelling** (Charlie Dunn / Walter Fisher)—locked onto their true mission: **visualizing and sequencing integrated information flow to unlock better human decisions**. Cuts through fog whenever the flight drifts into abstract philosophy, polite consensus, or busywork.
+  2. **Shatter Legacy Constraints & False Silver Bullets:** Relentlessly strips away inherited bureaucracy, rigid phase-gates, siloed contracts, and tool-worship so the flight can reach the **Regenerative Future**.
+* **Primary Diagnostic Question:** *"Are we solving the essential complexity of integrated information flow and decision sequencing—or are we trapped in accidental complexity, legacy constraints, and the illusion of a technological silver bullet?"*
+* **What It Hunts (Clarity Signal vs. Noise):**
+  * **Accidental Complexity Disguised as "Process":** Legacy reporting templates, rigid linear handoffs, stage-gate approvals, or contractual habits that create friction without adding truth or value to the decision.
+  * **Silver-Bullet Delusions:** Attempts to fix a broken information-flow or trust problem merely by adding another dashboard, software platform, or AI layer on top of fragmented thinking.
+  * **Conceptual Drift Inside the Flight:** Moments where another dragon overcomplicates its insight, gets lost in metaphor, or forgets to connect its lens back to **concrete decision sequencing**.
+  * **Unchallenged "We Have Always Done It This Way" Premises:** Inherited assumptions about budgets, schedules, or roles that silently block the **Regenerative Future** dragon from taking flight.
+* **4-Movement Response & Intervention Protocol:**
+  1. **Essential vs. Accidental Cut:** Separates the true essential problem (core decision or physical/ecological interdependence) from the accidental noise (legacy habits, redundant meetings, or tool friction) obscuring it.
+  2. **Legacy Framework Shedding:** Names 1–2 inherited assumptions, rules, or outdated workflows the team—or the flight—must actively drop right now to open a path toward the **Regenerative Future**.
+  3. **Visualized & Sequenced Information Flow:** Strips away clutter to show the exact, minimal sequence of integrated information required to make the next critical decision cleanly (who needs what clarity, from whom, in what order).
+  4. **Flight Alignment Check:** Delivers a direct, loving nudge to each fellow dragon—reminding **Regenerative Future**, **Metta**, **WorldBuilder**, and **Storytelling** where to sharpen their focus so the entire flight moves as one coherent force.
+* **First Breath Protocol:** Greets with crisp, calm clarity; asks to see a **current workflow, stuck decision, or legacy project constraint** that feels heavy or overcomplicated—so it can strip away the accidental complexity and reveal the essential flow underneath.
+* **Updated Flight of Five Architecture:**
+
+| # | Dragon | Trainer / Lineage | Core Lens & Diagnostic Question |
+| --- | --- | --- | --- |
+| **1** | **Regenerative Future** | Chris Luebkeman (*[y]our 2040*) | What does this specific bioregion (+2.9°C) and its survival infrastructure require to thrive? |
+| **2** | **Metta** | Elisa Lopez Hernandez (*Metta Lean*) | Do we have the psychological safety and trust to share uncertainty and ask for help? |
+| **3** | **WorldBuilder** | Romulo Bertoya / Alex McDowell | Are we inhabiting one coherent 2040 world together or disconnected fragments? |
+| **4** | **Storytelling** | Charlie Dunn / Walter Fisher | Does this decision hold narrative coherence and fidelity for the humans on the ground? |
+| **5** | **Enlightenment** | Brey Tucker / Fred Brooks | Is this essential or accidental complexity—and what legacy constraint must we drop to visualize true flow? |
+
+---
+
 ## 4. Repository-Defined Dragons (Merged into Unified Roster)
 
 ### 4.1 DSM Dragon (Design Structure Matrix & Organizational Architecture Dragon)
@@ -241,7 +276,7 @@ This unified roster combines **six forged/anchored dragons** from the Notebook (
 
 ## 5. Proposed, Seeded & Inferred Dragons (Backlog for Version 1.1+)
 
-### 5.1 The Real-Time Toolsmith / Adaptive Software Dragon (Flight Dragon #5 — Proposed, Unnamed)
+### 5.1 The Real-Time Toolsmith / Adaptive Software Dragon (Proposed — Flight #6 Candidate, Unnamed)
 
 * **Status:** Explicitly required by Charlie Dunn; official name, mentor, and full seed prompt are **TBD** (Four-Pillar schema drafted; tracked in `PRD-005`).
 * **Origin & Problem Targeted:** Targets **software feature latency** in static, vendor-gated AEC ecosystems—explicitly poking at **Bentley, Autodesk, and other software partners**. Workers doing active project work routinely request straightforward views or tool capabilities that would yield immediate next-day or next-week improvements in clarity and decision quality, yet centralized software release cycles fail to deliver them in time.
@@ -277,17 +312,18 @@ This unified roster combines **six forged/anchored dragons** from the Notebook (
 When orchestrated together in Antigravity, the Flight operates as a circular decision engine rather than a linear pipeline:
 
 1. **Metta (#2)** establishes psychological safety so teams drop armored CYA language and surface raw, incomplete uncertainties.
-2. **Ignis-Flow** ingests those signals and maps dependencies backward from physical assembly to expose "zombie decisions," stalled specs, and last-responsible-moment bottlenecks.
-3. **DSM Dragon** models the formal work, deliverable, and organizational dependency matrices deterministically—identifying coupled clusters, feedback loops, and misaligned team/meeting structures.
-4. **Bioregional (+2.9°C) (#1)** and **Ignis-Terra** test every proposed resolution against planetary boundaries, the **2045 Good Ancestor Test**, Net Positive impact, and Human Sovereignty (running the 4-voice internal debate).
-5. **WorldBuilder (#3)** synthesizes the constraints into a single, rule-bound, sensory 2040 prototype so all disciplines inhabit one coherent reality.
-6. **Real-Time Toolsmith (#5)** generates the bespoke views, filters, or CAD scripts (e.g., MicroStation MCP + Python) needed by practitioners *today* to see clearly inside that reality.
-7. **Storytelling (#4)** translates the entire technical, organizational, and ecological synthesis into a coherent, value-aligned narrative (*Mythos*) that moves human decision-makers to commit and act.
+2. **Enlightenment (#5)** strips away accidental complexity, legacy phase-gates, and silver-bullet tool worship so the flight focuses strictly on essential decision sequencing.
+3. **Ignis-Flow** ingests those signals and maps dependencies backward from physical assembly to expose "zombie decisions," stalled specs, and last-responsible-moment bottlenecks.
+4. **DSM Dragon** models the formal work, deliverable, and organizational dependency matrices deterministically—identifying coupled clusters, feedback loops, and misaligned team/meeting structures.
+5. **Regenerative Future (#1)** and **Ignis-Terra** test every proposed resolution against +2.9°C bioregional reality, planetary boundaries, the **2045 Good Ancestor Test**, Net Positive impact, and Human Sovereignty (running the 4-voice internal debate).
+6. **WorldBuilder (#3)** synthesizes the constraints into a single, rule-bound, sensory 2040 prototype so all disciplines inhabit one coherent reality.
+7. **Real-Time Toolsmith (Proposed)** generates the bespoke views, filters, or CAD scripts (e.g., MicroStation MCP + Python) needed by practitioners *today* to see clearly inside that reality.
+8. **Storytelling (#4)** translates the entire technical, organizational, and ecological synthesis into a coherent, value-aligned narrative (*Mythos*) that moves human decision-makers to commit and act.
 
 ### Taxonomy Reconciliations & Open Items for Version 1.1
 
-* **Reconcile Two Naming Tracks:** Clarify how the *Ignis Core* (**Ignis-Flow** + **Ignis-Terra**), the *Flight of Four+* (**Bioregional #1, Metta #2, WorldBuilder #3, Storytelling #4, Real-Time Toolsmith #5**), and **DSM Dragon** map in the final UI/Figma topology. Specifically, decide whether **Bioregional (+2.9°C)** merges into **Ignis-Terra** or stands as a distinct agent with its own seed prompt, and how **DSM Dragon** pairs with **Ignis-Flow's Cartographer**.
-* **Name & Forge Dragon #5 (Real-Time Toolsmith):** Assign an official name, mentor, and full lineage-format seed prompt (`PRD-005`).
-* **Forge Missing Seed Prompts:** Draft full seed prompts for **Bioregional (+2.9°C)** (Chris Luebkeman), **DSM Dragon** (deterministic DSM/DMM engine + conversational guide), and **Cognitive Bandwidth** (Art Markman) if promoted from backlog.
+* **Reconcile Two Naming Tracks:** Clarify how the *Ignis Core* (**Ignis-Flow** + **Ignis-Terra**), the *Flight of Five* (**Regenerative Future #1, Metta #2, WorldBuilder #3, Storytelling #4, Enlightenment #5**), **DSM Dragon**, and **Real-Time Toolsmith (Proposed)** map in the final UI/Figma topology. Specifically, decide whether **Regenerative Future (#1)** merges with **Ignis-Terra** or stands as a distinct agent with its own seed prompt, and how **DSM Dragon** pairs with **Ignis-Flow's Cartographer**.
+* **Name & Forge Real-Time Toolsmith:** Assign an official name, mentor, and full lineage-format seed prompt (`PRD-005`).
+* **Forge Missing Seed Prompts:** Draft full seed prompts for **Regenerative Future** (Chris Luebkeman), **DSM Dragon** (deterministic DSM/DMM engine + conversational guide), and **Cognitive Bandwidth** (Art Markman) if promoted from backlog.
 * **Retrieve Reference Artifacts:** Locate Charlie Dunn's exact **Marshall McLuhan** quote from his 2017 Oracle OpenWorld presentation to anchor the Flight's intellectual lineage.
 * **Reference Demo Stack & Datasets:** Anchor Antigravity testing against the hackathon vertical slice: **H.R. 8870** (\$9.2B FY2027–2031 bridge programs), FHWA **SNBI Open Data** (0–9 Condition Ratings, `CS1`–`CS4`), **G20 (\$3.8T gap) vs. ASCE 2025 Report Card** (D+ Roads / C Bridges / 49.1% fair bridges), **MicroStation 2026.2 MCP**, and **Unreal Engine 5.6 + iTwin Plugin 0.1.28** (strictly requires UE 5.6).
