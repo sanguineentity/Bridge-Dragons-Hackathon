@@ -1,0 +1,64 @@
+/* Canonical Figma design tokens extracted from intake/design/figma-dragon-connections.md
+ * Layer 1: The Dragon Atlas (dark tabletop surfaces, typography, gold Ledger & cyan handoff accents)
+ * Layer 2: Relay semantic status colors (used for DSM typed tethers & UI action/status roles)
+ */
+
+:root {
+  /* Atlas Dark Surfaces */
+  --atlas-bg-page: #0E0B0A;
+  --atlas-bg-masthead: #17100E;
+  --atlas-bg-card: #211813;
+  --atlas-bg-card-alt: #211814;
+  --atlas-bg-inspector: #1C1512;
+  --atlas-ledger-fill: #392819;
+  --atlas-ledger-stroke: #825A3A;
+  --atlas-keyline: #6A4932;
+  --atlas-keyline-muted: #8A6546;
+  --atlas-grid: #BD8952;
+
+  /* Atlas Text & Accents */
+  --atlas-text-heading: #FFF0D4;
+  --atlas-text-body: #C4B39F;
+  --atlas-gold: #E0B978;
+  --atlas-dashed-gold: #E6B673;
+  --atlas-cyan: #6DBFD9;
+  --atlas-cyan-light: #92D4E8;
+  --atlas-cyan-bright: #A7E2F4;
+  --atlas-cyan-label: #A7DCEC;
+
+  /* Dragon Persona Accents */
+  --dragon-emberwatch: #E5A16F;
+  --dragon-aetherwing: #99D8EB;
+  --dragon-ironmaw: #E0B978;
+  --dragon-verdantcoil: #ACC88C;
+
+  /* Relay Semantic Action & Status Colors */
+  --relay-action: #3549DA;
+  --relay-action-hover: #2737AD;
+  --relay-selected-surface: #EBEEFF;
+  --relay-success-surface: #E3F6EE;
+  --relay-success-text: #146147;
+  --relay-warning-surface: #FFF2D3;
+  --relay-warning-text: #774700;
+  --relay-error-surface: #FDEDF0;
+  --relay-error-text: #AC2646;
+
+  /* Relay Supporting Surfaces & Neutrals */
+  --relay-text-primary: #171E33;
+  --relay-text-secondary: #515D75;
+  --relay-bg-page: #F7F8FC;
+  --relay-bg-surface: #FFFFFF;
+  --relay-divider: #E0E4EE;
+  --relay-control-border: #A0ACC2;
+  --relay-focus-ring: #5E70FF;
+
+  /* DSM Typed Tether Aliases */
+  --dsm-approval-gate: var(--relay-action);
+  --dsm-approval-gate-surface: var(--relay-selected-surface);
+  --dsm-resource-flow: var(--relay-success-text);
+  --dsm-resource-flow-surface: var(--relay-success-surface);
+  --dsm-ring-of-fire: var(--relay-error-text);
+  --dsm-ring-of-fire-surface: var(--relay-error-surface);
+  --dsm-risk-feedback: var(--relay-warning-text);
+  --dsm-risk-feedback-surface: var(--relay-warning-surface);
+}

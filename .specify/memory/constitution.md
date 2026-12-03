@@ -1,50 +1,41 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Flight of Dragons Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Circular Flow & Five Rights
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Every feature, view, and agent interaction MUST replace rigid one-way (`Owner -> Designer -> GC -> Trade -> Field` or top-down) information channels with a closed circular feedback loop (`01 Signals -> 02 Priorities -> 03 Outcomes -> 04 Lessons`) logged in `The Ledger`. Every output MUST honor the **Five Rights**: the Right Information, to Make the Right Decisions, in the Right Sequence, at the Right Level of Detail, at the Right Time—preventing cognitive overload and keeping human practitioners in flow state.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Quality at the Source & Verifiable Provenance
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Engineering claims, structural condition states (`B.C.12`, `B.C.13`, `CS1`–`CS4`), policy eligibility (**H.R. 8870** / STAG / 20% off-system set-aside), and cost/duration KPIs MUST be traced to verified source datasets (`intake/datasets/hero-bridge-snbi.json`, `pa-poor-bridges-sample.geojson`, `PA26.geojson`, NBE exports) or live MicroStation DGN/iTwin queries—never fabricated. Every dragon brief, Toolsmith action, and Ledger entry MUST carry explicit source provenance and timestamp metadata.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. StrataKit + CesiumJS Unified Viewer Shell
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+All browser UI in `web/` MUST use **StrataKit** (`@stratakit/foundations`, `@stratakit/mui`, `@stratakit/icons`, `@mui/material@^9.5.0`) wrapped in `<Root>` inside a compliant **StrataKit Viewer Shell** with semantic landmarks (`<header>`, `<nav>`, `<main>`, `<aside>`), a confined loading `<Backdrop>`, and **CesiumJS (`cesium@^1.148.1`)** as the sole 3D visualization engine. Forbidden libraries and patterns (`tailwindcss`, `shadcn`, `bootstrap`, `@itwin/itwinui-react`, `@stratakit/bricks`, `@mui/icons-material`, `sx=` props, and `component=` props on MUI elements) MUST NOT be introduced. Design tokens MUST derive from `intake/design/figma-tokens.css` (Atlas Dark + Relay semantic colors paired with line styles for accessibility).
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Secure Firebase Blaze Proxy & Safe MicroStation MCP Operations
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Bentley iTwin `client_credentials`, `client_secret` values, Mesh Export SAS renewal, and AI Dragon orchestration MUST run exclusively inside **Cloud Functions (2nd Gen)** on **`bridge-dragons-hackathon` (Firebase Blaze)**—never inside `VITE_*` browser bundles or unauthenticated client calls. Local CAD edits via **MicroStation `2026.2+` MCP (`copilot mcpstart`)** MUST flow through the Local Windows Workstation Bridge (`mcpJobs` queue), discover tools at runtime, back up DGNs before writes, avoid filesystem-capable key-ins, and degrade gracefully to `microstation-headless`, `.glb` fast-loop meshes, or `no-microstation-fallback` / local seeded Ledger mode when offline or unconfigured.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Spec-Driven Traceability & Human Sovereignty
+
+All implementation MUST trace directly to a **`Ready`** `PRD.md` (`PRD-001`–`PRD-018`) and an approved feature slice under `specs/<feature>/` tracked in `.specify/feature.json`. Scope changes MUST update `PRD.md` first and reconcile spec/plan/tasks artifacts before code changes. AI dragons illuminate dependencies, *Rings of Fire*, and Fever Chart buffer burn, but **final programming, engineering, and CAD write decisions remain under explicit human-in-the-loop sovereignty**.
+
+## Technical Constraints & Architecture Standards
+
+- **Cloud Control Plane (`bridge-dragons-hackathon`, Firebase Blaze):** Firebase Hosting (`web/dist`), Cloud Firestore (`bridges/{bridgeId}`, `ledger`, `mcpJobs`), Cloud Functions 2nd Gen (`itwinProxy`, `dragonOrchestrate` on `nodejs22`), and Firebase Storage (`assets/**`, `models/**`).
+- **3D & Geospatial Runtime:** CesiumJS `cesium@^1.148.1` with token-free OpenStreetMap (`maximumLevel: 19`) / terrain fallback, Bentley iTwin Mesh Export 3D Tiles (with Cloud Function 1-hour SAS renewal), procedural/fast-loop `.glb` bridge archetypes, and dynamic `Cesium3DTileStyle` condition-state filtering.
+- **Data & Dragon Contracts:** Canonical bridge profiles in `intake/datasets/hero-bridge-snbi.json` + `pa-poor-bridges-sample.geojson`; unified Two-Layer Dragon Model topology in `intake/design/dragon-topology-v1.json` (`01 Emberwatch`, `02 Aetherwing`, `03 Ironmaw`, `04 Verdantcoil`, `The Ledger`, 6 DSM constraints, 12 typed tethers, and Master Dragon Roster mappings).
+- **Secret Hygiene:** `.env`, service account keys, OAuth tokens, `node_modules/`, `dist/`, `.firebase/`, and `*.tsbuildinfo` MUST remain excluded via `.gitignore` and never be committed.
+
+## Development Workflow & Quality Gates
+
+- **Spec Kit Lifecycle:** Confirm `PRD.md` (`Ready`) -> Ratify `.specify/memory/constitution.md` -> Author `spec.md`, `plan.md`, and `tasks.md` under `specs/001-dragon-atlas-simulator/` -> Implement across `web/`, `functions/`, and `local-mcp-bridge/` -> Verify builds and live browser rendering.
+- **Verification Gates Before Push/Deploy:** `npm run build` in `web/` and `functions/` MUST exit `0`; `web/src/` MUST pass static checks for zero forbidden UI imports/props; live browser preview at `1280x800` MUST load with zero console errors, zero page errors, zero failed network requests, and an active WebGL CesiumJS canvas.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This Constitution supersedes ad-hoc implementation conventions across the repository. Amendments require documenting the change rationale, updating `PRD.md` if scope is affected, incrementing the semantic version (`MAJOR` for principle removals/incompatible changes, `MINOR` for new principles/material expansions, `PATCH` for clarifications), and updating `Last Amended`. All feature specs, plans, pull requests, and verification sign-offs MUST confirm compliance with Principles I–V and [`AGENTS.md`](../../AGENTS.md).
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03

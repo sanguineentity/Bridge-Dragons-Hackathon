@@ -1,34 +1,30 @@
-# Adaptive Ideation Staging (`intake/`)
+# Staging & Source Intake (`intake/`)
 
-This workspace is currently in **Adaptive Ideation (Pre-"Pencils Down")** mode. While the team continues expanding dragon profiles, bridge dataset details, MicroStation MCP / Unreal Engine integration plans, graphic design concepts, and stack decisions, `PRD.md` remains intentionally in **`Draft`** status.
+> **Post-"Pencils Down" Status (`2026-12-03`):** [`PRD.md`](../PRD.md) is now **`Ready` (Version 1.0)** and implementation is tracked in [`specs/001-dragon-atlas-simulator/`](../specs/001-dragon-atlas-simulator/). Files in `intake/` serve as the canonical staged source datasets, Figma tokens/assets, Master Dragon Roster, and architecture decisions feeding `web/`, `functions/`, and `local-mcp-bridge/`.
 
-## Where to Drop New Team Inputs
+## Staging Folders
 
-Place incoming ideation artifacts into the corresponding subfolder so they can be cleanly traced and ingested into `PRD.md` without losing prior decisions:
-
-| Folder | Purpose | Examples |
+| Folder | Purpose | Key Files |
 | --- | --- | --- |
-| `intake/notes/` | Raw meeting notes, Miro exports, voice transcripts, brainstorm docs | Workshop transcripts, team alignment summaries |
-| `intake/dragons/` | Dragon profiles, magical powers, mentors, and gamification mechanics | Master Dragon Roster entries, persona definitions |
-| `intake/design/` | Graphic design concepts, UX wireframes, visual identity, interactive mockups | Figma exports, dragon artwork, dashboard wireframes |
-| `intake/datasets/` | Bridge dataset schemas, sample exports, iModel / changeset IDs (no secrets!) | CSV/JSON schemas, sample bridge inspection records |
-| `intake/research/` | Technical spikes, architecture evaluations, stack feasibility notes | `stack-firebase-evaluation.md`, MCP/UE5 setup checks |
+| `intake/notes/` | Raw meeting notes, Miro exports, voice transcripts, brainstorm docs | `2026-12-03-hr8870-snbi-3hr-hackathon-plan.md` |
+| `intake/dragons/` | Dragon profiles, magical powers, mentors, and gamification mechanics | `Dragon_List_v1.md`, `DSM_Dragon_Agent_Handoff.md` |
+| `intake/design/` | Graphic design concepts, Figma exports, CSS tokens, topology JSON | `figma-dragon-connections.md`, `figma-tokens.css`, `dragon-topology-v1.json`, `assets/` |
+| `intake/datasets/` | Bridge dataset schemas, PA SNBI/NBE extracts, canonical JSON/GeoJSON | `hero-bridge-snbi.json`, `pa-poor-bridges-sample.geojson`, `bridge-candidates-deep-review.md` |
+| `intake/research/` | Technical spikes, architecture evaluations, policy & stack briefs | `stack-firebase-evaluation.md`, `BILLS-119hr8870ih.pdf` |
 
-*(Existing root sources like `Charlie_Voice_Notes_Dragon_Analysis.md` and `Voice Notes/` remain valid source material and do not need to be moved.)*
+*(Root sources like `Charlie_Voice_Notes_Dragon_Analysis.md` and `Voice Notes/` remain valid provenance artifacts.)*
 
-## How Incremental `speckit-prd-intake` Refreshes Work
+## How Post-"Pencils Down" Updates Work
 
-Whenever new material arrives in `intake/` (or elsewhere in the workspace):
-1. Run `speckit-prd-intake` pointing at the new file(s) or notes.
-2. **Preserve existing requirement IDs (`PRD-001` through `PRD-016`+)** and confirmed baseline decisions—never renumber or silently drop prior requirements.
-3. Append new requirements with the next sequential `PRD-###` ID and mark unconfirmed items as `Proposed (Ideation — Pre-Pencils-Down)` or `Not yet known`.
-4. Log every team decision and conflict resolution in `PRD.md` → **Confirmed Decisions Log**.
+If any new material arrives in `intake/`:
+1. Run `speckit-prd-intake` pointing at the new file(s).
+2. **Preserve existing requirement IDs (`PRD-001`–`PRD-018`)** and confirmed baseline decisions—never renumber or silently drop prior requirements.
+3. Log every scope change in `PRD.md` → **Confirmed Decisions Log** and reconcile `specs/001-dragon-atlas-simulator/` before modifying production code.
 
-## "Pencils Down" Checklist (Unlocking `PRD.md` → `Ready`)
+## "Pencils Down" Checklist (Completed `2026-12-03`)
 
-Before flipping `PRD.md` from `Draft` to `Ready` and running `speckit-constitution` / `speckit-specify`:
-- [ ] **Dragon Roster & Figma Connection Map:** Incoming Figma dragon-connection concept staged in `intake/design/` and core demo dragons agreed upon.
-- [ ] **Hero Neglected US Bridge Locked:** US bridge condition dataset canvassed under H.R. 8870 + SNBI and 1 hero Poor-rated candidate saved in `intake/datasets/hero-bridge-snbi.json`.
-- [ ] **3-Hour Demo Pipeline Confirmed:** MicroStation `2026.2` (`copilot mcpstart`) + Unreal Engine `5.6` (`itwin-unreal-plugin 0.1.28`) + base bridge DGN/iModel (or fallback glTF) verified.
-- [ ] **Stack Committed:** Confirm **Option A-Lite (Firebase Hosting Free Spark Static Web Companion + Local Workstation)** per `intake/research/stack-firebase-evaluation.md` §6.
-- [ ] **Explicit Team Sign-Off:** Team agrees to enter **"pencils down"** for ideation and confirms `PRD.md` as **`Ready`**.
+- [x] **Dragon Roster & Figma Connection Map:** Figma Two-Layer Dragon Atlas staged in `intake/design/` (`figma-dragon-connections.md`, `figma-tokens.css`, `dragon-topology-v1.json`, `assets/`) and unified with the 15-entry Master Dragon Roster (`Dragon_List_v1.md`).
+- [x] **Hero & 4-Candidate PA Bridge Dataset Locked:** PA SNBI + NBE datasets canvassed under H.R. 8870 and published in `intake/datasets/hero-bridge-snbi.json` (anchored on `000000000026334` Ohl St + 3 full candidates) and `intake/datasets/pa-poor-bridges-sample.geojson`.
+- [x] **Production Visualization & CAD Pipeline Confirmed:** **StrataKit Viewer Shell + CesiumJS (`cesium@^1.148.1`)** in `web/` paired with **MicroStation `2026.2+` MCP (`copilot mcpstart`)** via `local-mcp-bridge/`.
+- [x] **Cloud Control Plane Committed:** **`bridge-dragons-hackathon` on Firebase Blaze** (`firebase.json`, Hosting, Firestore `The Ledger` + `mcpJobs`, Cloud Functions 2nd Gen, Firebase Storage) per `intake/research/stack-firebase-evaluation.md` v1.0 Update.
+- [x] **Explicit Team Sign-Off:** Team confirmed **"pencils down"** (`2026-12-03`), marked `PRD.md` **`Ready`**, ratified `.specify/memory/constitution.md`, and created `specs/001-dragon-atlas-simulator/`.

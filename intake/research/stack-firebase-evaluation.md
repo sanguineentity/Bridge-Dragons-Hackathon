@@ -1,8 +1,23 @@
 # Stack Research Brief: Evaluating Firebase for the Flight of Dragons Architecture
 
 **Date:** 2026-12-03  
-**Status:** Research Input (`Pre-"Pencils Down"`)  
-**Target Scope:** MicroStation MCP + Unreal Engine 5 (`itwin-unreal-plugin`) + Bentley iTwin Platform + Bridge Dataset + Interactive Data Visualization & Dragon Gamification + Narrative / Real-Time Toolsmith Dragons
+**Status:** v1.0 Architecture Baseline Confirmed (`PRD.md` = `Ready`, Pencils Down `2026-12-03`)  
+**Target Scope:** MicroStation MCP + CesiumJS (`cesium@^1.148.1`) in StrataKit Viewer Shell + Bentley iTwin Platform + Firebase (`Bridge-Dragons-Hackathon`, Blaze) + Bridge Dataset + Two-Layer Figma Dragon Atlas + Narrative / Real-Time Toolsmith Dragons
+
+---
+
+## v1.0 Architecture Decision Update (`2026-12-03`)
+
+> **Confirmed v1.0 Baseline (`Bridge-Dragons-Hackathon`):** The team has confirmed **Option A Hybrid (Firebase Blaze)** paired with **CesiumJS (`cesium@^1.148.1`) inside a StrataKit Viewer Shell** (replacing **Unreal Engine 5.6 + `itwin-unreal-plugin`**, which is now superseded/excluded) plus a **Local Windows Workstation Bridge** to **MicroStation 2026.2+ (`copilot mcpstart`)**.
+>
+> - **Firebase Blaze (`Bridge-Dragons-Hackathon`):**
+>   - **Firebase Hosting:** Serves the unified **StrataKit Viewer Shell + CesiumJS + Figma Two-Layer Dragon Atlas** web app.
+>   - **Cloud Firestore:** Hosts **`The Ledger`** (shared project record & handoff log) and the **`mcpJobs`** queue for workstation execution.
+>   - **Cloud Functions (2nd Gen):** Hosts the secure Bentley iTwin `client_credentials` token proxy, **Mesh Export 3D Tiles SAS URL renewal** (1-hour expiry), and the **AI Dragon Orchestrator** (server-side LLM/Gemini & narrative synthesis).
+>   - **Firebase Storage:** Stores exported `.glb` fast-loop meshes, DGN snapshots, and design/report artifacts.
+> - **3D Visualization (`CesiumJS` replaces `UE5`):** Streams Bentley iTwin **Mesh Export 3D Tiles** (or fast-loop `.glb` models) over `PA26.geojson` / `pa-poor-bridges-sample.geojson` with dynamic `Cesium3DTileStyle` decay/rehab states—eliminating local GPU/Windows packaging constraints and `CesiumForUnreal` conflicts.
+> - **Local Windows Workstation Bridge:** Thin Node.js/Python bridge listening to Firestore `mcpJobs` and driving **MicroStation 2026.2+ MCP (`copilot mcpstart`)** locally on Windows (with `microstation-headless` / `no-microstation-fallback` support).
+> - *Note:* Sections §1–§6 below preserve the earlier `Pre-"Pencils Down"` research notes and Option A-Lite 3-hour fallback comparison for historical traceability.
 
 ---
 

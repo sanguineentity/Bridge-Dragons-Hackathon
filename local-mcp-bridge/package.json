@@ -1,0 +1,18 @@
+{
+  "name": "bridge-dragons-local-mcp-bridge",
+  "version": "1.0.0",
+  "description": "Local Windows Workstation Bridge listening to Firestore bridges/{bridgeId}/mcpJobs and driving MicroStation 2026.2+ MCP (with no-microstation-fallback dry-run mode).",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node bridge-daemon.mjs",
+    "dry-run": "node bridge-daemon.mjs --dry-run --once",
+    "watch": "node bridge-daemon.mjs --watch"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

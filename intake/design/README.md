@@ -1,15 +1,18 @@
-# Graphic Design & Dragon Concept Staging (`intake/design/`)
+# Graphic Design & Dragon Concept Artifacts (`intake/design/`)
 
-## Incoming Artifact (Workstream W4)
-A **Figma file** is coming soon containing the initial visual concept for **how the Dragons connect to one another** (the Flight of Dragons network topology, dragon personas, and circular information flow across stakeholders).
+> **Status (`2026-12-03`):** Figma Dragon Atlas intake is complete and promoted into the production **StrataKit Viewer Shell + CesiumJS (`cesium@^1.148.1`)** application at [`web/`](../../web/) (deployed via **`bridge-dragons-hackathon`** Firebase Hosting).
 
-## What to Stage Here When Figma Arrives
-1. **Figma Link & Frame Summary:** Create `intake/design/figma-dragon-connections.md` with the Figma share URL (no private credentials), frame names, node/edge legend (how each dragon connects to the others), and color/typography tokens.
-2. **Exported Visual Assets:** Drop exported PNG/SVG diagrams and dragon icons into `intake/design/assets/` so they can be embedded directly into:
-   - The **Firebase Hosting Static Web Companion** (interactive Dragon Network + H.R. 8870 / SNBI Decision Simulator).
-   - The **Unreal Engine 5.6 UMG HUD** (consistent KPI badges, Scenario A/B colors, and dragon attribution icons).
-   - The **3-minute Pitch Deck** (slides illustrating the Ideation-to-Programming gap and Flight of Dragons architecture).
+## Staged Design Artifacts
+
+1. **Figma Link & Frame Summary:** [`figma-dragon-connections.md`](figma-dragon-connections.md) — Figma file structure, Two-Layer Dragon Model (4 Atlas stakeholders + `The Ledger` + 6 DSM constraints), exact Atlas Dark hex tokens, and Relay status colors.
+2. **Design Tokens & Topology Contract:**
+   - [`figma-tokens.css`](figma-tokens.css) — CSS custom properties for Atlas Dark surfaces, dragon accents, and Relay status colors.
+   - [`dragon-topology-v1.json`](dragon-topology-v1.json) — Machine-readable Two-Layer Dragon Model linking `01 Emberwatch`, `02 Aetherwing`, `03 Ironmaw`, `04 Verdantcoil`, `The Ledger` (`Shepherd` watchdog), clockwise handoffs (`01 Signals`..`04 Lessons`), 6 DSM nodes, 12 typed tethers, and Master Dragon Roster personas.
+3. **Cropped Visual Assets (`intake/design/assets/`):**
+   - `emberwatch.png`, `aetherwing.png`, `ironmaw.png`, `verdantcoil.png`, and `ledger-star.svg` — consumed directly by [`web/`](../../web/).
 
 ## Design Alignment Rules
-- Follow [`AGENTS.md`](../../AGENTS.md): treat diagrams as source evidence, label any inferred connections clearly, and refresh `PRD.md` via `speckit-prd-intake` before locking implementation specs.
-- Keep `CS1`–`CS4` / Poor-rating color semantics consistent across **MicroStation Python DGN highlighting**, **Unreal Engine 5.6 material overrides**, and the **Web Companion**.
+
+- Follow [`AGENTS.md`](../../AGENTS.md) and [`.specify/memory/constitution.md`](../../.specify/memory/constitution.md) Principle III (**StrataKit + CesiumJS Unified Viewer Shell**).
+- Keep `CS1`–`CS4` / Poor-rating color semantics consistent across **MicroStation Python DGN highlighting**, **CesiumJS `Cesium3DTileStyle` material/member states**, and the **`web/` StrataKit Inspector & Dragon Atlas**.
+- Pair Relay relationship colors (`#3549DA`, `#146147`, `#AC2646`, `#774700`) with distinct line styles (`dotted`, `solid`, `double`, `dashed`) so color is never the sole cue.

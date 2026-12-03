@@ -1,0 +1,738 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "version": "1.0.0",
+  "status": "Ready (Version 1.0 — Pencils Down Confirmed 2026-12-03)",
+  "title": "Flight of Dragons — Two-Layer Dragon Model Topology",
+  "subtitle": "A living map of how stakeholders share, act on, and return information.",
+  "sourceReferences": [
+    "intake/design/figma-dragon-connections.md",
+    "intake/design/figma-flight-of-dragons.png",
+    "dragon-product/dragon-dsm-flow.json",
+    "intake/dragons/Dragon_List_v1.md",
+    "PRD.md"
+  ],
+  "ledger": {
+    "id": "the-ledger",
+    "name": "The Ledger",
+    "subtitle": "Shared Record",
+    "accentHex": "#E0B978",
+    "iconAsset": "./assets/ledger-star.svg",
+    "connectorHex": "#E6B673",
+    "connectorStyle": "dashed",
+    "fillHex": "#392819",
+    "strokeHex": "#825A3A",
+    "caption": "Each handoff is logged in the Ledger so the next cycle starts with what the Flight learned.",
+    "storeMapping": "Cloud Firestore (bridge-dragons-hackathon) + DGN/iModel provenance + Shepherd #10 Watchdog",
+    "watchdogDragon": {
+      "rosterNumber": 10,
+      "id": "shepherd",
+      "name": "The Shepherd Dragon",
+      "role": "Real-Time Flow Guardian, Integration Architect & Stuck-Decision Watchdog",
+      "status": "Forged",
+      "lineage": "Jingchao Feng",
+      "badgeLabel": "Shepherd #10 • Live API/MCP Watchdog",
+      "accentHex": "#E0B978",
+      "diagnosticQuestion": "Where is information stalling, looping, or going dark right now across our data systems, project decisions, or dragon handoffs—and what API/MCP connection or intervention will restore real-time flow?",
+      "monitoredSystems": [
+        "FHWA SNBI / NBE Datasets",
+        "Bentley iTwin Proxy (/api/itwin/*)",
+        "Dragon Orchestrator (/api/dragon/*)",
+        "Firestore bridges/{bridgeId}/ledger",
+        "Firestore bridges/{bridgeId}/mcpJobs",
+        "MicroStation 2026.2+ (copilot mcpstart)"
+      ],
+      "stallAlertSummary": "Detects stuck decisions (e.g., Ohl St 17-year closure since 2009), dropped inter-dragon handoffs, and stale Mesh Export SAS tokens."
+    }
+  },
+  "dragons": [
+    {
+      "id": "emberwatch",
+      "number": "01",
+      "name": "Emberwatch",
+      "role": "Community / Signals",
+      "figmaRoleLabel": "COMMUNITY",
+      "accentHex": "#E5A16F",
+      "portraitAsset": "./assets/emberwatch.png",
+      "summary": "Senses live community conditions, +2.9°C bioregional stress, field trust signals, and right-sized human flow pacing before bottlenecks harden.",
+      "receivesFrom": {
+        "dragonId": "verdantcoil",
+        "handoffId": "04",
+        "label": "Lessons",
+        "description": "Post-decision KPI outcomes, updated baselines, and lessons learned from Verdantcoil."
+      },
+      "passesTo": {
+        "dragonId": "aetherwing",
+        "handoffId": "01",
+        "label": "Signals",
+        "description": "Community signals, SNBI condition alerts, and emerging needs to Aetherwing."
+      },
+      "ledgerLogSummary": "Logs live site signals, bioregional stress indicators, stakeholder trust readouts, and Zen flow-state milestones.",
+      "mappedDsmNodes": [
+        "schedule_weather"
+      ],
+      "mappedRosterDragons": [
+        "Regenerative Future",
+        "The Metta Dragon",
+        "The Zen Dragon"
+      ],
+      "rosterDetails": [
+        {
+          "rosterNumber": 3,
+          "name": "Regenerative Future",
+          "formerly": "Bioregional (+2.9°C)",
+          "status": "Anchored",
+          "lineage": "Chris Luebkeman ([y]our 2040)",
+          "role": "Living-place reality, planetary boundaries & +2.9°C watershed resilience",
+          "diagnosticQuestion": "What does this living place require to thrive at +2.9°C?"
+        },
+        {
+          "rosterNumber": 4,
+          "name": "The Metta Dragon",
+          "status": "Forged",
+          "lineage": "Elisa Lopez Hernandez (Metta Lean)",
+          "role": "Relational flow, psychological safety & armored-language dissolution",
+          "diagnosticQuestion": "Do we actually have the trust and psychological safety necessary here for people to share incomplete information openly and ask for help without fear of blame?"
+        },
+        {
+          "rosterNumber": 11,
+          "name": "The Zen Dragon",
+          "status": "Forged",
+          "lineage": "Eloise Yalovitser",
+          "role": "Humanizing interface, right-sized flow-state pacing & craft-honoring gamification",
+          "diagnosticQuestion": "Is this interaction sized and paced to support human flow state—and how can we humanize the experience with right-sized chunks, positive reinforcement, and purposeful gamification?"
+        }
+      ],
+      "diagnosticQuestion": "What does this living place require to thrive at +2.9°C—and do people have the trust, psychological safety, and calm pacing to surface incomplete signals early?"
+    },
+    {
+      "id": "aetherwing",
+      "number": "02",
+      "name": "Aetherwing",
+      "role": "Strategy / Priorities",
+      "figmaRoleLabel": "STRATEGY / DECISION OWNERS",
+      "accentHex": "#99D8EB",
+      "portraitAsset": "./assets/aetherwing.png",
+      "summary": "Makes sense of community signals, strips away accidental complexity, aligns commercial incentives, and turns priorities into coherent human stories.",
+      "receivesFrom": {
+        "dragonId": "emberwatch",
+        "handoffId": "01",
+        "label": "Signals",
+        "description": "Community signals and emerging needs."
+      },
+      "passesTo": {
+        "dragonId": "ironmaw",
+        "handoffId": "02",
+        "label": "Priorities",
+        "description": "Ranked priorities with decision rationale."
+      },
+      "ledgerLogSummary": "Decision, owner, incentive scorecard alignment, and next review date.",
+      "mappedDsmNodes": [
+        "funding",
+        "permits"
+      ],
+      "mappedRosterDragons": [
+        "Storytelling / Narrative Paradigm (PRD-004)",
+        "The Enlightenment Dragon",
+        "The Incentive Alignment Dragon",
+        "Ignis-Terra"
+      ],
+      "rosterDetails": [
+        {
+          "rosterNumber": 6,
+          "name": "The Storytelling / Narrative Paradigm Dragon",
+          "status": "Forged",
+          "lineage": "Charlie Dunn / Walter Fisher (Narrative Paradigm, 1984)",
+          "role": "Narrative Coherence & Fidelity sense-maker translating Logos into Mythos (PRD-004)",
+          "diagnosticQuestion": "Does this decision or plan pass the tests of narrative coherence and narrative fidelity—and what human story makes the right action feel true, meaningful, and urgent to the people on the ground?"
+        },
+        {
+          "rosterNumber": 7,
+          "name": "The Enlightenment Dragon",
+          "status": "Forged",
+          "lineage": "Brey Tucker / Fred Brooks (No Silver Bullet)",
+          "role": "Separates essential complexity from accidental complexity & shatters legacy constraints",
+          "diagnosticQuestion": "Are we solving the essential complexity of integrated information flow and decision sequencing—or are we trapped in accidental complexity, legacy constraints, and the illusion of a technological silver bullet?"
+        },
+        {
+          "rosterNumber": 8,
+          "name": "The Incentive Alignment Dragon",
+          "status": "Forged",
+          "lineage": "Clark Ellis",
+          "role": "Commercial-structure & whole-project shared-scorecard guardian",
+          "diagnosticQuestion": "Do our agreements and incentives reward every organization for protecting the whole project scorecard—or are they forcing trade partners to choose narrow company self-interest at the expense of the project?"
+        },
+        {
+          "rosterNumber": 2,
+          "name": "Ignis-Terra",
+          "status": "Forged",
+          "lineage": "Living Systems / 4-Voice Internal Debate",
+          "role": "Regenerative Information Flow Architect (Net Positive, 2045 Good Ancestor, Human Sovereignty)",
+          "diagnosticQuestion": "Does this priority pass Net Positive impact, the 2045 Good Ancestor Test, and Human-in-the-Loop Sovereignty?"
+        }
+      ],
+      "diagnosticQuestion": "Does this priority shed accidental complexity, align shared incentives, and pass Narrative Coherence, Fidelity, and 2045 Good Ancestor gates?"
+    },
+    {
+      "id": "ironmaw",
+      "number": "03",
+      "name": "Ironmaw",
+      "role": "Delivery / Outcomes",
+      "figmaRoleLabel": "DELIVERY",
+      "accentHex": "#E0B978",
+      "portraitAsset": "./assets/ironmaw.png",
+      "summary": "Translates ranked priorities into coordinated design, material, crew, CCPM buffer protection, 3D shared reality, and real-time CAD delivery.",
+      "receivesFrom": {
+        "dragonId": "aetherwing",
+        "handoffId": "02",
+        "label": "Priorities",
+        "description": "Ranked priorities with decision rationale from Aetherwing."
+      },
+      "passesTo": {
+        "dragonId": "verdantcoil",
+        "handoffId": "03",
+        "label": "Outcomes",
+        "description": "Delivered DGN/iModel updates, custom MicroStation tool views, CCPM buffer telemetry, and field outcomes to Verdantcoil."
+      },
+      "ledgerLogSummary": "Logs DGN geometry commits, MicroStation MCP job runs, CCPM Fever Chart trajectories, material/crew allocations, and field outcomes.",
+      "mappedDsmNodes": [
+        "design",
+        "materials",
+        "labor"
+      ],
+      "mappedRosterDragons": [
+        "Real-Time Toolsmith (PRD-005)",
+        "Ignis-Flow",
+        "Critical Chain (CCPM) Dragon",
+        "The WorldBuilder Dragon"
+      ],
+      "rosterDetails": [
+        {
+          "rosterNumber": 13,
+          "name": "The Real-Time Toolsmith",
+          "status": "Proposed (PRD-005 MVP)",
+          "lineage": "Charlie Dunn (Adaptive Software)",
+          "role": "Generates live bespoke 3D filters, views & MicroStation MCP Python tools in real time",
+          "diagnosticQuestion": "What custom view, filter, or tool does the person doing the work need right now to see clearly and decide—and how do we build it before the moment passes?"
+        },
+        {
+          "rosterNumber": 1,
+          "name": "Ignis-Flow",
+          "status": "Forged",
+          "lineage": "4-Agent Construction Flow Swarm (incl. Proactive Spec Routing)",
+          "role": "Exposes frozen unexamined decisions & maps dependencies backward from physical assembly",
+          "diagnosticQuestion": "Where is critical information pooling, looping, or drifting past its last responsible moment—and what must flow first to prevent rework?"
+        },
+        {
+          "rosterNumber": 9,
+          "name": "Critical Chain (CCPM) Dragon",
+          "status": "Forged",
+          "lineage": "Clark Ellis (Critical Chain Project Management & TOC)",
+          "role": "Protects project throughput via Fever Chart buffer burn vs. critical-chain progress",
+          "diagnosticQuestion": "How fast are we consuming our project and feeding buffers relative to real critical-chain progress—and which shared resource or physical constraint is starving the chain right now?"
+        },
+        {
+          "rosterNumber": 5,
+          "name": "The WorldBuilder Dragon",
+          "status": "Forged",
+          "lineage": "Romulo Bertoya / Alex McDowell (USC World Building Media Lab)",
+          "role": "Prototypes coherent shared 2040–2050 3D reality in CesiumJS + iTwin before pouring concrete",
+          "diagnosticQuestion": "Are all disciplines inhabiting the same coherent, living future world—or are they optimizing disconnected fragments of a story that will collide in the field?"
+        }
+      ],
+      "diagnosticQuestion": "Where is critical information drifting past its last responsible moment or burning CCPM buffer—and what custom view or shared 3D prototype unlocks clean delivery right now?"
+    },
+    {
+      "id": "verdantcoil",
+      "number": "04",
+      "name": "Verdantcoil",
+      "role": "Learning / Lessons",
+      "figmaRoleLabel": "LEARNING",
+      "accentHex": "#ACC88C",
+      "portraitAsset": "./assets/verdantcoil.png",
+      "summary": "Audits post-decision outcomes, deterministic DSM organizational alignment, and human cognitive bandwidth for the next cycle.",
+      "receivesFrom": {
+        "dragonId": "ironmaw",
+        "handoffId": "03",
+        "label": "Outcomes",
+        "description": "Delivered engineering changes, constructability results, and interface friction from Ironmaw."
+      },
+      "passesTo": {
+        "dragonId": "emberwatch",
+        "handoffId": "04",
+        "label": "Lessons",
+        "description": "Post-decision KPI outcomes, DSM organizational alignment lessons, and updated baselines to Emberwatch."
+      },
+      "ledgerLogSummary": "Logs post-decision KPI outcomes (Financing, Constructability, Utility, Need), coupled DSM clusters, cognitive load deltas, and organizational alignment.",
+      "mappedDsmNodes": [],
+      "learningScope": "Post-decision KPI outcomes & DSM organizational alignment across all 6 DSM nodes",
+      "mappedRosterDragons": [
+        "DSM Dragon",
+        "Cognitive Bandwidth"
+      ],
+      "rosterDetails": [
+        {
+          "rosterNumber": 12,
+          "name": "DSM Dragon",
+          "status": "Concept Defined",
+          "lineage": "Design Structure Matrix (DSM) & DMM Methodology",
+          "role": "Deterministic dependency & organizational alignment matrix engine",
+          "diagnosticQuestion": "Where does our organizational, meeting, and contract structure contradict the actual dependency architecture of the work—and what coordination structure must replace it?"
+        },
+        {
+          "rosterNumber": 14,
+          "name": "Cognitive Bandwidth / Smart Thinking Dragon",
+          "status": "Seeded Candidate",
+          "lineage": "Art Markman (Smart Thinking / Bring Your Brain to Work)",
+          "role": "Protects human working memory & defines when AI extends vs. degrades human judgment",
+          "diagnosticQuestion": "Does this dashboard or recommendation protect human cognitive bandwidth and keep decision judgment in human hands?"
+        }
+      ],
+      "diagnosticQuestion": "Where does our organizational and contract structure contradict the dependency architecture of the work—and what post-decision KPI outcomes feed the next cycle?"
+    }
+  ],
+  "clockwiseHandoffs": [
+    {
+      "id": "01",
+      "label": "01 Signals",
+      "shortLabel": "Signals",
+      "from": "emberwatch",
+      "to": "aetherwing",
+      "strokeHex": "#6DBFD9",
+      "strokeSecondaryHex": "#92D4E8",
+      "arrowheadHex": "#A7E2F4",
+      "labelHex": "#A7DCEC",
+      "lineStyle": "solid"
+    },
+    {
+      "id": "02",
+      "label": "02 Priorities",
+      "shortLabel": "Priorities",
+      "from": "aetherwing",
+      "to": "ironmaw",
+      "strokeHex": "#6DBFD9",
+      "strokeSecondaryHex": "#92D4E8",
+      "arrowheadHex": "#A7E2F4",
+      "labelHex": "#A7DCEC",
+      "lineStyle": "solid"
+    },
+    {
+      "id": "03",
+      "label": "03 Outcomes",
+      "shortLabel": "Outcomes",
+      "from": "ironmaw",
+      "to": "verdantcoil",
+      "strokeHex": "#6DBFD9",
+      "strokeSecondaryHex": "#92D4E8",
+      "arrowheadHex": "#A7E2F4",
+      "labelHex": "#A7DCEC",
+      "lineStyle": "solid"
+    },
+    {
+      "id": "04",
+      "label": "04 Lessons",
+      "shortLabel": "Lessons",
+      "from": "verdantcoil",
+      "to": "emberwatch",
+      "strokeHex": "#6DBFD9",
+      "strokeSecondaryHex": "#92D4E8",
+      "arrowheadHex": "#A7E2F4",
+      "labelHex": "#A7DCEC",
+      "lineStyle": "solid"
+    }
+  ],
+  "telemetryModules": {
+    "ccpmFeverChart": {
+      "rosterNumber": 9,
+      "dragonName": "Critical Chain (CCPM) Dragon",
+      "lineage": "Clark Ellis",
+      "description": "Tracks Critical Chain progress % against Project Buffer consumption % across Scenario A (Deferred) vs. Scenario B (H.R. 8870 Funded Rehab).",
+      "scenarioA": {
+        "criticalChainCompletedPct": 28,
+        "bufferConsumedPct": 86,
+        "zone": "Red",
+        "statusLabel": "Buffer Exhausted — 17-Yr Closure & 2025 River Closure Shock",
+        "activeConstraint": "County capital match & PennDOT/TIP off-system bottleneck"
+      },
+      "scenarioB": {
+        "criticalChainCompletedPct": 68,
+        "bufferConsumedPct": 34,
+        "zone": "Green",
+        "statusLabel": "Protected Critical Chain — H.R. 8870 80% Federal Share",
+        "activeConstraint": "Shop steel fabrication lead time (covered by 6-wk feeding buffer)"
+      },
+      "feedingChains": [
+        {
+          "name": "H.R. 8870 STAG / Off-System Grant Obligation",
+          "bufferHealth": "Green",
+          "bufferPctUsed": 22
+        },
+        {
+          "name": "DEP / Shenango Waterway Environmental Permits",
+          "bufferHealth": "Yellow",
+          "bufferPctUsed": 48
+        },
+        {
+          "name": "MicroStation DGN Steel Truss Shop Drawings",
+          "bufferHealth": "Green",
+          "bufferPctUsed": 18
+        }
+      ]
+    },
+    "incentiveAlignmentScorecard": {
+      "rosterNumber": 8,
+      "dragonName": "The Incentive Alignment Dragon",
+      "lineage": "Clark Ellis",
+      "sharedScorecard": [
+        {
+          "party": "Mercer County (Owner L01)",
+          "siloedRisk": "20% local match gap pushes $500k–$1M demolition instead of $4.2M rehab",
+          "alignedMechanism": "H.R. 8870 20% off-system set-aside + STAG cuts local share to $840k"
+        },
+        {
+          "party": "PennDOT District 1 & SPC/RPO",
+          "siloedRisk": "NHS-first TIP scoring starves non-NHS local trusses until BC13=1",
+          "alignedMechanism": "Shared Safety & Waterway Reopening KPI unlocks regional corridor credit"
+        },
+        {
+          "party": "Design & Steel Fabrication Trades",
+          "siloedRisk": "Change-order friction on 1909 rivet/gusset field conditions",
+          "alignedMechanism": "Shared pain/gain-share contingency pool tied to 8-month rehab target"
+        }
+      ]
+    },
+    "zenFlowMilestones": {
+      "rosterNumber": 11,
+      "dragonName": "The Zen Dragon",
+      "lineage": "Eloise Yalovitser",
+      "scenarioBMilestone": {
+        "id": "zen-milestone-rehab",
+        "title": "Zen Flow Milestone Unlocked",
+        "badge": "Craft & Flow Restored",
+        "summary": "H.R. 8870 80% federal share aligned, CCPM buffer protected at 34% burn, and Shenango River corridor preserved without cognitive overload."
+      }
+    }
+  },
+  "masterRoster": [
+    {
+      "rosterNumber": 1,
+      "name": "Ignis-Flow",
+      "status": "Forged",
+      "atlasAnchorId": "ironmaw",
+      "lineage": "4-Agent Construction Flow Swarm (incl. #15 Proactive Spec Routing)",
+      "prdRefs": ["PRD-001", "PRD-002", "PRD-003"]
+    },
+    {
+      "rosterNumber": 2,
+      "name": "Ignis-Terra",
+      "status": "Forged",
+      "atlasAnchorId": "aetherwing",
+      "lineage": "Living Systems / 4-Voice Internal Debate",
+      "prdRefs": ["PRD-001", "PRD-002", "PRD-012"]
+    },
+    {
+      "rosterNumber": 3,
+      "name": "Regenerative Future",
+      "status": "Anchored",
+      "atlasAnchorId": "emberwatch",
+      "lineage": "Chris Luebkeman ([y]our 2040)",
+      "prdRefs": ["PRD-001", "PRD-012"]
+    },
+    {
+      "rosterNumber": 4,
+      "name": "The Metta Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "emberwatch",
+      "lineage": "Elisa Lopez Hernandez (Metta Lean)",
+      "prdRefs": ["PRD-001", "PRD-006"]
+    },
+    {
+      "rosterNumber": 5,
+      "name": "The WorldBuilder Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "ironmaw",
+      "lineage": "Romulo Bertoya / Alex McDowell",
+      "prdRefs": ["PRD-009", "PRD-018"]
+    },
+    {
+      "rosterNumber": 6,
+      "name": "The Storytelling / Narrative Paradigm Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "aetherwing",
+      "lineage": "Charlie Dunn / Walter Fisher",
+      "prdRefs": ["PRD-004", "PRD-011"]
+    },
+    {
+      "rosterNumber": 7,
+      "name": "The Enlightenment Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "aetherwing",
+      "lineage": "Brey Tucker / Fred Brooks",
+      "prdRefs": ["PRD-001", "PRD-002"]
+    },
+    {
+      "rosterNumber": 8,
+      "name": "The Incentive Alignment Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "aetherwing",
+      "lineage": "Clark Ellis",
+      "prdRefs": ["PRD-001", "PRD-011"]
+    },
+    {
+      "rosterNumber": 9,
+      "name": "Critical Chain (CCPM) Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "ironmaw",
+      "lineage": "Clark Ellis (CCPM & Theory of Constraints)",
+      "prdRefs": ["PRD-001", "PRD-011"]
+    },
+    {
+      "rosterNumber": 10,
+      "name": "The Shepherd Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "the-ledger",
+      "lineage": "Jingchao Feng",
+      "prdRefs": ["PRD-001", "PRD-008", "PRD-010", "PRD-017"]
+    },
+    {
+      "rosterNumber": 11,
+      "name": "The Zen Dragon",
+      "status": "Forged",
+      "atlasAnchorId": "emberwatch",
+      "lineage": "Eloise Yalovitser",
+      "prdRefs": ["PRD-002", "PRD-011", "PRD-012"]
+    },
+    {
+      "rosterNumber": 12,
+      "name": "DSM Dragon",
+      "status": "Concept Defined",
+      "atlasAnchorId": "verdantcoil",
+      "lineage": "Design Structure Matrix (DSM) & DMM",
+      "prdRefs": ["PRD-001", "PRD-007"]
+    },
+    {
+      "rosterNumber": 13,
+      "name": "The Real-Time Toolsmith",
+      "status": "Proposed",
+      "atlasAnchorId": "ironmaw",
+      "lineage": "Charlie Dunn (Adaptive Software)",
+      "prdRefs": ["PRD-005", "PRD-008"]
+    },
+    {
+      "rosterNumber": 14,
+      "name": "Cognitive Bandwidth / Smart Thinking Dragon",
+      "status": "Seeded Candidate",
+      "atlasAnchorId": "verdantcoil",
+      "lineage": "Art Markman",
+      "prdRefs": ["PRD-002", "PRD-012"]
+    }
+  ],
+  "dsmTethers": {
+    "matrixDirectionality": "Row element receives/requires input from Column element",
+    "nodes": [
+      {
+        "id": "funding",
+        "name": "Funding",
+        "role": "Raises and releases the money for the repair",
+        "atlasDragonId": "aetherwing"
+      },
+      {
+        "id": "permits",
+        "name": "Permits",
+        "role": "Gets the approvals needed before work starts",
+        "atlasDragonId": "aetherwing"
+      },
+      {
+        "id": "design",
+        "name": "Design",
+        "role": "Decides what gets built and how",
+        "atlasDragonId": "ironmaw"
+      },
+      {
+        "id": "materials",
+        "name": "Materials",
+        "role": "Orders and delivers what the work needs",
+        "atlasDragonId": "ironmaw"
+      },
+      {
+        "id": "labor",
+        "name": "Labor",
+        "role": "Provides the crews to do the work",
+        "atlasDragonId": "ironmaw"
+      },
+      {
+        "id": "schedule_weather",
+        "name": "Schedule and Weather",
+        "role": "Keeps the timeline and tracks conditions at the site",
+        "atlasDragonId": "emberwatch"
+      }
+    ],
+    "relationshipTypes": {
+      "approval_gate": {
+        "label": "Approval gate",
+        "colorName": "Blue",
+        "hex": "#3549DA",
+        "surfaceHex": "#EBEEFF",
+        "lineStyle": "dotted",
+        "bidirectional": false
+      },
+      "resource_flow": {
+        "label": "Resource flow",
+        "colorName": "Green",
+        "hex": "#146147",
+        "surfaceHex": "#E3F6EE",
+        "lineStyle": "solid",
+        "bidirectional": false
+      },
+      "ring_of_fire": {
+        "label": "Ring of fire (two-way)",
+        "colorName": "Red",
+        "hex": "#AC2646",
+        "surfaceHex": "#FDEDF0",
+        "lineStyle": "double",
+        "bidirectional": true
+      },
+      "risk_feedback": {
+        "label": "Risk and feedback",
+        "colorName": "Yellow",
+        "hex": "#774700",
+        "surfaceHex": "#FFF2D3",
+        "lineStyle": "dashed",
+        "bidirectional": false
+      }
+    },
+    "links": [
+      {
+        "id": "tether-permits-labor",
+        "type": "approval_gate",
+        "from": "permits",
+        "to": "labor",
+        "label": "Permits -> Labor",
+        "bidirectional": false,
+        "hex": "#3549DA",
+        "surfaceHex": "#EBEEFF",
+        "lineStyle": "dotted"
+      },
+      {
+        "id": "tether-permits-schedule",
+        "type": "approval_gate",
+        "from": "permits",
+        "to": "schedule_weather",
+        "label": "Permits -> Schedule",
+        "bidirectional": false,
+        "hex": "#3549DA",
+        "surfaceHex": "#EBEEFF",
+        "lineStyle": "dotted"
+      },
+      {
+        "id": "tether-funding-materials",
+        "type": "resource_flow",
+        "from": "funding",
+        "to": "materials",
+        "label": "Funding -> Materials",
+        "bidirectional": false,
+        "hex": "#146147",
+        "surfaceHex": "#E3F6EE",
+        "lineStyle": "solid"
+      },
+      {
+        "id": "tether-funding-labor",
+        "type": "resource_flow",
+        "from": "funding",
+        "to": "labor",
+        "label": "Funding -> Labor",
+        "bidirectional": false,
+        "hex": "#146147",
+        "surfaceHex": "#E3F6EE",
+        "lineStyle": "solid"
+      },
+      {
+        "id": "tether-materials-schedule",
+        "type": "resource_flow",
+        "from": "materials",
+        "to": "schedule_weather",
+        "label": "Materials -> Schedule",
+        "bidirectional": false,
+        "hex": "#146147",
+        "surfaceHex": "#E3F6EE",
+        "lineStyle": "solid"
+      },
+      {
+        "id": "tether-funding-permits-rof",
+        "type": "ring_of_fire",
+        "from": "funding",
+        "to": "permits",
+        "label": "Funding <-> Permits",
+        "bidirectional": true,
+        "hex": "#AC2646",
+        "surfaceHex": "#FDEDF0",
+        "lineStyle": "double"
+      },
+      {
+        "id": "tether-design-permits-rof",
+        "type": "ring_of_fire",
+        "from": "design",
+        "to": "permits",
+        "label": "Design <-> Permits",
+        "bidirectional": true,
+        "hex": "#AC2646",
+        "surfaceHex": "#FDEDF0",
+        "lineStyle": "double"
+      },
+      {
+        "id": "tether-design-materials-rof",
+        "type": "ring_of_fire",
+        "from": "design",
+        "to": "materials",
+        "label": "Design <-> Materials",
+        "bidirectional": true,
+        "hex": "#AC2646",
+        "surfaceHex": "#FDEDF0",
+        "lineStyle": "double"
+      },
+      {
+        "id": "tether-labor-schedule-rof",
+        "type": "ring_of_fire",
+        "from": "labor",
+        "to": "schedule_weather",
+        "label": "Labor <-> Schedule",
+        "bidirectional": true,
+        "hex": "#AC2646",
+        "surfaceHex": "#FDEDF0",
+        "lineStyle": "double"
+      },
+      {
+        "id": "tether-schedule-funding-risk",
+        "type": "risk_feedback",
+        "from": "schedule_weather",
+        "to": "funding",
+        "label": "Schedule -> Funding",
+        "bidirectional": false,
+        "hex": "#774700",
+        "surfaceHex": "#FFF2D3",
+        "lineStyle": "dashed"
+      },
+      {
+        "id": "tether-weather-labor-risk",
+        "type": "risk_feedback",
+        "from": "schedule_weather",
+        "to": "labor",
+        "label": "Weather -> Labor",
+        "bidirectional": false,
+        "hex": "#774700",
+        "surfaceHex": "#FFF2D3",
+        "lineStyle": "dashed"
+      },
+      {
+        "id": "tether-weather-materials-risk",
+        "type": "risk_feedback",
+        "from": "schedule_weather",
+        "to": "materials",
+        "label": "Weather -> Materials delivery",
+        "bidirectional": false,
+        "hex": "#774700",
+        "surfaceHex": "#FFF2D3",
+        "lineStyle": "dashed"
+      }
+    ]
+  }
+}
